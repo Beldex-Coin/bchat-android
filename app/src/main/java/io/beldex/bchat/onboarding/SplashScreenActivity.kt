@@ -5,7 +5,10 @@ import android.os.Bundle
 import androidx.core.view.WindowCompat
 import io.beldex.bchat.BaseAppCompatActivity
 import io.beldex.bchat.onboarding.ui.PinCodeAction
+import androidx.appcompat.app.AppCompatActivity
 import io.beldex.bchat.databinding.ActivitySplashScreenBinding
+import io.beldex.bchat.onboarding.ui.PinCodeAction
+import io.beldex.bchat.util.parcelable
 
 class SplashScreenActivity : BaseAppCompatActivity() {
     private lateinit var binding: ActivitySplashScreenBinding
@@ -19,6 +22,9 @@ class SplashScreenActivity : BaseAppCompatActivity() {
         if (nextPage) {
             startActivity(Intent(this, PasswordActivity::class.java).apply {
                 putExtra("action", PinCodeAction.VerifyPinCode.action)
+                intent.parcelable<Intent>("next_intent")?.let {
+                    putExtra("next_intent", it)
+                }
             })
             finish()
         } else {

@@ -68,11 +68,7 @@ class LandingActivity : BaseComponentActivity() {
         TextSecurePreferences.setPasswordDisabled(this, true)
         // AC: This is a temporary workaround to trick the old code that the screen is unlocked.
         KeyCachingService.setMasterSecret(applicationContext, Object())
-
-        if (!(getSystemService(
-                NOTIFICATION_SERVICE
-            ) as NotificationManager).areNotificationsEnabled() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-        ) {
+        if (savedInstanceState == null && needsNotificationPermission()) {
             notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
 
@@ -80,21 +76,22 @@ class LandingActivity : BaseComponentActivity() {
         async.execute<String>(NodeListConstants.downloadNodeListUrl)
     }
 
-    private val notificationPermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
-        if (!it) {
+    private val notificationPermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (!granted && needsNotificationPermission()) {
             enableNotification()
         }
     }
+
+    private fun needsNotificationPermission(): Boolean =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            !(getSystemService(NOTIFICATION_SERVICE) as NotificationManager).areNotificationsEnabled()
 
     private fun enableNotification() {
         showEnableNotification = true
     }
 
     private fun requestNotificationPermission() {
-        if (!(getSystemService(
-                NOTIFICATION_SERVICE
-            ) as NotificationManager).areNotificationsEnabled() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-        ) {
+        if (needsNotificationPermission()) {
             Permissions.with(this)
                 .request(Manifest.permission.POST_NOTIFICATIONS)
                 .execute()

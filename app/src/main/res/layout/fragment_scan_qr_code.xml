@@ -71,7 +71,7 @@
             android:background="@drawable/scan_qr_content_background"
             android:fontFamily="@font/roboto_mono"
             android:gravity="center"
-            android:padding="@dimen/large_spacing"
+            android:padding="@dimen/medium_spacing"
             android:text="@string/activity_create_private_chat_scan_qr_code_explanation"
             android:textColor="@color/chat_input_hint"
             android:textSize="12sp" />

@@ -548,7 +548,11 @@ fun NewChatPopUp(
                     .fillMaxWidth()
                     .height(115.dp)
                     .background(MaterialTheme.appColors.dialogBackground)
-                    .border(1.dp, MaterialTheme.appColors.optionBorder)
+                    .border(
+                        1.dp,
+                        if (bchatIdErrorStatus) MaterialTheme.appColors.negativeRedButtonBorder
+                        else MaterialTheme.appColors.optionBorder
+                    )
                     .padding(horizontal = 14.dp, vertical = 12.dp)
             ) {
                 if (bChatId.isEmpty()) {

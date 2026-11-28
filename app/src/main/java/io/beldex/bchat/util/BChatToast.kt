@@ -27,7 +27,7 @@ object BChatToast {
     fun makeText(context: Context?, @StringRes resId: Int, duration: Int): Toast =
         makeText(context, context!!.getText(resId), duration)
 
-    /** Red variant for failures and warnings. */
+    /** Error variant for failures and warnings: red icon, grey outline (Figma wrong_BChat_ID). */
     @JvmStatic
     fun error(context: Context?, @StringRes resId: Int, duration: Int): Toast =
         error(context, context!!.getText(resId), duration)
@@ -55,11 +55,14 @@ object BChatToast {
             gravity = Gravity.CENTER_VERTICAL
             minimumHeight = dp(context, 42)
             setPadding(dp(context, 22), dp(context, 10), dp(context, 22), dp(context, 10))
-            background = NotchedToastDrawable(dp(context, 10).toFloat(), dp(context, 1).toFloat(), if (isError) 0xFFFF3E3E.toInt() else 0xFF078720.toInt())
+            background = NotchedToastDrawable(dp(context, 10).toFloat(), dp(context, 1).toFloat(), if (isError) 0xFF222222.toInt() else 0xFF078720.toInt())
         }
         row.addView(ImageView(context).apply {
             setImageResource(if (isError) R.drawable.ic_toast_error else R.drawable.ic_toast_check)
-        }, LinearLayout.LayoutParams(dp(context, 16), dp(context, 16)))
+        }, LinearLayout.LayoutParams(
+            dp(context, if (isError) 22 else 16),
+            dp(context, if (isError) 22 else 16)
+        ))
         row.addView(TextView(context).apply {
             this.text = text
             textSize = 14f
@@ -69,7 +72,7 @@ object BChatToast {
         }, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply { marginStart = dp(context, 14) })
+        ).apply { marginStart = dp(context, if (isError) 7 else 14) })
         return row
     }
 

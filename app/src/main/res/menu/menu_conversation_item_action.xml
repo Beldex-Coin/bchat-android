@@ -11,6 +11,12 @@
         app:showAsAction="always" />
 
     <item
+        android:title="@string/conversation_context__menu_copy_text"
+        android:id="@+id/menu_context_copy"
+        android:icon="@drawable/ic_selection_copy"
+        app:showAsAction="always" />
+
+    <item
         android:title="@string/conversation_context_image__save_attachment"
         android:id="@+id/menu_context_save_attachment"
         android:icon="?menu_save_icon"
@@ -28,12 +34,6 @@
         android:id="@+id/menu_message_details"
         app:showAsAction="never" />
 
-
-    <item
-        android:title="@string/conversation_context__menu_copy_text"
-        android:id="@+id/menu_context_copy"
-        android:icon="@drawable/ic_selection_copy"
-        app:showAsAction="always" />
 
     <item
         android:title="@string/conversation_context__menu_resend_message"

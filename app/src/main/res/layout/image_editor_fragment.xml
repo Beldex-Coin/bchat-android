@@ -12,6 +12,49 @@
         android:layout_gravity="center"
         android:gravity="center" />
 
+    <View
+        android:id="@+id/scribble_text_scrim"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/transparent_black_70"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/scribble_text_preview"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="24dp"
+        android:layout_marginEnd="24dp"
+        android:gravity="center"
+        android:hint="@string/image_editor_text_hint"
+        android:maxLines="3"
+        android:shadowColor="@color/transparent_black_70"
+        android:shadowDy="1"
+        android:shadowRadius="4"
+        android:textColorHint="@color/chat_input_hint"
+        android:textSize="28sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
+    <FrameLayout
+        android:id="@+id/scribble_delete_layer"
+        android:layout_width="30dp"
+        android:layout_height="30dp"
+        android:background="@color/editor_delete_layer_background"
+        android:clickable="true"
+        android:contentDescription="@string/image_editor_delete_layer"
+        android:focusable="true"
+        android:visibility="gone">
+
+        <ImageView
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_editor_trash" />
+
+    </FrameLayout>
+
     <io.beldex.bchat.scribbles.ImageEditorHud
         android:id="@+id/scribble_hud"
         android:layout_width="match_parent"

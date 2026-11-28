@@ -89,9 +89,12 @@ class ConversationActionModeCallback(private val adapter: ConversationAdapter, p
         // Save media
         menu.findItem(R.id.menu_context_save_attachment).isVisible = (selectedItems.size == 1
             && firstMessage.isMms && (firstMessage as MediaMmsMessageRecord).containsMediaSlide())
-        // Reply
-        menu.findItem(R.id.menu_context_reply).isVisible =
-            (selectedItems.size == 1 && !firstMessage.isPending && !firstMessage.isFailed)
+        val canReply = selectedItems.size == 1 && !firstMessage.isPending && !firstMessage.isFailed
+        menu.findItem(R.id.menu_context_reply)?.apply {
+            isVisible = !containsControlMessage
+            isEnabled = canReply
+            icon?.mutate()?.alpha = if (canReply) 255 else 77
+        }
     }
 
     override fun onPrepareActionMode(mode: ActionMode?, menu: Menu): Boolean {

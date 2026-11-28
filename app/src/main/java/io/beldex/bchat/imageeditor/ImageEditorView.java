@@ -68,12 +68,18 @@ public final class ImageEditorView extends FrameLayout {
   private final RectF  visibleViewPort = Bounds.newFullBounds();
   private final RectF  screen          = new RectF();
 
+  private int contentInsetTop;
+  private int contentInsetBottom;
+
   private TapListener     tapListener;
   private RendererContext rendererContext;
 
   @Nullable
   private EditBchat editBchat;
   private boolean     moreThanOnePointerUsedInBchat;
+
+  @Nullable
+  private Runnable drawListener;
 
   public ImageEditorView(Context context) {
     super(context);
@@ -120,8 +126,8 @@ public final class ImageEditorView extends FrameLayout {
         editText.selectAll();
       }
       editText.requestFocus();
-
-      getModel().zoomTo(editorElement, Bounds.TOP / 2, true);
+      // No zoom here: the image area already sits above the keyboard and the bottom panel. Zooming onto the new
+      // (still empty) text box blew the photo up so far that it was no longer visible.
     }
   }
 
@@ -134,9 +140,6 @@ public final class ImageEditorView extends FrameLayout {
     if (editText.getCurrentTextEntity() != null) {
       editText.setCurrentTextEntity(null);
       editText.hideKeyboard();
-      if (tapListener != null) {
-        tapListener.onEntityDown(null);
-      }
     }
   }
 
@@ -145,13 +148,39 @@ public final class ImageEditorView extends FrameLayout {
     if (rendererContext == null || rendererContext.canvas != canvas) {
       rendererContext = new RendererContext(getContext(), canvas, rendererReady, rendererInvalidate);
     }
+    int clipSave = canvas.save();
+    if (contentInsetTop > 0 || contentInsetBottom > 0) {
+      canvas.clipRect(0, contentInsetTop, getWidth(), getHeight() - contentInsetBottom);
+    }
     rendererContext.save();
     try {
       rendererContext.canvasMatrix.initial(viewMatrix);
       model.draw(rendererContext);
     } finally {
       rendererContext.restore();
+      canvas.restoreToCount(clipSave);
     }
+    if (drawListener != null) {
+      drawListener.run();
+    }
+  }
+
+  public void setDrawListener(@Nullable Runnable drawListener) {
+    this.drawListener = drawListener;
+  }
+
+  public @Nullable RectF getElementBoundsOnScreen(@NonNull EditorElement element) {
+    Matrix inverse = model.findElementInverseMatrix(element, viewMatrix);
+    if (inverse == null) return null;
+    Matrix matrix = new Matrix();
+    if (!inverse.invert(matrix)) return null;
+
+    RectF bounds = new RectF(Bounds.FULL_BOUNDS);
+    if (element.getRenderer() instanceof TextRenderer) {
+      ((TextRenderer) element.getRenderer()).getContentBounds(bounds);
+    }
+    matrix.mapRect(bounds);
+    return bounds;
   }
 
   private final RendererContext.Ready rendererReady = new RendererContext.Ready() {
@@ -170,9 +199,26 @@ public final class ImageEditorView extends FrameLayout {
     updateViewMatrix();
   }
 
+
+  public void setContentInsets(int top, int bottom) {
+    if (contentInsetTop != top || contentInsetBottom != bottom) {
+      contentInsetTop    = top;
+      contentInsetBottom = bottom;
+      if (getWidth() > 0 && getHeight() > 0) {
+        updateViewMatrix();
+      }
+    }
+  }
+
   private void updateViewMatrix() {
-    screen.right = getWidth();
-    screen.bottom = getHeight();
+    screen.left   = 0;
+    screen.top    = contentInsetTop;
+    screen.right  = getWidth();
+    screen.bottom = getHeight() - contentInsetBottom;
+    if (screen.height() <= 0) {
+      screen.top    = 0;
+      screen.bottom = getHeight();
+    }
 
     viewMatrix.setRectToRect(viewPort, screen, Matrix.ScaleToFit.FILL);
 

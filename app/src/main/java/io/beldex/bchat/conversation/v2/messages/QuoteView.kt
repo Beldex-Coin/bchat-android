@@ -380,7 +380,8 @@ class QuoteView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
             val quotedTextColor = quotedTextColor(isOutgoingMessage)
             binding.quoteViewBodyTextView.setTextColor(resources.getColor(quotedTextColor, null))
             if (hasAttachments) {
-                binding.contentTypeIcon.setColorFilter(resources.getColor(quotedTextColor,null))
+                val iconColor = if (isOutgoingMessage) R.color.contact_card_action_text else R.color.chat_meta_text
+                binding.contentTypeIcon.setColorFilter(resources.getColor(iconColor, null))
             }
         } else {
             // Draft quote card should remain fully opaque over the input bar in both themes.
@@ -421,7 +422,7 @@ class QuoteView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
     }
 
     private fun getAuthorTextColor(isOutgoingMessage: Boolean): Int {
-        return R.color.text_green
+        return if (isOutgoingMessage) R.color.chat_header_title else R.color.text_green
     }
 
     private fun quotedTextColor(isOutgoingMessage: Boolean): Int {

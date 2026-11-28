@@ -73,13 +73,16 @@ public final class ImageEditorHud extends LinearLayout {
   private ImageView cropAspectLock;
   private View      cropRotateButton;
   private View      cropFlipButton;
-  private View      deleteButton;
   private ViewGroup colors;
   private View      emojiPanel;
   private ViewGroup emojiTabs;
   private EditText  emojiSearch;
   private TextView  emojiSection;
   private int       panelBottomPadding;
+  private int       appliedBottomInset = -1;
+  private int       panelTopPadding;
+
+  private static final int CROP_PANEL_TOP_PADDING_DP = 16;
   private int       emojiPanelHeight;
   private int       bottomPanelHeight;
 
@@ -136,7 +139,6 @@ public final class ImageEditorHud extends LinearLayout {
     cropAspectLock   = findViewById(R.id.scribble_crop_aspect_lock);
     cropRotateButton = findViewById(R.id.scribble_crop_rotate);
     cropFlipButton   = findViewById(R.id.scribble_crop_flip);
-    deleteButton     = findViewById(R.id.scribble_delete_button);
     colors           = findViewById(R.id.scribble_colors);
     emojiPanel       = findViewById(R.id.scribble_emoji_panel);
     emojiTabs        = findViewById(R.id.scribble_emoji_tabs);
@@ -144,6 +146,7 @@ public final class ImageEditorHud extends LinearLayout {
     emojiSection     = findViewById(R.id.scribble_emoji_section);
 
     panelBottomPadding = panel.getPaddingBottom();
+    panelTopPadding    = panel.getPaddingTop();
     emojiPanelHeight   = emojiPanel.getLayoutParams().height;
 
     OnLayoutChangeListener panelLayoutListener = (v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> updateBottomPanelHeight();
@@ -173,9 +176,10 @@ public final class ImageEditorHud extends LinearLayout {
 
     setVisibleViewsWhenInMode(Mode.HIGHLIGHT, toolbar, panel, history, drawChip, highlightChip, colors);
 
-    setVisibleViewsWhenInMode(Mode.TEXT, toolbar, panel, deleteButton, colors);
+    setVisibleViewsWhenInMode(Mode.TEXT, toolbar, panel, colors);
 
-    setVisibleViewsWhenInMode(Mode.MOVE_DELETE, toolbar, panel, deleteButton);
+    // Delete now sits just under the selected text / emoji (ImageEditorFragment), not in the bottom panel.
+    setVisibleViewsWhenInMode(Mode.MOVE_DELETE, toolbar);
 
     setVisibleViewsWhenInMode(Mode.EMOJI, toolbar, emojiPanel);
 
@@ -194,10 +198,6 @@ public final class ImageEditorHud extends LinearLayout {
     undoButton.setOnClickListener(v -> eventListener.onUndo());
     redoButton.setOnClickListener(v -> eventListener.onRedo());
 
-    deleteButton.setOnClickListener(v -> {
-      eventListener.onDelete();
-      setMode(Mode.NONE);
-    });
 
     cropButton.setOnClickListener(v -> setMode(Mode.CROP));
     cropFlipButton.setOnClickListener(v -> eventListener.onFlipHorizontal());
@@ -376,6 +376,8 @@ public final class ImageEditorHud extends LinearLayout {
   }
 
   public void setBottomInset(int bottomInset) {
+    if (bottomInset == appliedBottomInset) return;
+    appliedBottomInset = bottomInset;
     panel.setPadding(panel.getPaddingLeft(), panel.getPaddingTop(), panel.getPaddingRight(), panelBottomPadding + bottomInset);
 
     ViewGroup.LayoutParams params = emojiPanel.getLayoutParams();
@@ -386,6 +388,39 @@ public final class ImageEditorHud extends LinearLayout {
 
   public void enterMode(@NonNull Mode mode) {
     setMode(mode, false);
+  }
+
+  public void finishMode() {
+    setMode(Mode.NONE);
+  }
+
+  public int getBottomPanelTop() {
+    View visiblePanel = panel.getVisibility() == VISIBLE ? panel
+                      : emojiPanel.getVisibility() == VISIBLE ? emojiPanel
+                      : null;
+    if (visiblePanel == null || visiblePanel.getHeight() == 0) return getHeight();
+    int[] hudLocation   = new int[2];
+    int[] panelLocation = new int[2];
+    getLocationInWindow(hudLocation);
+    visiblePanel.getLocationInWindow(panelLocation);
+    return panelLocation[1] - hudLocation[1];
+  }
+
+  public int getTopControlsBottom() {
+    return findViewById(R.id.scribble_close_button).getBottom();
+  }
+
+  public int getTopControlsBottomOnScreen() {
+    int bottom = 0;
+    int[] location = new int[2];
+    for (int id : new int[] { R.id.scribble_close_button, R.id.scribble_toolbar, R.id.scribble_crop_title }) {
+      View view = findViewById(id);
+      if (view != null && view.getVisibility() == VISIBLE && view.getHeight() > 0) {
+        view.getLocationInWindow(location);
+        bottom = Math.max(bottom, location[1] + view.getHeight());
+      }
+    }
+    return bottom;
   }
 
   private void setMode(@NonNull Mode mode) {
@@ -405,6 +440,13 @@ public final class ImageEditorHud extends LinearLayout {
     stickerButton.setSelected(mode == Mode.EMOJI || mode == Mode.MOVE_DELETE);
     drawChip.setSelected(mode == Mode.DRAW);
     highlightChip.setSelected(mode == Mode.HIGHLIGHT);
+
+    int topPadding = mode == Mode.CROP
+                     ? Math.round(CROP_PANEL_TOP_PADDING_DP * getResources().getDisplayMetrics().density)
+                     : panelTopPadding;
+    if (panel.getPaddingTop() != topPadding) {
+      panel.setPadding(panel.getPaddingLeft(), topPadding, panel.getPaddingRight(), panel.getPaddingBottom());
+    }
 
     switch (mode) {
       case CROP:      presentModeCrop();      break;
@@ -479,7 +521,6 @@ public final class ImageEditorHud extends LinearLayout {
     void onColorChange(int color);
     void onUndo();
     void onRedo();
-    void onDelete();
     void onCancel();
     void onCropReset();
     void onEmojiSelected(@NonNull String emoji);
@@ -508,11 +549,6 @@ public final class ImageEditorHud extends LinearLayout {
     @Override
     public void onRedo() {
     }
-
-    @Override
-    public void onDelete() {
-    }
-
     @Override
     public void onCancel() {
     }

@@ -1,6 +1,8 @@
 package io.beldex.bchat.scribbles;
 
+import android.content.res.Resources;
 import android.graphics.Paint;
+import android.graphics.RectF;
 import android.net.Uri;
 import android.os.Bundle;
 import androidx.annotation.NonNull;
@@ -11,6 +13,8 @@ import androidx.core.view.WindowInsetsCompat;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
+import android.widget.TextView;
 import android.widget.FrameLayout;
 
 import io.beldex.bchat.R;
@@ -50,6 +54,20 @@ public final class ImageEditorFragment extends Fragment implements ImageEditorHu
   @Nullable
   private byte[]              modeSnapshot;
   private ImageEditorHud.Mode currentMode = ImageEditorHud.Mode.NONE;
+
+  private static final int IMAGE_TOP_GAP_DP    = 8;
+  private static final int DELETE_LAYER_GAP_DP = 6;
+
+  private int  imageBaseTopMargin;
+  private int  rawBottomInset;
+
+  private final ViewTreeObserver.OnGlobalLayoutListener imageAreaLayoutListener = this::updateImageArea;
+
+  private View     textScrim;
+  private TextView textPreview;
+  @Nullable
+  private EditorElement hiddenTextElement;
+  private View deleteLayer;
 
   public static class Data {
     private final Bundle bundle;
@@ -135,6 +153,22 @@ public final class ImageEditorFragment extends Fragment implements ImageEditorHu
     imageEditorView.setTapListener(selectionListener);
     imageEditorView.setUndoRedoStackListener(this::onUndoRedoAvailabilityChanged);
 
+    deleteLayer = view.findViewById(R.id.scribble_delete_layer);
+    deleteLayer.setOnClickListener(v -> deleteSelection());
+    textScrim   = view.findViewById(R.id.scribble_text_scrim);
+    textPreview = view.findViewById(R.id.scribble_text_preview);
+    textPreview.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> positionTextPreview());
+    imageEditorView.setDrawListener(() -> {
+      updateTextEntry();
+      updateDeleteLayer();
+    });
+    imageEditorHud.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> imageEditorHud.post(() -> {
+      applyHudBottomInset();
+      updateImageTopMargin();
+      updateTextEntry();
+    }));
+    view.getViewTreeObserver().addOnGlobalLayoutListener(imageAreaLayoutListener);
+
     EditorModel editorModel = null;
 
     if (restoredModel != null) {
@@ -157,17 +191,15 @@ public final class ImageEditorFragment extends Fragment implements ImageEditorHu
       Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
       Insets ime        = insets.getInsets(WindowInsetsCompat.Type.ime());
       v.setPadding(systemBars.left, 0, systemBars.right, 0);
-      imageEditorHud.setBottomInset(Math.max(systemBars.bottom, ime.bottom));
+      rawBottomInset = Math.max(systemBars.bottom, ime.bottom);
+      applyHudBottomInset();
+      imageEditorHud.post(this::applyHudBottomInset);
       return insets;
     });
 
     ViewCompat.setOnApplyWindowInsetsListener(imageEditorView, (v, insets) -> {
-      int topMargin = insets.getInsets(WindowInsetsCompat.Type.systemBars()).top / 2;
-      FrameLayout.LayoutParams layoutParams = (FrameLayout.LayoutParams) v.getLayoutParams();
-      if (layoutParams.topMargin != topMargin) {
-        layoutParams.topMargin = topMargin;
-        v.setLayoutParams(layoutParams);
-      }
+      imageBaseTopMargin = insets.getInsets(WindowInsetsCompat.Type.systemBars()).top / 2;
+      updateImageTopMargin();
       return insets;
     });
     ViewCompat.requestApplyInsets(imageEditorView);
@@ -251,11 +283,18 @@ public final class ImageEditorFragment extends Fragment implements ImageEditorHu
 
   @Override
   public void onBottomPanelHeightChanged(int height) {
-    ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) imageEditorView.getLayoutParams();
-    if (params.bottomMargin != height) {
-      params.bottomMargin = height;
-      imageEditorView.setLayoutParams(params);
-    }
+    if (imageEditorView != null) imageEditorView.post(this::updateImageArea);
+  }
+
+  private static boolean keepsImageFixed(@NonNull ImageEditorHud.Mode mode) {
+    return mode == ImageEditorHud.Mode.NONE
+        || mode == ImageEditorHud.Mode.TEXT
+        || mode == ImageEditorHud.Mode.EMOJI
+        || mode == ImageEditorHud.Mode.MOVE_DELETE;
+  }
+
+  private void updateImageBottomMargin() {
+    updateImageArea();
   }
 
   @Override
@@ -278,6 +317,162 @@ public final class ImageEditorFragment extends Fragment implements ImageEditorHu
       modeSnapshot = ParcelUtil.serialize(imageEditorView.getModel());
     }
     currentMode = mode;
+    updateImageTopMargin();
+    updateImageBottomMargin();
+    updateDeleteLayer();
+    if (imageEditorView != null) imageEditorView.post(this::updateTextEntry);
+  }
+
+  private void updateTextEntry() {
+    if (textPreview == null || imageEditorView == null) return;
+
+    EditorElement editing = imageEditorView.isTextEditing()
+                            && currentSelection != null
+                            && currentSelection.getRenderer() instanceof TextRenderer ? currentSelection : null;
+
+    if (hiddenTextElement != null && hiddenTextElement != editing) {
+      hiddenTextElement.getFlags().setVisible(true);
+      hiddenTextElement = null;
+      imageEditorView.invalidate();
+    }
+
+    if (editing == null) {
+      if (textPreview.getVisibility() != View.GONE) textPreview.setVisibility(View.GONE);
+      if (textScrim.getVisibility() != View.GONE) textScrim.setVisibility(View.GONE);
+      return;
+    }
+
+    if (hiddenTextElement == null) {
+      editing.getFlags().setVisible(false);
+      hiddenTextElement = editing;
+      imageEditorView.invalidate();
+    }
+
+    TextRenderer renderer = (TextRenderer) editing.getRenderer();
+    if (!renderer.getText().contentEquals(textPreview.getText())) {
+      textPreview.setText(renderer.getText());
+    }
+    if (textPreview.getCurrentTextColor() != renderer.getColor()) {
+      textPreview.setTextColor(renderer.getColor());
+    }
+    if (textScrim.getVisibility() != View.VISIBLE) textScrim.setVisibility(View.VISIBLE);
+    if (textPreview.getVisibility() != View.VISIBLE) textPreview.setVisibility(View.VISIBLE);
+    positionTextPreview();
+  }
+
+  /** Centres the text copy between the top tool bar and the bottom panel (which sits above the keyboard). */
+  private void positionTextPreview() {
+    if (textPreview == null || textPreview.getVisibility() != View.VISIBLE) return;
+    int top    = imageEditorHud.getTopControlsBottom();
+    int bottom = imageEditorHud.getBottomPanelTop();
+    if (bottom <= top) bottom = imageEditorHud.getHeight();
+    float translationY = (top + bottom) / 2f - textPreview.getHeight() / 2f;
+    if (textPreview.getTranslationY() != translationY) {
+      textPreview.setTranslationY(translationY);
+    }
+  }
+
+  /**
+   * While a tool is open, keep the photo below the top tool bar so the whole photo is visible between the tool bar
+   * and the bottom panel (the bottom edge follows the panel in {@link #onBottomPanelHeightChanged}).
+   */
+  private void updateImageTopMargin() {
+    updateImageArea();
+  }
+
+
+  private void applyHudBottomInset() {
+    if (!isAdded() || imageEditorHud == null) return;
+    int inset = rawBottomInset;
+    if (imageEditorHud.getHeight() > 0) {
+      int[] location = new int[2];
+      imageEditorHud.getLocationInWindow(location);
+      int spaceBelowHud = imageEditorHud.getRootView().getHeight() - (location[1] + imageEditorHud.getHeight());
+      inset = Math.max(0, rawBottomInset - Math.max(0, spaceBelowHud));
+    }
+    imageEditorHud.setBottomInset(inset);
+  }
+
+  private void updateImageArea() {
+    // Layout callbacks and posted runnables can still arrive after the fragment has been detached.
+    if (!isAdded() || imageEditorView == null || imageEditorHud == null) return;
+
+    // The photo view itself always fills the screen; only the area the photo is fitted into changes.
+    FrameLayout.LayoutParams layoutParams = (FrameLayout.LayoutParams) imageEditorView.getLayoutParams();
+    if (layoutParams.topMargin != imageBaseTopMargin || layoutParams.bottomMargin != 0) {
+      layoutParams.topMargin    = imageBaseTopMargin;
+      layoutParams.bottomMargin = 0;
+      imageEditorView.setLayoutParams(layoutParams);
+    }
+
+    int insetTop    = 0;
+    int insetBottom = 0;
+    int viewHeight  = imageEditorView.getHeight();
+
+    if (!keepsImageFixed(currentMode) && viewHeight > 0 && imageEditorHud.getHeight() > 0) {
+      int[] viewLocation = new int[2];
+      int[] hudLocation  = new int[2];
+      imageEditorView.getLocationInWindow(viewLocation);
+      imageEditorHud.getLocationInWindow(hudLocation);
+
+      int controlsBottom = imageEditorHud.getTopControlsBottomOnScreen() - viewLocation[1];
+      if (controlsBottom > 0) {
+        insetTop = controlsBottom + dp(IMAGE_TOP_GAP_DP);
+      }
+
+      int panelTop = hudLocation[1] + imageEditorHud.getBottomPanelTop() - viewLocation[1];
+      if (panelTop > insetTop && panelTop < viewHeight) {
+        insetBottom = viewHeight - panelTop;
+      }
+    }
+
+    imageEditorView.setContentInsets(insetTop, insetBottom);
+  }
+
+
+  /** Keeps the delete button centred just under the selected text or emoji (Figma "Delete layer"). */
+  private void updateDeleteLayer() {
+    if (deleteLayer == null || imageEditorView == null) return;
+    boolean deletable = currentSelection != null
+                        && currentSelection != hiddenTextElement
+                        && (currentMode == ImageEditorHud.Mode.TEXT
+                            || currentMode == ImageEditorHud.Mode.MOVE_DELETE
+                            || currentMode == ImageEditorHud.Mode.EMOJI)
+                        && (currentSelection.getRenderer() instanceof TextRenderer
+                            || currentSelection.getRenderer() instanceof EmojiRenderer);
+    RectF bounds = deletable ? imageEditorView.getElementBoundsOnScreen(currentSelection) : null;
+    if (bounds == null) {
+      if (deleteLayer.getVisibility() != View.GONE) deleteLayer.setVisibility(View.GONE);
+      return;
+    }
+    deleteLayer.setTranslationX(imageEditorView.getLeft() + bounds.centerX() - deleteLayer.getLayoutParams().width / 2f);
+    deleteLayer.setTranslationY(imageEditorView.getTop() + bounds.bottom + dp(DELETE_LAYER_GAP_DP));
+    if (deleteLayer.getVisibility() != View.VISIBLE) deleteLayer.setVisibility(View.VISIBLE);
+  }
+
+  private void deleteSelection() {
+    if (currentSelection == null) return;
+    imageEditorView.doneTextEditing();
+    imageEditorView.deleteElement(currentSelection);
+    currentSelection = null;
+    imageEditorHud.finishMode();
+  }
+
+  @Override
+  public void onDestroyView() {
+    View view = getView();
+    if (view != null) {
+      view.getViewTreeObserver().removeOnGlobalLayoutListener(imageAreaLayoutListener);
+    }
+    super.onDestroyView();
+  }
+
+  // Uses the view's resources, so it never needs the fragment to be attached to a context.
+  private int dp(int value) {
+    View view = imageEditorView != null ? imageEditorView : getView();
+    float density = view != null ? view.getResources().getDisplayMetrics().density
+                                 : Resources.getSystem().getDisplayMetrics().density;
+    return Math.round(value * density);
   }
 
   @Override
@@ -327,11 +522,6 @@ public final class ImageEditorFragment extends Fragment implements ImageEditorHu
   @Override
   public void onRedo() {
     imageEditorView.getModel().redo();
-  }
-
-  @Override
-  public void onDelete() {
-    imageEditorView.deleteElement(currentSelection);
   }
 
   @Override

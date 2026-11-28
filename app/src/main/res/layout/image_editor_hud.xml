@@ -253,15 +253,6 @@
                         android:src="@drawable/ic_editor_flip"
                         app:tint="@color/chat_header_title" />
 
-                    <ImageView
-                        android:id="@+id/scribble_delete_button"
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:importantForAccessibility="no"
-                        android:padding="1dp"
-                        android:src="@drawable/ic_editor_trash" />
-
                 </LinearLayout>
 
             </FrameLayout>
@@ -432,6 +423,7 @@
                     android:layout_weight="1"
                     android:elevation="0dp"
                     android:fontFamily="@font/roboto_mono"
+                    android:gravity="center"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:minHeight="0dp"
@@ -458,6 +450,7 @@
                     android:layout_weight="1"
                     android:elevation="0dp"
                     android:fontFamily="@font/roboto_mono"
+                    android:gravity="center"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:minHeight="0dp"

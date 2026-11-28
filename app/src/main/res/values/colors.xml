@@ -497,4 +497,5 @@
     <color name="preview_player_background">#F8F8F8</color>
     <color name="preview_player_track">#808A8A9D</color>
     <color name="preview_player_progress">#333333</color>
+    <color name="editor_delete_layer_background">#B30B0B0B</color>
 </resources>

@@ -187,7 +187,7 @@ final class EditorElementHierarchy {
 
   void startCrop(@NonNull Runnable invalidate) {
     Matrix editor         = new Matrix();
-    float  scaleInForCrop = 0.8f;
+    float  scaleInForCrop = 0.92f;
 
     editor.postScale(scaleInForCrop, scaleInForCrop);
     root.animateEditorTo(editor, invalidate);

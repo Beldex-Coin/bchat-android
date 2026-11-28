@@ -378,6 +378,7 @@ public class MediaPreviewActivity extends PassphraseRequiredActionBarActivity im
     clickDetector = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() {
       @Override
       public boolean onSingleTapUp(MotionEvent e) {
+        if (isOnTopBar(e)) return false;
         MediaItem mediaItem = getCurrentMediaItem();
         if (mediaItem != null && mediaItem.type.startsWith("video/")) {
           if (isFullscreen) {
@@ -573,6 +574,15 @@ public class MediaPreviewActivity extends PassphraseRequiredActionBarActivity im
     }
 
     return false;
+  }
+
+  private boolean isOnTopBar(@NonNull MotionEvent e) {
+    View toolbar = findViewById(R.id.toolbar);
+    if (toolbar == null || !toolbar.isShown()) return false;
+    int[] location = new int[2];
+    toolbar.getLocationOnScreen(location);
+    float y = e.getRawY();
+    return y >= location[1] && y <= location[1] + toolbar.getHeight();
   }
 
   private boolean isMediaInDb() {

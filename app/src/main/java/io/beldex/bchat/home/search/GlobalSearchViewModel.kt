@@ -109,7 +109,7 @@ class GlobalSearchViewModel @Inject constructor(
                 SearchResults.SavedMessages(publicKey)
         }
 
-        if (contactResults.isNotEmpty()) {
+        if (contactResults.any { it !is SearchResults.SavedMessages }) {
             contactResults.add(
                 0,
                 SearchResults.Header(R.string.global_search_contacts_groups)

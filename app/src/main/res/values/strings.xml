@@ -1782,5 +1782,7 @@ Your wallet password can be used to access your wallet within BChat and authenti
     <string name="image_editor_reset">RESET</string>
     <string name="image_editor_pen">PEN</string>
     <string name="image_editor_marker">MARKER</string>
+    <string name="image_editor_delete_layer">Delete</string>
+    <string name="image_editor_text_hint">Add text</string>
     <string name="image_editor_search_emoji">SEARCH EMOJI</string>
 </resources>

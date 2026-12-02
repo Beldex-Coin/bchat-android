@@ -7,6 +7,7 @@ import android.util.Log
 import android.view.View
 import android.widget.ImageView
 import android.widget.RelativeLayout
+import kotlin.math.roundToInt
 import androidx.annotation.DimenRes
 import androidx.core.view.isVisible
 import com.beldex.libbchat.avatars.ContactColors
@@ -49,6 +50,31 @@ class ProfilePictureView @JvmOverloads constructor(
     private val unknownOpenGroupDrawable by lazy {
         ResourceContactPhoto(R.drawable.ic_notification_)
             .asDrawable(context, ContactColors.UNKNOWN_COLOR.toConversationColor(context), false, resourcePadding)
+    }
+
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        if (w <= 0 || isLarge) return
+        val density = resources.displayMetrics.density
+        val avatarSize = minOf(w, h)
+        val tagSize = (avatarSize * 0.43f).coerceIn(12 * density, 20 * density).roundToInt()
+        val groupTagSize = (avatarSize * 0.3f).coerceIn(10 * density, 14 * density).roundToInt()
+        val inside = avatarSize < 30 * density
+        listOf(
+            binding.singleModeBnsVerifiedTagImageView to tagSize,
+            binding.singleModeBnsVerifiedTagGroupImageView to groupTagSize
+        ).forEach { (tag, tagSize) ->
+            val overhang = if (inside) 0 else -(tagSize * 0.2f).roundToInt()
+            val params = tag.layoutParams as LayoutParams
+            if (params.width != tagSize || params.marginEnd != overhang) {
+                params.width = tagSize
+                params.height = tagSize
+                params.marginEnd = overhang
+                params.bottomMargin = overhang
+                tag.post { tag.layoutParams = params }
+            }
+        }
     }
 
     // region Updating

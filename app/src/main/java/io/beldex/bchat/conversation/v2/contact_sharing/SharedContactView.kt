@@ -53,6 +53,8 @@ import io.beldex.bchat.compose_utils.NotchedAvatarShape
 import io.beldex.bchat.compose_utils.singleCornerCutShape
 import io.beldex.bchat.compose_utils.OutlineLight
 import io.beldex.bchat.compose_utils.ProfilePictureComponent
+import io.beldex.bchat.compose_utils.isBnsVerified
+import io.beldex.bchat.compose_utils.BnsVerifiedBadge
 import io.beldex.bchat.compose_utils.ProfilePictureMode
 import io.beldex.bchat.compose_utils.TextColor
 import io.beldex.bchat.dependencies.DatabaseComponent
@@ -268,33 +270,48 @@ fun SharedContactContent(
             Box {
                 contactList.getOrNull(1)?.let { second ->
                     key(second.address) {
-                        ProfilePictureComponent(
-                            publicKey=second.address,
-                            displayName=second.name,
-                            containerSize=30.dp,
-                            pictureMode=ProfilePictureMode.SmallPicture,
-                            modifier=Modifier
+                        Box(
+                            modifier = Modifier
                                 .align(Alignment.TopEnd)
-                                .offset(x=3.dp, y=(-3).dp)
+                                .offset(x = 3.dp, y = (-3).dp)
                                 .size(30.dp)
-                                .clip(NotchedAvatarShape)
-                                .border(1.dp, avatarBorder, NotchedAvatarShape)
-                        )
+                        ) {
+                            ProfilePictureComponent(
+                                publicKey=second.address,
+                                displayName=second.name,
+                                containerSize=30.dp,
+                                pictureMode=ProfilePictureMode.SmallPicture,
+                                showBnsBadge = false,
+                                modifier=Modifier
+                                    .size(30.dp)
+                                    .clip(NotchedAvatarShape)
+                                    .border(1.dp, avatarBorder, NotchedAvatarShape)
+                            )
+                            if (isBnsVerified(context, second.address)) {
+                                BnsVerifiedBadge(containerSize = 30.dp, small = true, modifier = Modifier.align(Alignment.BottomEnd))
+                            }
+                        }
                     }
                 }
 
                 contactList.getOrNull(0)?.let { first ->
                     key(first.address) {
-                        ProfilePictureComponent(
-                            publicKey=first.address,
-                            displayName=first.name,
-                            containerSize=38.dp,
-                            pictureMode=ProfilePictureMode.SmallPicture,
-                            modifier=Modifier
-                                .size(38.dp)
-                                .clip(NotchedAvatarShape)
-                                .border(1.dp, avatarBorder, NotchedAvatarShape)
-                        )
+                        Box(modifier = Modifier.size(38.dp)) {
+                            ProfilePictureComponent(
+                                publicKey=first.address,
+                                displayName=first.name,
+                                containerSize=38.dp,
+                                pictureMode=ProfilePictureMode.SmallPicture,
+                                showBnsBadge = false,
+                                modifier=Modifier
+                                    .size(38.dp)
+                                    .clip(NotchedAvatarShape)
+                                    .border(1.dp, avatarBorder, NotchedAvatarShape)
+                            )
+                            if (isBnsVerified(context, first.address)) {
+                                BnsVerifiedBadge(containerSize = 38.dp, small = true, modifier = Modifier.align(Alignment.BottomEnd))
+                            }
+                        }
                     }
                 }
             }

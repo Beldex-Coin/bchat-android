@@ -28,7 +28,9 @@ class MentionCandidateView : RelativeLayout {
     }
 
     private fun update() = with(binding) {
-        mentionCandidateNameTextView.text = candidate.displayName.capitalizeFirstLetter()
+        mentionCandidateNameTextView.text =
+            if (candidate.displayName == candidate.publicKey) candidate.displayName
+            else candidate.displayName.capitalizeFirstLetter()
         profilePictureView.root.publicKey = candidate.publicKey
         profilePictureView.root.displayName = candidate.displayName
         profilePictureView.root.additionalPublicKey = null

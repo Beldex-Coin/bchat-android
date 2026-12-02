@@ -60,6 +60,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.beldex.libbchat.BuildConfig
 import com.beldex.libbchat.messaging.jobs.AttachmentDownloadJob
 import com.beldex.libbchat.messaging.jobs.JobQueue
+import com.beldex.libbchat.messaging.contacts.Contact
 import com.beldex.libbchat.messaging.mentions.Mention
 import com.beldex.libbchat.messaging.mentions.MentionsManager
 import com.beldex.libbchat.messaging.messages.control.DataExtractionNotification
@@ -2336,16 +2337,32 @@ class ConversationActivityV2 : BaseAppCompatActivity(), InputBarDelegate,
         isShowingMentionCandidatesView=false
     }
 
+    private fun getMentionCandidates(query: String, isOpenGroup: Boolean): List<Mention> {
+        val publicKeys = MentionsManager.userPublicKeyCache[viewModel.threadId] ?: return emptyList()
+        val contactContext = if (isOpenGroup) Contact.ContactContext.OPEN_GROUP else Contact.ContactContext.REGULAR
+        val contactDatabase = DatabaseComponent.get(this).bchatContactDatabase()
+        val userPublicKey = TextSecurePreferences.getLocalNumber(this)
+        var candidates = publicKeys
+            .filter { it != userPublicKey }
+            .map { publicKey ->
+                val displayName = contactDatabase.getContactWithBchatID(publicKey)?.displayName(contactContext, this)
+                Mention(publicKey, if (displayName.isNullOrBlank()) publicKey else displayName)
+            }
+            .sortedBy { it.displayName.lowercase() }
+        if (query.length >= 2) {
+            val lowercaseQuery = query.lowercase()
+            candidates = candidates
+                .filter { it.displayName.lowercase().contains(lowercaseQuery) || it.publicKey.lowercase().contains(lowercaseQuery) }
+                .sortedBy { it.displayName.lowercase().indexOf(lowercaseQuery).let { index -> if (index < 0) Int.MAX_VALUE else index } }
+        }
+        return candidates
+    }
+
     private fun showOrUpdateMentionCandidatesIfNeeded(query: String = "") {
         val recipient = viewModel.recipient.value ?: return
         val container = binding.additionalContentContainer
 
-        val candidates = MentionsManager.getMentionCandidates(
-            query,
-            viewModel.threadId,
-            recipient.isOpenGroupRecipient,
-            this
-        )
+        val candidates = getMentionCandidates(query, recipient.isOpenGroupRecipient)
 
         if (!isShowingMentionCandidatesView) {
             container.removeAllViews()

@@ -84,7 +84,10 @@ class ContactsViewModel @Inject constructor(
 
     private fun filter(contacts: List<ThreadRecord>, query: String): List<ThreadRecord> =
         if (query.isEmpty()) contacts
-        else contacts.filter { contact -> contact.recipient.name?.contains(query, true) ?: false }
+        else contacts.filter { contact ->
+            contact.recipient.name?.contains(query, true) == true ||
+                contact.recipient.address.serialize().contains(query, true)
+        }
 
     fun onContactSelected(contact: ThreadRecord, isSelected: Boolean) {
         _state.update { currentState ->

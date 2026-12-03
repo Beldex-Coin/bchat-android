@@ -98,7 +98,9 @@ import androidx.core.net.toUri
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Observer
 import androidx.lifecycle.lifecycleScope
+import androidx.compose.runtime.DisposableEffect
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -401,8 +403,10 @@ fun MyAccountNavHost(
     var isProfileChanged by remember {
         mutableStateOf(false)
     }
-    viewModel.isProfileChanged.observe(lifecycleOwner) { changed ->
-        isProfileChanged = changed
+    DisposableEffect(lifecycleOwner) {
+        val profileObserver = Observer<Boolean> { changed -> isProfileChanged = changed }
+        viewModel.isProfileChanged.observe(lifecycleOwner, profileObserver)
+        onDispose { viewModel.isProfileChanged.removeObserver(profileObserver) }
     }
     val launcher = rememberLauncherForActivityResult(contract = ActivityResultContracts.RequestMultiplePermissions()) { result ->
         if (result.all { it.value }) {
@@ -484,8 +488,10 @@ fun MyAccountNavHost(
         mutableStateOf(false)
     }
 
-    viewModel.showLoader.observe(lifecycleOwner) { status ->
-        showLoader = status
+    DisposableEffect(lifecycleOwner) {
+        val loaderObserver = Observer<Boolean> { status -> showLoader = status }
+        viewModel.showLoader.observe(lifecycleOwner, loaderObserver)
+        onDispose { viewModel.showLoader.removeObserver(loaderObserver) }
     }
 
     if(showLoader){

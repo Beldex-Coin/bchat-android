@@ -2423,7 +2423,7 @@ class ConversationActivityV2 : BaseAppCompatActivity(), InputBarDelegate,
     }
 
     private fun handleAttachment(isHidden: Boolean) {
-        val visibility = if (isHidden) View.GONE else View.VISIBLE
+        val visibility = if (isHidden || !binding.inputBar.showInput) View.GONE else View.VISIBLE
         binding.inputBar.containerCardView.visibility = visibility
     }
 
@@ -3143,7 +3143,7 @@ class ConversationActivityV2 : BaseAppCompatActivity(), InputBarDelegate,
     }
 
     override fun onMicrophoneButtonCancel(event : MotionEvent) {
-        hideVoiceMessageUI()
+        cancelVoiceMessage()
     }
 
     override fun onMicrophoneButtonUp(event : MotionEvent) {

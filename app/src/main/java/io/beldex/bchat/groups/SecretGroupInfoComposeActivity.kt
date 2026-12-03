@@ -19,6 +19,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import io.beldex.bchat.compose_utils.notchedCornerShape
+import io.beldex.bchat.compose_utils.BChatDimens
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -82,6 +85,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Dp
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import com.beldex.libbchat.messaging.contacts.Contact
 import com.beldex.libbchat.messaging.messages.control.ExpirationTimerUpdate
@@ -170,7 +174,6 @@ class SecretGroupInfoComposeActivity : BaseComponentActivity() {
                                 .padding(innerPadding)
                         ) {
                             val context = LocalContext.current
-                            val lifecycleOwner = LocalLifecycleOwner.current
 
                     val groupID = intent?.getStringExtra(secretGroupID) ?: ""
                     val viewModelFactory = SecretGroupViewModelFactory(groupID, context)
@@ -181,13 +184,6 @@ class SecretGroupInfoComposeActivity : BaseComponentActivity() {
 
                     var tileName by remember {
                         mutableStateOf(context.getString(R.string.group_info))
-                    }
-                    secretGroupInfoViewModel.isShowBottomSheet.observe(lifecycleOwner) { isVisible ->
-                        title=if (isVisible) {
-                            context.getString(R.string.search_member_title)
-                        } else {
-                            context.getString(R.string.group_info)
-                        }
                     }
 
                     SecretGroupInfoScreenContainer(
@@ -263,12 +259,6 @@ fun GroupDetailsScreen(
     var profileRefresh by remember {
         mutableStateOf(false)
     }
-    var groupMembersCount by remember {
-        mutableIntStateOf(
-            groupMembers?.members?.count() ?: 0
-        )
-    }
-
     val memberCount by remember(groupMembers) {
         mutableIntStateOf(groupMembers?.members?.size ?: 0)
     }
@@ -290,15 +280,8 @@ fun GroupDetailsScreen(
                     data.getIntExtra("group_members_count", 0)
 
                 if (memberCount != newMemberCount) {
+                    // The list and count refresh from groupMembers once the fetch finishes.
                     secretGroupInfoViewModel.fetchGroupMembers()
-
-                    val updatedList =
-                        secretGroupInfoViewModel.groupMembers.value
-
-                    if (updatedList != null) {
-                        membersToDisplay = updatedList.members
-                        groupMembersCount = updatedList.members.size
-                    }
                 }
             }
         }
@@ -329,16 +312,21 @@ fun GroupDetailsScreen(
         mutableStateOf(option[recipient.notifyType])
     }
 
+    // Holds the timer in seconds (0 = off), the same value updateExpirationItem() posts.
     var showExpirationItem by remember {
-        mutableIntStateOf(timesOption.indexOf(recipient.expireMessages))
+        mutableIntStateOf(recipient.expireMessages)
     }
 
-    secretGroupInfoViewModel.isEnableNotification.observe(lifecycleOwner) { item ->
-        showNotificationSettingsItem=item
-    }
-
-    secretGroupInfoViewModel.isExpirationItem.observe(lifecycleOwner) { item ->
-        showExpirationItem=item
+    // Observe once per screen; observing in the composable body added a new observer on every recomposition.
+    DisposableEffect(lifecycleOwner) {
+        val notificationObserver=Observer<String> { item -> showNotificationSettingsItem=item }
+        val expirationObserver=Observer<Int> { item -> showExpirationItem=item }
+        secretGroupInfoViewModel.isEnableNotification.observe(lifecycleOwner, notificationObserver)
+        secretGroupInfoViewModel.isExpirationItem.observe(lifecycleOwner, expirationObserver)
+        onDispose {
+            secretGroupInfoViewModel.isEnableNotification.removeObserver(notificationObserver)
+            secretGroupInfoViewModel.isExpirationItem.removeObserver(expirationObserver)
+        }
     }
 
 
@@ -423,19 +411,21 @@ fun GroupDetailsScreen(
     }
 
     if (showExpireMessageDialog) {
+        // The timer can hold a value that isn't in this app's list (set from another device): fall back to Off.
+        val currentExpirationIndex=timesOption.indexOf(recipient.expireMessages).coerceAtLeast(0)
         BChatTheme(
             darkTheme=UiModeUtilities.getUserSelectedUiMode(context) == UiMode.NIGHT
         ) {
             LockOptionsDialog(
                 title=stringResource(R.string.disappearing_messages),
                 options=disAppearOption,
-                currentValue=disAppearOption[timesOption.indexOf(recipient.expireMessages)],
+                currentValue=disAppearOption[currentExpirationIndex],
                 onDismiss={
                     showExpireMessageDialog=false
                 },
                 onValueChanged={ _, index ->
                     showExpireMessageDialog=false
-                    if (disAppearOption[timesOption.indexOf(recipient.expireMessages)] != disAppearOption[index]) {
+                    if (recipient.expireMessages != timesOption[index]) {
                         val expirationTime=timesOption[index]
                         val message=ExpirationTimerUpdate(expirationTime)
                         message.recipient=recipient.address.serialize()
@@ -516,8 +506,12 @@ fun GroupDetailsScreen(
     var isShowSearchBottomSheet by remember {
         mutableStateOf(false)
     }
-    secretGroupInfoViewModel.isShowBottomSheet.observe(lifecycleOwner){ isVisible ->
-        isShowSearchBottomSheet = isVisible
+    DisposableEffect(lifecycleOwner) {
+        val bottomSheetObserver=Observer<Boolean> { isVisible -> isShowSearchBottomSheet=isVisible }
+        secretGroupInfoViewModel.isShowBottomSheet.observe(lifecycleOwner, bottomSheetObserver)
+        onDispose {
+            secretGroupInfoViewModel.isShowBottomSheet.removeObserver(bottomSheetObserver)
+        }
     }
 
     if (isShowSearchBottomSheet) {
@@ -820,40 +814,6 @@ fun GroupDetailsScreen(
                             subTitle = context.getString(R.string.notification_info),
                             iconSize = 20.dp
                         )
-
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp)
-                                .clickable {
-                                    if (isSecretGroupIsActive()) {
-                                        showLeaveGroupDialog = true
-                                    } else {
-                                        Toast
-                                            .makeText(
-                                                context,
-                                                context.getString(R.string.no_participate_content),
-                                                Toast.LENGTH_SHORT
-                                            )
-                                            .show()
-                                    }
-                                }
-                        ) {
-                            Icon(
-                                painterResource(id = R.drawable.ic_leave_group),
-                                contentDescription = "exit group",
-                                tint = MaterialTheme.appColors.negativeRedButtonBorder,
-                                modifier = Modifier.size(24.dp)
-                            )
-                            Spacer(modifier = Modifier.width(16.dp))
-                            Text(
-                                text = stringResource(R.string.leave_group),
-                                color = MaterialTheme.appColors.negativeRedButtonBorder,
-                                fontFamily = OpenSans,
-                                fontSize = 14.sp
-                            )
-                        }
                     }
                 }
 
@@ -979,6 +939,51 @@ fun GroupDetailsScreen(
                                 Spacer(modifier = Modifier.width(8.dp))
                             }
                         }
+                    }
+                }
+
+                item {
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(notchedCornerShape(BChatDimens.NotchMedium))
+                            .background(
+                                MaterialTheme.appColors.negativeRedButtonBorder.copy(alpha = 0.1f),
+                                notchedCornerShape(BChatDimens.NotchMedium)
+                            )
+                            .border(
+                                1.dp,
+                                MaterialTheme.appColors.negativeRedButtonBorder,
+                                notchedCornerShape(BChatDimens.NotchMedium)
+                            )
+                            .clickable {
+                                if (isSecretGroupIsActive()) {
+                                    showLeaveGroupDialog = true
+                                } else {
+                                    BChatToast.error(
+                                        context,
+                                        context.getString(R.string.no_participate_content),
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                            }
+                            .padding(horizontal = 20.dp, vertical = 20.dp)
+                    ) {
+                        Icon(
+                            painterResource(id = R.drawable.ic_leave_group),
+                            contentDescription = "exit group",
+                            tint = MaterialTheme.appColors.negativeRedButtonBorder,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Spacer(modifier = Modifier.width(16.dp))
+                        Text(
+                            text = stringResource(R.string.leave_group),
+                            color = MaterialTheme.appColors.negativeRedButtonBorder,
+                            fontFamily = OpenSans,
+                            fontSize = 16.sp
+                        )
                     }
                 }
 

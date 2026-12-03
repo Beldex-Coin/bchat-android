@@ -43,7 +43,8 @@ public class AudioRecorder {
       Log.i(TAG, "Running startRecording() + " + Thread.currentThread().getId());
       try {
         if (audioCodec != null) {
-          throw new AssertionError("We can only record once at a time.");
+          Log.w(TAG, "startRecording() called while already recording, discarding the previous recording.");
+          releaseCurrentRecording();
         }
         TextSecurePreferences.setRecordingStatus(context,true);
 
@@ -88,6 +89,16 @@ public class AudioRecorder {
     });
 
     return future;
+  }
+
+  private void releaseCurrentRecording() {
+    try {
+      audioCodec.stop();
+    } catch (RuntimeException e) {
+      Log.w(TAG, e);
+    }
+    audioCodec = null;
+    captureUri = null;
   }
 
   public void pauseRecording() {

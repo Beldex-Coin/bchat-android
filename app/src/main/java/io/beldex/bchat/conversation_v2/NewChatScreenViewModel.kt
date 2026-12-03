@@ -29,9 +29,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import javax.inject.Inject
-import kotlinx.coroutines.delay
 
 @HiltViewModel
 class NewChatScreenViewModel@Inject constructor(
@@ -138,7 +136,7 @@ class NewChatScreenViewModel@Inject constructor(
         )
 
     init {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             val recipients = mutableListOf<Recipient>()
             threadDb.conversationList.use { openCursor ->
                 val reader = threadDb.readerFor(openCursor)
@@ -154,29 +152,18 @@ class NewChatScreenViewModel@Inject constructor(
                 }
             }
 
-            withContext(Dispatchers.Main) {
-                _recipients.value = recipients
-                    .distinctBy { it.address.serialize() } // avoid duplicates
-                    .filter { recipient ->
-                        (!recipient.isGroupRecipient && recipient.hasApprovedMe() && recipient.isApproved &&
-                                recipient.address.serialize() != textSecurePreferences.getLocalNumber()) ||
-                                (recipient.address.isClosedGroup && DatabaseComponent.get(context)
-                                    .groupDatabase().isActive(recipient.address.toGroupString()))
-                    }
-                delay(3000)
-                readUserDisplayName()
-            }
+            _recipients.value = recipients
+                .distinctBy { it.address.serialize() } // avoid duplicates
+                .filter { recipient ->
+                    (!recipient.isGroupRecipient && recipient.hasApprovedMe() && recipient.isApproved &&
+                            recipient.address.serialize() != textSecurePreferences.getLocalNumber()) ||
+                            (recipient.address.isClosedGroup && DatabaseComponent.get(context)
+                                .groupDatabase().isActive(recipient.address.toGroupString()))
+                }
         }
     }
 
     fun onEvent(query: String) {
         _searchQuery.value = query
-    }
-
-    private fun readUserDisplayName() {
-        recipients.value.forEach {
-            val contact = databaseComponent.bchatContactDatabase()
-                .getContactWithBchatID(it.address.toString())
-        }
     }
 }

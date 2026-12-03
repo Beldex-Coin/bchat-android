@@ -10,6 +10,7 @@ import io.beldex.bchat.search.model.SearchResult
 import io.beldex.bchat.util.SharedPreferenceUtil
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.beldex.bchat.R
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.BufferOverflow
@@ -18,6 +19,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.buffer
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onEach
@@ -52,7 +54,6 @@ class GlobalSearchViewModel @Inject constructor(
     }
 
     fun postQuery(charSequence: CharSequence?) {
-        println("")
         charSequence ?: return
         _queryText.value = charSequence
     }
@@ -84,6 +85,7 @@ class GlobalSearchViewModel @Inject constructor(
                     _result.value = GlobalSearchResult.from(result)
                     prepareData(this.result.value)
                 }
+                .flowOn(Dispatchers.IO)
                 .launchIn(executor)
     }
 

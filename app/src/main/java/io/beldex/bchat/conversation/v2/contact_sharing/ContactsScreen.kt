@@ -12,10 +12,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -39,7 +46,6 @@ import io.beldex.bchat.onboarding.ui.OnboardingTopBar
 import io.beldex.bchat.compose_utils.BChatTheme
 import io.beldex.bchat.compose_utils.PrimaryButton
 import io.beldex.bchat.compose_utils.appColors
-import io.beldex.bchat.compose_utils.ui.SearchView
 import io.beldex.bchat.database.model.ThreadRecord
 import io.beldex.bchat.util.UiMode
 import io.beldex.bchat.util.UiModeUtilities
@@ -109,26 +115,63 @@ fun ContactsScreen(
                 .border(1.dp, MaterialTheme.appColors.pinBoxInactiveBorder)
                 .padding(13.dp)
         ) {
-            SearchView(
-                hint = stringResource(id = R.string.search_contact),
-                searchQuery = searchQuery,
-                onQueryChanged = onQueryChanged,
-                trailingIcon = {
-                    if (searchQuery.isNotEmpty()) {
+            BasicTextField(
+                value = searchQuery,
+                onValueChange = onQueryChanged,
+                singleLine = true,
+                textStyle = MaterialTheme.typography.bodyMedium.copy(
+                    color = MaterialTheme.appColors.editTextColor
+                ),
+                cursorBrush = SolidColor(MaterialTheme.appColors.primaryButtonColor),
+                keyboardOptions = KeyboardOptions.Default.copy(
+                    keyboardType = KeyboardType.Text,
+                    imeAction = ImeAction.Done
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp)
+                    .background(MaterialTheme.appColors.dialogBackground)
+                    .border(1.dp, MaterialTheme.appColors.pinBoxInactiveBorder),
+                decorationBox = { innerTextField ->
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 16.dp)
+                    ) {
                         Icon(
-                            Icons.Default.Close,
-                            contentDescription = "clear",
-                            tint = MaterialTheme.appColors.secondaryContentColor,
-                            modifier = Modifier.clickable {
-                                onQueryChanged("")
+                            painter = painterResource(R.drawable.ic_search_secret_group),
+                            contentDescription = stringResource(R.string.search_contact),
+                            tint = MaterialTheme.appColors.disabledButtonText,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Spacer(modifier = Modifier.width(11.dp))
+                        Box(
+                            modifier = Modifier.weight(1f),
+                            contentAlignment = Alignment.CenterStart
+                        ) {
+                            if (searchQuery.isEmpty()) {
+                                Text(
+                                    text = stringResource(id = R.string.search_contact),
+                                    maxLines = 1,
+                                    style = MaterialTheme.typography.bodyMedium.copy(
+                                        color = MaterialTheme.appColors.inputHintColor
+                                    )
+                                )
                             }
-                        )
-                    } else {
-                        Icon(
-                            Icons.Default.Search,
-                            contentDescription = "search",
-                            tint = MaterialTheme.appColors.secondaryContentColor
-                        )
+                            innerTextField()
+                        }
+                        if (searchQuery.isNotEmpty()) {
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Icon(
+                                Icons.Default.Close,
+                                contentDescription = "clear",
+                                tint = MaterialTheme.appColors.secondaryContentColor,
+                                modifier = Modifier.clickable {
+                                    onQueryChanged("")
+                                }
+                            )
+                        }
                     }
                 }
             )

@@ -58,6 +58,7 @@ import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
 import com.beldex.libbchat.utilities.dynamiclanguage.DynamicLanguageContextWrapper
 import io.beldex.bchat.ApplicationContext
+import io.beldex.bchat.dependencies.DatabaseComponent
 import io.beldex.bchat.service.WebRtcCallService.Companion.ACTION_ICE_CONNECTED
 import android.Manifest
 
@@ -270,9 +271,10 @@ class WebRtcCallService: LifecycleService(), CallManager.WebRtcListener {
 
     override fun onHangup() {
         serviceExecutor.execute {
+            val wasRinging = callManager.currentConnectionState in CallState.CAN_DECLINE_STATES
             callManager.handleRemoteHangup()
             TextSecurePreferences.setRemoteHangup(this,true)
-            if (callManager.currentConnectionState in CallState.CAN_DECLINE_STATES) {
+            if (wasRinging) {
                 callManager.recipient?.let { recipient ->
                     insertMissedCall(recipient, true)
                 }
@@ -786,6 +788,12 @@ class WebRtcCallService: LifecycleService(), CallManager.WebRtcListener {
             callMessageType = CallMessageType.CALL_MISSED,
             signal = signal
         )
+        if (signal) {
+            val threadId = DatabaseComponent.get(this).threadDatabase().getThreadIdIfExistsFor(recipient)
+            if (threadId >= 0) {
+                ApplicationContext.getInstance(this).messageNotifier.updateNotification(this, threadId, true)
+            }
+        }
     }
 
     private fun isIncomingMessageExpired(intent: Intent) =
@@ -816,6 +824,8 @@ class WebRtcCallService: LifecycleService(), CallManager.WebRtcListener {
         }
         wiredHeadsetStateReceiver?.let(::unregisterReceiver)
         wiredHeadsetStateReceiver = null
+        powerButtonReceiver?.let(::unregisterReceiver)
+        powerButtonReceiver = null
         super.onDestroy()
     }
 

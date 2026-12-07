@@ -1760,4 +1760,11 @@ Your wallet password can be used to access your wallet within BChat and authenti
     <string name="call_duration_hours_minutes">%1$s %2$s</string>
     <string name="camera_access_title">允许访问相机</string>
     <string name="camera_access_description">BChat 需要使用相机来扫描二维码。相机仅在扫描时使用。</string>
+    <string name="image_editor_crop_title">裁剪</string>
+    <string name="image_editor_reset">重置</string>
+    <string name="image_editor_pen">画笔</string>
+    <string name="image_editor_marker">马克笔</string>
+    <string name="image_editor_delete_layer">删除</string>
+    <string name="image_editor_text_hint">添加文字</string>
+    <string name="image_editor_search_emoji">搜索表情符号</string>
 </resources>

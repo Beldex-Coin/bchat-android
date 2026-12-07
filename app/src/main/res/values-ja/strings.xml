@@ -1760,4 +1760,11 @@ Your wallet password can be used to access your wallet within BChat and authenti
     <string name="call_duration_hours_minutes">%1$s %2$s</string>
     <string name="camera_access_title">カメラへのアクセスを許可</string>
     <string name="camera_access_description">QRコードをスキャンするには、BChatにカメラへのアクセスが必要です。カメラはスキャン中にのみ使用されます。</string>
+    <string name="image_editor_crop_title">切り抜き</string>
+    <string name="image_editor_reset">リセット</string>
+    <string name="image_editor_pen">ペン</string>
+    <string name="image_editor_marker">マーカー</string>
+    <string name="image_editor_delete_layer">削除</string>
+    <string name="image_editor_text_hint">テキストを追加</string>
+    <string name="image_editor_search_emoji">絵文字を検索</string>
 </resources>

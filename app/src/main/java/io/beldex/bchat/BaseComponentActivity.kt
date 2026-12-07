@@ -36,9 +36,9 @@ open class BaseComponentActivity : ComponentActivity() {
             UiMode.SYSTEM_DEFAULT -> null
         }
         if (nightBit != null) {
-            val current = wrapped.resources.configuration.uiMode
-            applyOverrideConfiguration(Configuration().apply {
-                uiMode = (current and Configuration.UI_MODE_NIGHT_MASK.inv()) or nightBit
+            val wrappedConfiguration = wrapped.resources.configuration
+             applyOverrideConfiguration(Configuration(wrappedConfiguration).apply {
+                uiMode = (wrappedConfiguration.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or nightBit
             })
         }
     }

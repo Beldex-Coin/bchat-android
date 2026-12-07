@@ -1781,4 +1781,11 @@ Your wallet password can be used to access your wallet within BChat and authenti
     <string name="call_duration_hours_minutes">%1$s %2$s</string>
     <string name="camera_access_title">Kamera erişimine izin ver</string>
     <string name="camera_access_description">BChat, QR kodlarını taramak için kameranıza ihtiyaç duyar. Kamera yalnızca tarama sırasında kullanılır.</string>
+    <string name="image_editor_crop_title">Kırp</string>
+    <string name="image_editor_reset">SIFIRLA</string>
+    <string name="image_editor_pen">KALEM</string>
+    <string name="image_editor_marker">MARKÖR</string>
+    <string name="image_editor_delete_layer">Sil</string>
+    <string name="image_editor_text_hint">Metin ekle</string>
+    <string name="image_editor_search_emoji">EMOJİ ARA</string>
 </resources>

@@ -1821,4 +1821,11 @@ Your wallet password can be used to access your wallet within BChat and authenti
     <string name="call_duration_hours_minutes">%1$s %2$s</string>
     <string name="camera_access_title">Разрешите доступ к камере</string>
     <string name="camera_access_description">BChat нужна камера для сканирования QR-кодов. Она используется только во время сканирования.</string>
+    <string name="image_editor_crop_title">Обрезать</string>
+    <string name="image_editor_reset">СБРОСИТЬ</string>
+    <string name="image_editor_pen">РУЧКА</string>
+    <string name="image_editor_marker">МАРКЕР</string>
+    <string name="image_editor_delete_layer">Удалить</string>
+    <string name="image_editor_text_hint">Добавить текст</string>
+    <string name="image_editor_search_emoji">НАЙТИ ЭМОДЗИ</string>
 </resources>

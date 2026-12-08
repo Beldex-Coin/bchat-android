@@ -1046,7 +1046,8 @@ class WebRTCComposeActivity : BaseComponentActivity() {
                                 icon = R.drawable.ic_fig_call_video,
                                 tint = if (isSelectedVideoOption) MaterialTheme.appColors.primaryButtonColor else MaterialTheme.appColors.callContentColor,
                                 contentDescription = enableVideoDescription,
-                                onClick = { if (isShowCallDurationStatus) enableCamera() }
+                                enabled = isShowCallDurationStatus,
+                                onClick = { enableCamera() }
                             )
                         }
                         if (isShowEndCallOption) {

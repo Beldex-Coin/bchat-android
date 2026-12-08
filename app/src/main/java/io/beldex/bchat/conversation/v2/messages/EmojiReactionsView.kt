@@ -34,6 +34,7 @@ class EmojiReactionsView : ConstraintLayout, OnTouchListener {
     private val binding: ViewEmojiReactionsBinding by lazy { ViewEmojiReactionsBinding.bind(this) }
     // Normally 6dp, but we have 1dp left+right margin on the pills themselves
     private val OUTER_MARGIN = ViewUtil.dpToPx(2)
+    private val PILL_SPACING = ViewUtil.dpToPx(6)
     private var records: MutableList<ReactionRecord>? = null
     private var messageId: Long = 0
     private var delegate: VisibleMessageViewDelegate? = null
@@ -118,6 +119,8 @@ class EmojiReactionsView : ConstraintLayout, OnTouchListener {
                 pill.tag = reaction
                 pill.setOnTouchListener(this)
                 val params = pill.layoutParams as MarginLayoutParams
+                // Gap between reactions, so two emojis (e.g. both users reacted) don't touch.
+                params.marginStart = if (binding.layoutEmojiContainer.childCount > 0) PILL_SPACING else 0
                 pill.layoutParams = params
                 binding.layoutEmojiContainer.addView(pill)
                 if (shouldLimitWidth && extended) {
@@ -268,4 +271,4 @@ class EmojiReactionsView : ConstraintLayout, OnTouchListener {
         fun showLessClicked(clicked: Boolean)
         // endregion
     }
-}
+}

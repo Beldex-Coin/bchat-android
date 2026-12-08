@@ -11,24 +11,23 @@ import io.beldex.bchat.R
 import com.beldex.libbchat.messaging.contacts.Contact
 import com.beldex.libbchat.utilities.TextSecurePreferences
 import io.beldex.bchat.dependencies.DatabaseComponent
-import io.beldex.bchat.util.UiModeUtilities
 
 object MentionUtilities {
 
+    private const val BCHAT_ID_LENGTH = 66
+
     @JvmStatic
     fun highlightMentions(text: CharSequence, threadID: Long, context: Context): String {
-        return highlightMentions(text, false, threadID, context).toString() // isOutgoingMessage is irrelevant
+        return buildMentionSpans(text, threadID, context).toString()
     }
 
     @JvmStatic
     fun highlightMentionsSpannableString(text: CharSequence, threadID: Long, context: Context): SpannableStringBuilder {
-        return highlightMentions(text, false, threadID, context) // isOutgoingMessage is irrelevant
+        return buildMentionSpans(text, threadID, context)
     }
 
-    @JvmStatic
-    fun highlightMentions(
+    private fun buildMentionSpans(
         text: CharSequence,
-        isOutgoingMessage: Boolean,
         threadID: Long,
         context: Context
     ): SpannableStringBuilder {
@@ -44,7 +43,6 @@ object MentionUtilities {
 
         val userPublicKey = TextSecurePreferences.getLocalNumber(context)!!
         val openGroup = DatabaseComponent.get(context).storage().getV2OpenGroup(threadID)
-        val isLightMode = UiModeUtilities.isDayUiMode(context)
 
         for (match in matches) {
 
@@ -64,7 +62,8 @@ object MentionUtilities {
                 else
                     Contact.ContactContext.REGULAR
 
-                contact?.displayName(ctx, context)
+                contact?.displayName(ctx, context)?.takeIf { it.isNotBlank() }
+                    ?: publicKey.takeIf { it.length == BCHAT_ID_LENGTH }
             }
 
             if (userDisplayName != null) {
@@ -75,13 +74,7 @@ object MentionUtilities {
 
                 val newEnd = start + displayText.length
 
-                val colorID = if (isOutgoingMessage) {
-                    if (isLightMode) R.color.white else R.color.black
-                } else {
-                    R.color.accent
-                }
-
-                val color = ResourcesCompat.getColor(context.resources, colorID, context.theme)
+                val color = ResourcesCompat.getColor(context.resources, R.color.home_row_timestamp_unread, context.theme)
 
                 builder.setSpan(
                     ForegroundColorSpan(color),

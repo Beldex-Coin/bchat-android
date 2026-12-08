@@ -960,9 +960,8 @@ class VisibleMessageContentView : MaterialCardView {
         ): SpannableStringBuilder {
             var formatted = TextFormatter.formatForSentMessage(context, message.body)
 
-            formatted  = MentionUtilities.highlightMentions(
+            formatted  = MentionUtilities.highlightMentionsSpannableString(
                 formatted ,
-                message.isOutgoing,
                 message.threadId,
                 context
             )

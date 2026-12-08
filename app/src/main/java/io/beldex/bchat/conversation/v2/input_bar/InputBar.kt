@@ -387,6 +387,9 @@ class InputBar : RelativeLayout, InputBarEditTextDelegate, QuoteViewDelegate, Li
         binding.inputBarEditText.setSelection(index)
     }
 
+    val selectionStart: Int
+        get() = binding.inputBarEditText.selectionStart
+
     //Payment Tag
 
     fun setTextColor(thread: Recipient?, reportIssueId: String, status: Boolean) {

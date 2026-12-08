@@ -1,6 +1,7 @@
 package io.beldex.bchat.my_account.ui
 
 import io.beldex.bchat.compose_utils.OpenSans
+import io.beldex.bchat.compose_utils.RobotoMono
 import androidx.compose.foundation.border
 import android.app.Activity
 import android.content.Context
@@ -78,14 +79,18 @@ fun MessageRequestsScreen(
         ) {
             Image(
                 painter = painterResource(id = R.drawable.ic_no_requests),
-                contentDescription = stringResource(R.string.no_pending_requests)
+                contentDescription = stringResource(R.string.no_pending_requests),
+                colorFilter = ColorFilter.tint(MaterialTheme.appColors.emptyStateContent)
             )
 
             Spacer(modifier = Modifier.height(16.dp))
 
             Text(
                 text = stringResource(R.string.no_pending_requests),
-                style = MaterialTheme.typography.titleMedium
+                color = MaterialTheme.appColors.emptyStateContent,
+                fontFamily = RobotoMono,
+                fontWeight = FontWeight.Normal,
+                fontSize = 16.sp
             )
         }
     } else {
@@ -258,12 +263,13 @@ fun MessageRequestItem(
                 .weight(1f)
         )
 
+        val actionShape = singleCornerCutShape(BChatDimens.NotchSmall, NotchCorner.TopRight)
         Box(
             contentAlignment=Alignment.Center,
             modifier=Modifier
                 .size(32.dp)
-                .background(color=MaterialTheme.appColors.negativeRedButtonBorder.copy(alpha=0.1f), shape= singleCornerCutShape(BChatDimens.NotchSmall, NotchCorner.TopRight))
-                .border(1.dp, MaterialTheme.appColors.negativeRedButtonBorder)
+                .background(color=MaterialTheme.appColors.negativeRedButtonBorder.copy(alpha=0.1f), shape=actionShape)
+                .border(1.dp, MaterialTheme.appColors.negativeRedButtonBorder, actionShape)
                 .clickable {
                     deleteRequest(request)
                 }
@@ -283,8 +289,8 @@ fun MessageRequestItem(
             contentAlignment=Alignment.Center,
             modifier=Modifier
                 .size(32.dp)
-                .background(color=MaterialTheme.appColors.selectedItemBackground, shape=singleCornerCutShape(BChatDimens.NotchSmall, NotchCorner.TopRight))
-                .border(1.dp, MaterialTheme.appColors.optionBorder)
+                .background(color=MaterialTheme.appColors.selectedItemBackground, shape=actionShape)
+                .border(1.dp, MaterialTheme.appColors.popupCloseTileBorder, actionShape)
                 .clickable {
                     blockRequest(request)
                 }
@@ -292,7 +298,7 @@ fun MessageRequestItem(
             Image(
                 painter=painterResource(id=R.drawable.ic_block_request),
                 contentDescription="",
-                colorFilter=ColorFilter.tint(color=MaterialTheme.appColors.editTextColor),
+                colorFilter=ColorFilter.tint(color=MaterialTheme.appColors.callContentColor),
                 modifier=Modifier
                     .size(16.dp)
             )
@@ -304,7 +310,7 @@ fun MessageRequestItem(
             contentAlignment=Alignment.Center,
             modifier=Modifier
                 .size(32.dp)
-                .background(color=MaterialTheme.appColors.userDetailsConfirmBackground, shape=singleCornerCutShape(BChatDimens.NotchSmall, NotchCorner.TopRight))
+                .background(color=MaterialTheme.appColors.userDetailsConfirmBackground, shape=actionShape)
                 .clickable {
                     acceptRequest(request)
                 }

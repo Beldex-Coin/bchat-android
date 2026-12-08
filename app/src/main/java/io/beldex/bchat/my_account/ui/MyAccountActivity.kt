@@ -1774,15 +1774,23 @@ fun ProfileCardKeyContainer(
                         .align(Alignment.CenterHorizontally),
                     colorFilter = if (!showCopyIcon) ColorFilter.tint(MaterialTheme.appColors.editTextColor) else null
                 )
+                var titleFontSize by remember(title) { mutableStateOf(10.sp) }
                 Text(
                     text = title,
                     style = MaterialTheme.typography.bodySmall.copy(
-                        fontSize = 10.sp,
+                        fontSize = titleFontSize,
                         fontFamily = RobotoMono,
                         color = MaterialTheme.appColors.editTextColor,
                         fontWeight = FontWeight(600)
                     ),
                     textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    softWrap = false,
+                    onTextLayout = { result ->
+                        if (result.didOverflowWidth && titleFontSize.value > 6f) {
+                            titleFontSize = (titleFontSize.value * 0.9f).sp
+                        }
+                    },
                     modifier = Modifier
                         .padding(top = 8.dp)
                         .align(Alignment.CenterHorizontally)

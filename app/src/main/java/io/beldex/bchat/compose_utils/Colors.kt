@@ -152,6 +152,7 @@ class Colors() {
     var popupCloseTileBorder: Color = Color.Unspecified
     var languageSelectedBackground: Color = Color.Unspecified
     var searchHighlightBackground: Color = Color.Unspecified
+    var emptyStateContent: Color = Color.Unspecified
 }
 
 val lightColors = Colors().apply {
@@ -270,6 +271,7 @@ val lightColors = Colors().apply {
     popupCloseTileBorder = Color(0xFFC4C4C4)
     languageSelectedBackground = Color(0xFFFFFFFF)
     searchHighlightBackground = Color(0xFFD4D4D4)
+    emptyStateContent = Color(0xFF737373)
 
 }
 
@@ -389,6 +391,7 @@ val darkColors = Colors().apply {
     popupCloseTileBorder = Color(0xFF444444)
     languageSelectedBackground = Color(0xFF0B1210)
     searchHighlightBackground = Color(0xFFEBEBEB)
+    emptyStateContent = Color(0xFF8D8D8D)
 
 }
 

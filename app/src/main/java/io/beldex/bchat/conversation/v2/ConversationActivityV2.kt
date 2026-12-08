@@ -147,6 +147,7 @@ import io.beldex.bchat.database.model.ReactionRecord
 import io.beldex.bchat.database.model.ThreadRecord
 import io.beldex.bchat.databinding.ActivityConversationV2Binding
 import io.beldex.bchat.databinding.ViewVisibleMessageBinding
+import io.beldex.bchat.databinding.ViewIncomingCallBannerBinding
 import io.beldex.bchat.dependencies.DatabaseComponent
 import io.beldex.bchat.giph.ui.GiphyActivity
 import io.beldex.bchat.groups.SecretGroupInfoComposeActivity
@@ -187,6 +188,7 @@ import io.beldex.bchat.util.serializable
 import io.beldex.bchat.util.shortNameAndAddress
 import io.beldex.bchat.util.toPx
 import io.beldex.bchat.webrtc.CallViewModel
+import io.beldex.bchat.webrtc.IncomingCallBanner
 import io.beldex.bchat.webrtc.NetworkChangeReceiver
 import io.beldex.bchat.webrtc.WebRTCComposeActivity
 import kotlinx.coroutines.Dispatchers
@@ -428,6 +430,8 @@ class ConversationActivityV2 : BaseAppCompatActivity(), InputBarDelegate,
         super.onCreate(savedInstanceState)
         binding = ActivityConversationV2Binding.inflate(layoutInflater)
         setContentView(binding.root)
+        // Figma in-app incoming call card; while it's showing, the system call pop-up stays quiet.
+        IncomingCallBanner.bind(this, ViewIncomingCallBannerBinding.inflate(layoutInflater), callViewModel)
 
         // ---------- Edge-to-edge inset handling ----------
         ViewCompat.setOnApplyWindowInsetsListener(
@@ -2264,60 +2268,37 @@ class ConversationActivityV2 : BaseAppCompatActivity(), InputBarDelegate,
     }
 
     private fun showOrHideMentionCandidatesIfNeeded(text: CharSequence) {
-
-        // Handle text deletion
         if (text.length < previousText.length) {
-            currentMentionStartIndex = -1
-            hideMentionCandidates()
-            val mentionsToRemove = mentions.filterNot { text.contains(it.displayName) }
+            val mentionsToRemove = mentions.filterNot { text.contains("@" + it.displayName) }
             mentions.removeAll(mentionsToRemove)
         }
-
-        if (text.isEmpty()) {
+        previousText = text
+        val cursor = binding.inputBar.selectionStart
+        val atIndex = findMentionTriggerIndex(text, cursor)
+        if (atIndex == -1) {
             currentMentionStartIndex = -1
             hideMentionCandidates()
-            previousText = text
             return
         }
+        currentMentionStartIndex = atIndex
+        showOrUpdateMentionCandidatesIfNeeded(text.substring(atIndex + 1, cursor))
+    }
 
-        val lastAtIndex = text.lastIndexOf('@')
-
-        if (lastAtIndex != -1) {
-            val charBeforeAt = if (lastAtIndex > 0) text[lastAtIndex - 1] else ' '
-            val isFormattingSymbol = charBeforeAt == '*' || charBeforeAt == '_' ||
-                    charBeforeAt == '~' || charBeforeAt == '`'
-
-            val isValidTrigger = lastAtIndex == 0 ||
-                    Character.isWhitespace(charBeforeAt) ||
-                    isFormattingSymbol
-
-            if (isValidTrigger) {
-                val rawQuery = text.substring(lastAtIndex + 1)
-                val symbols = charArrayOf('*', '_', '~', '`', ' ', '\n')
-
-                val firstSymbolIndex = rawQuery.indexOfAny(symbols)
-
-                val cleanQuery = if (firstSymbolIndex != -1) {
-                    rawQuery.substring(0, firstSymbolIndex)
-                } else {
-                    rawQuery
-                }
-
-                if (rawQuery.startsWith(" ")) {
-                    currentMentionStartIndex = -1
-                    hideMentionCandidates()
-                } else {
-                    currentMentionStartIndex = lastAtIndex
-                    showOrUpdateMentionCandidatesIfNeeded(cleanQuery)
-                    previousText = text
-                    return
-                }
-            }
+    private fun findMentionTriggerIndex(text: CharSequence, cursor: Int): Int {
+        if (cursor <= 0 || cursor > text.length) return -1
+        val formattingSymbols = charArrayOf('*', '_', '~', '`')
+        var index = cursor - 1
+        while (index >= 0 && text[index] != '@') {
+            if (text[index].isWhitespace() || text[index] in formattingSymbols) return -1
+            index--
         }
-
-        currentMentionStartIndex = -1
-        hideMentionCandidates()
-        previousText = text
+        if (index < 0) return -1
+        val charBeforeAt = if (index > 0) text[index - 1] else ' '
+        if (!charBeforeAt.isWhitespace() && charBeforeAt !in formattingSymbols) return -1
+        val isInsidePickedTag = mentions.any { mention ->
+            text.startsWith("@" + mention.displayName, index) && cursor <= index + 1 + mention.displayName.length
+        }
+        return if (isInsidePickedTag) -1 else index
     }
 
     private fun hideMentionCandidates() {
@@ -2362,6 +2343,9 @@ class ConversationActivityV2 : BaseAppCompatActivity(), InputBarDelegate,
         val recipient = viewModel.recipient.value ?: return
         val container = binding.additionalContentContainer
 
+        if (!isShowingMentionCandidatesView && recipient.isClosedGroupRecipient) {
+            MentionManagerUtilities.populateUserPublicKeyCacheIfNeeded(viewModel.threadId, applicationContext)
+        }
         val candidates = getMentionCandidates(query, recipient.isOpenGroupRecipient)
 
         if (!isShowingMentionCandidatesView) {
@@ -2401,14 +2385,16 @@ class ConversationActivityV2 : BaseAppCompatActivity(), InputBarDelegate,
         }
 
         val textAfterMention = previousText.substring(mentionEndIndex)
+        // A space after the tag, so the next "@" starts a new tag straight away.
+        val separator = if (textAfterMention.firstOrNull()?.isWhitespace() == true) "" else " "
 
         val newText=
             previousText.substring(0, currentMentionStartIndex) +
-                    "@" + mention.displayName +
+                    "@" + mention.displayName + separator +
                     textAfterMention
 
         binding.inputBar.text=newText
-        binding.inputBar.setSelection((currentMentionStartIndex + 1 + mention.displayName.length))
+        binding.inputBar.setSelection(currentMentionStartIndex + 1 + mention.displayName.length + 1)
         currentMentionStartIndex=-1
         hideMentionCandidates()
         this.previousText=newText
@@ -2546,21 +2532,9 @@ class ConversationActivityV2 : BaseAppCompatActivity(), InputBarDelegate,
 
     private fun getMessageBody() : String {
         var result=binding.inputBar.text.trim()
-        for (mention in mentions) {
-            try {
-                val startIndex=result.indexOf("@" + mention.displayName)
-                val endIndex=
-                    startIndex + mention.displayName.count() + 1 // + 1 to include the "@"
-                result=
-                    result.substring(
-                        0,
-                        startIndex
-                    ) + "@" + mention.publicKey + result.substring(
-                        endIndex
-                    )
-            } catch (exception : Exception) {
-                Timber.tag("Beldex").d("Failed to process mention due to error: $exception")
-            }
+        // Every tag of each person, longest names first so "@Sam" doesn't break "@Samuel".
+        for (mention in mentions.distinctBy { it.publicKey }.sortedByDescending { it.displayName.length }) {
+            result = result.replace("@" + mention.displayName, "@" + mention.publicKey)
         }
         return result
     }

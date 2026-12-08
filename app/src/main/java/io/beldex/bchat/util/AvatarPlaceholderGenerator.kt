@@ -19,14 +19,15 @@ object AvatarPlaceholderGenerator {
 
     @SuppressLint("ResourceAsColor")
     @JvmStatic
-    fun generate(context: Context, pixelSize: Int, hashString: String, displayName: String?): BitmapDrawable {
+    @JvmOverloads
+    fun generate(context: Context, pixelSize: Int, hashString: String, displayName: String?, isDarkTheme: Boolean? = null): BitmapDrawable {
         val hash: Long
         if (hashString.length >= 12 && hashString.matches(Regex("^[0-9A-Fa-f]+\$"))) {
             hash = getSha512(hashString).substring(0 until 12).toLong(16)
         } else {
             hash = 0
         }
-        val isDark = when (UiModeUtilities.getUserSelectedUiMode(context)) {
+        val isDark = isDarkTheme ?: when (UiModeUtilities.getUserSelectedUiMode(context)) {
             UiMode.NIGHT -> true
             UiMode.DAY -> false
             UiMode.SYSTEM_DEFAULT -> (context.resources.configuration.uiMode and

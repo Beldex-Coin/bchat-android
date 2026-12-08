@@ -1,20 +1,20 @@
 package io.beldex.bchat.webrtc
 
 import android.content.Intent
-import android.graphics.drawable.Drawable
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import com.beldex.libbchat.avatars.ProfileContactPhoto
-import com.bumptech.glide.Glide
-import com.bumptech.glide.load.engine.DiskCacheStrategy
 import io.beldex.bchat.R
 import io.beldex.bchat.databinding.ViewIncomingCallBannerBinding
 import io.beldex.bchat.service.WebRtcCallService
-import io.beldex.bchat.util.AvatarPlaceholderGenerator
+import io.beldex.bchat.util.CallNotificationBuilder
+import io.beldex.bchat.util.UiModeUtilities
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.beldex.libbchat.utilities.recipients.Recipient
 import androidx.lifecycle.LifecycleEventObserver
 import java.util.concurrent.atomic.AtomicInteger
@@ -107,9 +107,13 @@ object IncomingCallBanner {
         banner.incomingCallName.text = name
         loadAvatar(activity, banner, recipient)
 
-        banner.incomingCallState.setText(R.string.NotificationBarManager__incoming_signal_call)
-        banner.incomingCallHangup.setText(R.string.hang_up)
-        banner.incomingCallAnswer.isVisible = true
+        val isDayTheme = UiModeUtilities.isDayUiMode(activity)
+        banner.incomingCallHangup.setBackgroundResource(
+            if (isDayTheme) R.drawable.call_notification_decline_button_light else R.drawable.call_notification_decline_button
+        )
+        banner.incomingCallAnswer.setBackgroundResource(
+            if (isDayTheme) R.drawable.call_notification_answer_button_light else R.drawable.call_notification_answer_button
+        )
         banner.incomingCallHangup.setOnClickListener {
             activity.startService(WebRtcCallService.denyCallIntent(activity))
             banner.root.isVisible = false
@@ -141,22 +145,12 @@ object IncomingCallBanner {
         banner: ViewIncomingCallBannerBinding,
         recipient: Recipient?
     ) {
-        val sizePx = (36 * activity.resources.displayMetrics.density).toInt()
-        val placeholder: Drawable = AvatarPlaceholderGenerator.generate(
-            activity, sizePx, recipient?.address?.toString() ?: "", recipient?.name
-        )
-        val photo = recipient?.contactPhoto
-        val avatarObject = (photo as? ProfileContactPhoto)?.avatarObject
-        val request = Glide.with(activity)
-        if (photo != null && avatarObject != "0" && avatarObject != "") {
-            request.load(photo)
-                .placeholder(placeholder)
-                .error(placeholder)
-                .diskCacheStrategy(DiskCacheStrategy.NONE)
-                .circleCrop()
-                .into(banner.incomingCallAvatar)
-        } else {
-            request.load(placeholder).circleCrop().into(banner.incomingCallAvatar)
+        val borderColor = ContextCompat.getColor(activity, R.color.attachment_tray_border)
+        activity.lifecycleScope.launch {
+            val avatar = withContext(Dispatchers.IO) {
+                CallNotificationBuilder.getAvatarBitmap(activity, recipient, borderColor)
+            }
+            banner.incomingCallAvatar.setImageBitmap(avatar)
         }
     }
 }

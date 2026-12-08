@@ -101,6 +101,7 @@ import io.beldex.bchat.database.SmsDatabase
 import io.beldex.bchat.database.ThreadDatabase
 import io.beldex.bchat.database.model.ThreadRecord
 import io.beldex.bchat.databinding.ActivityHomeBinding
+import io.beldex.bchat.databinding.ViewIncomingCallBannerBinding
 import io.beldex.bchat.dependencies.DatabaseComponent
 import io.beldex.bchat.drawer.ClickListener
 import io.beldex.bchat.drawer.NavigationItemModel
@@ -131,6 +132,7 @@ import io.beldex.bchat.util.parcelable
 import io.beldex.bchat.util.push
 import io.beldex.bchat.util.show
 import io.beldex.bchat.webrtc.CallViewModel
+import io.beldex.bchat.webrtc.IncomingCallBanner
 import io.beldex.bchat.webrtc.NetworkChangeReceiver
 import io.beldex.bchat.webrtc.WebRTCComposeActivity
 import kotlinx.coroutines.Dispatchers
@@ -284,6 +286,7 @@ class HomeActivity : PassphraseRequiredActionBarActivity(), SeedReminderViewDele
         // Set content view
         binding = ActivityHomeBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        IncomingCallBanner.bind(this, ViewIncomingCallBannerBinding.inflate(layoutInflater), callViewModel)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         setupToolbarInsets()
         setSupportActionBar(binding.toolbar)

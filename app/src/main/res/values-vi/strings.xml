@@ -1768,4 +1768,5 @@ Your wallet password can be used to access your wallet within BChat and authenti
     <string name="image_editor_delete_layer">Xóa</string>
     <string name="image_editor_text_hint">Thêm văn bản</string>
     <string name="image_editor_search_emoji">TÌM KIẾM EMOJI</string>
+    <string name="call_notification_ongoing">Cuộc gọi đang diễn ra</string>
 </resources>

@@ -988,7 +988,7 @@
     <string name="CallNotificationBuilder_first_call_title">Call Missed</string>
     <string name="CallNotificationBuilder_first_call_message">You missed a call because you need to enable the \'Voice and video calls\' permission in the Privacy Settings.</string>
     <string name="CallNotificationBuilder_connecting">Connecting…</string>
-    <string name="NotificationBarManager__incoming_signal_call">Incoming voice call..</string>
+    <string name="NotificationBarManager__incoming_signal_call">Incoming voice call…</string>
     <string name="NotificationBarManager__deny_call">Deny call</string>
     <string name="NotificationBarManager__answer_call">Answer call</string>
     <string name="NotificationBarManager__establishing_signal_call">Establishing Call</string>
@@ -1022,7 +1022,7 @@
     <string name="mobile_speaker">Mobile Speaker</string>
     <string name="end_to_end_encrypted">End to End Encrypted</string>
     <string name="call_duration">00:10:10</string>
-    <string name="hang_up">Hangup</string>
+    <string name="hang_up">Hang up</string>
     <string name="answer">Answer</string>
     <string name="back_to_call">Back to call</string>
     <string name="call_in_progress">Call in progress</string>
@@ -1785,4 +1785,5 @@ Your wallet password can be used to access your wallet within BChat and authenti
     <string name="image_editor_delete_layer">Delete</string>
     <string name="image_editor_text_hint">Add text</string>
     <string name="image_editor_search_emoji">SEARCH EMOJI</string>
+    <string name="call_notification_ongoing">Ongoing call</string>
 </resources>

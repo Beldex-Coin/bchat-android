@@ -41,6 +41,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.runtime.SideEffect
+import android.view.Gravity
 import io.beldex.bchat.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.graphics.Brush
@@ -59,6 +63,7 @@ fun DialogContainer(
     wrapContentWidth: Boolean = false,
     shape: Shape = RectangleShape,
     showBorder: Boolean = true,
+    alignBottom: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val configuration = LocalConfiguration.current
@@ -71,10 +76,18 @@ fun DialogContainer(
             dismissOnClickOutside = dismissOnClickOutside
         )
     ) {
+        if (alignBottom) {
+            val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+            SideEffect { window?.setGravity(Gravity.BOTTOM) }
+        }
         DialogPanel(
             modifier = Modifier
                 .then(
-                    if (wrapContentWidth)
+                    if (alignBottom)
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(start = 13.dp, end = 13.dp, bottom = 13.dp)
+                    else if (wrapContentWidth)
                         Modifier.wrapContentWidth().padding(horizontal = 16.dp)
                     else
                         Modifier.fillMaxWidth(if (isLandscape) 0.5f else 0.9f)
@@ -385,12 +398,14 @@ fun IconConfirmDialog(
     onCancel: () -> Unit,
     onConfirm: () -> Unit,
     dismissOnOutside: Boolean = true,
-    destructive: Boolean = false
+    destructive: Boolean = false,
+    alignBottom: Boolean = false
 ) {
     DialogContainer(
         dismissOnBackPress = true,
         dismissOnClickOutside = dismissOnOutside,
-        onDismissRequest = onCancel
+        onDismissRequest = onCancel,
+        alignBottom = alignBottom
     ) {
         PopupBody(
             title = title,

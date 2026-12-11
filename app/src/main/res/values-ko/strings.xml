@@ -1768,4 +1768,7 @@ Your wallet password can be used to access your wallet within BChat and authenti
     <string name="image_editor_text_hint">텍스트 추가</string>
     <string name="image_editor_search_emoji">이모지 검색</string>
     <string name="call_notification_ongoing">통화 중</string>
+    <string name="remove_user_from_group_title">이 그룹에서 사용자를 제거할까요?</string>
+    <string name="remove_user_from_group_message">이 사용자를 이 그룹에서 제거하시겠습니까?</string>
+    <string name="remove_label">제거</string>
 </resources>

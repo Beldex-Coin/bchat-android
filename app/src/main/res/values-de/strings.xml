@@ -1788,4 +1788,7 @@ Your wallet password can be used to access your wallet within BChat and authenti
     <string name="image_editor_text_hint">Text hinzufügen</string>
     <string name="image_editor_search_emoji">EMOJI SUCHEN</string>
     <string name="call_notification_ongoing">Laufender Anruf</string>
+    <string name="remove_user_from_group_title">Benutzer aus dieser Gruppe entfernen?</string>
+    <string name="remove_user_from_group_message">Möchten Sie diesen Benutzer wirklich aus dieser Gruppe entfernen?</string>
+    <string name="remove_label">Entfernen</string>
 </resources>

@@ -13,6 +13,7 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
@@ -323,28 +324,25 @@ class EditClosedGroupActivity : PassphraseRequiredActionBarActivity() {
     }
 
     private fun onMemberClick(member: String) {
-//        val title = R.string.remove_this_contact
-//        val message = R.string.remove_message
-//        AlertDialog.Builder(context,R.style.BChatAlertDialog)
-//            .setTitle(title)
-//            .setMessage(message)
-//            .setNegativeButton(android.R.string.no, null)
-//            .setPositiveButton(R.string.RecipientPreferenceActivity_block) { _, _ ->
-//                if (zombies.contains(member)) zombies.remove(member)
-//                else members.remove(member)
-//                updateMembers()
-//            }.show()
-        val bottomSheet = ClosedGroupEditingOptionsBottomSheet()
-        bottomSheet.onRemoveTapped = {
-            if (checkIsOnline()) {
-                if (zombies.contains(member)) zombies.remove(member)
-                else members.remove(member)
-                updateMembers()
-                showApplyChangesButton(true)
-                bottomSheet.dismiss()
-            }
-        }
-        bottomSheet.show(supportFragmentManager, "GroupEditingOptionsBottomSheet")
+        ComposeMessageDialogFragment.show(
+            supportFragmentManager,
+            title = getString(R.string.remove_user_from_group_title),
+            message = getString(R.string.remove_user_from_group_message),
+            positiveText = getString(R.string.remove_label),
+            negativeText = getString(R.string.cancel),
+            destructive = true,
+            onPositive = {
+                if (checkIsOnline()) {
+                    if (zombies.contains(member)) zombies.remove(member)
+                    else members.remove(member)
+                    updateMembers()
+                    showApplyChangesButton(true)
+                }
+            },
+            iconRes = R.drawable.ic_block_request,
+            iconTint = ContextCompat.getColor(this, R.color.blocked_action_red),
+            alignBottom = true
+        )
     }
 
     private fun remove(member: String) {

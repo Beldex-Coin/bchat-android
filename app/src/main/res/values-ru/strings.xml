@@ -1829,4 +1829,7 @@ Your wallet password can be used to access your wallet within BChat and authenti
     <string name="image_editor_text_hint">Добавить текст</string>
     <string name="image_editor_search_emoji">НАЙТИ ЭМОДЗИ</string>
     <string name="call_notification_ongoing">Текущий звонок</string>
+    <string name="remove_user_from_group_title">Удалить пользователя из этой группы?</string>
+    <string name="remove_user_from_group_message">Вы уверены, что хотите удалить этого пользователя из этой группы?</string>
+    <string name="remove_label">Удалить</string>
 </resources>

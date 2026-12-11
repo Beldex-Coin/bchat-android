@@ -40,6 +40,10 @@ import android.text.style.StyleSpan
 import android.view.LayoutInflater
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.annotation.ColorInt
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -55,18 +59,23 @@ fun ComposeMessageDialogContent(
     destructive: Boolean,
     onPositive: () -> Unit,
     onNegative: () -> Unit,
-    iconRes: Int = 0
+    iconRes: Int = 0,
+    iconTint: Color? = null,
+    alignBottom: Boolean = false
 ) {
     val annotated = remember(message) { message.toBoldAwareAnnotatedString() }
     if (iconRes != 0 && negativeText != null) {
+        val iconPainter = painterResource(id = iconRes)
         IconConfirmDialog(
-            icon = painterResource(id = iconRes),
+            icon = if (iconTint != null) FixedTintPainter(iconPainter, iconTint) else iconPainter,
             title = title,
             message = annotated,
             cancelText = negativeText,
             confirmText = positiveText,
             onCancel = onNegative,
-            onConfirm = onPositive
+            onConfirm = onPositive,
+            destructive = destructive,
+            alignBottom = alignBottom
         )
         return
     }
@@ -132,6 +141,14 @@ fun ComposeMessageDialogContent(
     }
 }
 
+private class FixedTintPainter(private val inner: Painter, private val color: Color) : Painter() {
+    override val intrinsicSize get() = inner.intrinsicSize
+    override fun applyColorFilter(colorFilter: ColorFilter?): Boolean = true
+    override fun DrawScope.onDraw() {
+        with(inner) { draw(size, colorFilter = ColorFilter.tint(color)) }
+    }
+}
+
 /** Keeps bold runs from HTML-formatted strings (e.g. the call-permission description). */
 private fun CharSequence.toBoldAwareAnnotatedString(): AnnotatedString {
     val spanned = this as? Spanned ?: return AnnotatedString(toString())
@@ -161,6 +178,8 @@ class ComposeMessageDialogFragment : DialogFragment() {
     private var title: String = ""
     private var message: CharSequence = ""
     private var iconRes: Int = 0
+    private var iconTint: Int? = null
+    private var alignBottom: Boolean = false
     private var positiveText: String = ""
     private var negativeText: String? = null
     private var destructive: Boolean = false
@@ -174,6 +193,8 @@ class ComposeMessageDialogFragment : DialogFragment() {
             title = it.getString(ARG_TITLE).orEmpty()
             message = it.getCharSequence(ARG_MESSAGE) ?: ""
             iconRes = it.getInt(ARG_ICON, 0)
+            iconTint = if (it.containsKey(ARG_ICON_TINT)) it.getInt(ARG_ICON_TINT) else null
+            alignBottom = it.getBoolean(ARG_ALIGN_BOTTOM)
             positiveText = it.getString(ARG_POSITIVE).orEmpty()
             negativeText = it.getString(ARG_NEGATIVE)
             destructive = it.getBoolean(ARG_DESTRUCTIVE)
@@ -203,6 +224,8 @@ class ComposeMessageDialogFragment : DialogFragment() {
                         negativeText = negativeText,
                         destructive = destructive,
                         iconRes = iconRes,
+                        iconTint = iconTint?.let { tint -> Color(tint) },
+                        alignBottom = alignBottom,
                         onPositive = {
                             dismiss()
                             onPositive?.invoke()
@@ -224,6 +247,8 @@ class ComposeMessageDialogFragment : DialogFragment() {
         private const val ARG_NEGATIVE = "negative"
         private const val ARG_DESTRUCTIVE = "destructive"
         private const val ARG_ICON = "icon"
+        private const val ARG_ICON_TINT = "icon_tint"
+        private const val ARG_ALIGN_BOTTOM = "align_bottom"
         const val TAG = "ComposeMessageDialog"
 
         @JvmStatic
@@ -237,13 +262,17 @@ class ComposeMessageDialogFragment : DialogFragment() {
             destructive: Boolean = false,
             onPositive: (() -> Unit)? = null,
             onNegative: (() -> Unit)? = null,
-            iconRes: Int = 0
+            iconRes: Int = 0,
+            @ColorInt iconTint: Int? = null,
+            alignBottom: Boolean = false
         ) {
             ComposeMessageDialogFragment().apply {
                 arguments = Bundle().apply {
                     putString(ARG_TITLE, title)
                     putCharSequence(ARG_MESSAGE, message)
                     putInt(ARG_ICON, iconRes)
+                    iconTint?.let { tint -> putInt(ARG_ICON_TINT, tint) }
+                    putBoolean(ARG_ALIGN_BOTTOM, alignBottom)
                     putString(ARG_POSITIVE, positiveText)
                     putString(ARG_NEGATIVE, negativeText)
                     putBoolean(ARG_DESTRUCTIVE, destructive)

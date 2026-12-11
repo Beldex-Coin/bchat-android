@@ -1858,4 +1858,15 @@ Your wallet password can be used to access your wallet within BChat and authenti
     <string name="call_duration_hours_minutes">%1$s %2$s</string>
     <string name="camera_access_title">السماح بالوصول إلى الكاميرا</string>
     <string name="camera_access_description">يحتاج BChat إلى الكاميرا لمسح رموز QR. تُستخدم فقط أثناء المسح.</string>
+    <string name="image_editor_crop_title">قص</string>
+    <string name="image_editor_reset">إعادة ضبط</string>
+    <string name="image_editor_pen">قلم</string>
+    <string name="image_editor_marker">قلم تحديد</string>
+    <string name="image_editor_delete_layer">حذف</string>
+    <string name="image_editor_text_hint">إضافة نص</string>
+    <string name="image_editor_search_emoji">بحث عن رمز تعبيري</string>
+    <string name="call_notification_ongoing">مكالمة جارية</string>
+    <string name="remove_user_from_group_title">إزالة المستخدم من هذه المجموعة؟</string>
+    <string name="remove_user_from_group_message">هل أنت متأكد أنك تريد إزالة هذا المستخدم من هذه المجموعة؟</string>
+    <string name="remove_label">إزالة</string>
 </resources>

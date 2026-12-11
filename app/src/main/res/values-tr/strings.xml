@@ -1789,4 +1789,7 @@ Your wallet password can be used to access your wallet within BChat and authenti
     <string name="image_editor_text_hint">Metin ekle</string>
     <string name="image_editor_search_emoji">EMOJİ ARA</string>
     <string name="call_notification_ongoing">Devam eden arama</string>
+    <string name="remove_user_from_group_title">Kullanıcı bu gruptan çıkarılsın mı?</string>
+    <string name="remove_user_from_group_message">Bu kullanıcıyı bu gruptan çıkarmak istediğinizden emin misiniz?</string>
+    <string name="remove_label">Çıkar</string>
 </resources>

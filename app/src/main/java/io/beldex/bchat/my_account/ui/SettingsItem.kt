@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -127,11 +128,9 @@ fun SettingsItem(
                     )
                 }
             } else {
-                // One line, right aligned: a long value (e.g. a ringtone file name) is shortened
-                // instead of squeezing the title next to it.
                 Text(
                     text = value,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     textAlign = TextAlign.End,
                     style = MaterialTheme.typography.bodyMedium.copy(
@@ -140,7 +139,7 @@ fun SettingsItem(
                         fontWeight = FontWeight(600),
                         fontSize = 14.sp
                     ),
-                    modifier = Modifier.weight(1f, fill = false)
+                    modifier = Modifier.widthIn(max = 180.dp)
                 )
             }
         }

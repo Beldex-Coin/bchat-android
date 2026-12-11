@@ -142,7 +142,7 @@ fun ShowQRDialog(
                 contentColor = MaterialTheme.appColors.dialogPositiveButtonText,
                 border = BorderStroke(1.4.dp, MaterialTheme.appColors.dialogPositiveButtonBorder),
                 contentPadding = PaddingValues(0.dp),
-                modifier = Modifier.width(122.dp).height(52.dp)
+                modifier = Modifier.width(160.dp).height(52.dp)
             ) {
                 Icon(
                     painter = painterResource(id = R.drawable.ic_qr_share),
@@ -155,6 +155,7 @@ fun ShowQRDialog(
                     fontFamily = OpenSans,
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp,
+                    maxLines = 1,
                     modifier = Modifier.padding(start = 12.dp)
                 )
             }

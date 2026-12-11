@@ -22,6 +22,8 @@ import java.util.Locale
 import javax.inject.Inject
 import kotlinx.coroutines.delay
 
+private const val PIN_ERROR_DISPLAY_MS = 3000L
+
 @HiltViewModel
 class PinCodeViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
@@ -124,7 +126,7 @@ class PinCodeViewModel @Inject constructor(
     private fun showPinError(message: String, clearEntry: (PinCodeState) -> PinCodeState) {
         _state.update { it.copy(errorText = message) }
         viewModelScope.launch {
-            delay(1000)
+            delay(PIN_ERROR_DISPLAY_MS)
             _state.update { clearEntry(it).copy(errorText = null) }
         }
     }
@@ -316,4 +318,4 @@ class PinCodeViewModel @Inject constructor(
         }
     }
 
-}
+}

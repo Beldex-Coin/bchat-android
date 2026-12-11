@@ -238,16 +238,21 @@ private fun SearchView(
                 value = searchQuery,
                 onValueChange = onQueryChanged,
                 placeholder = {
+                    var placeholderFontSize by remember { mutableStateOf(14.sp) }
                     Text(
                         text = stringResource(id = R.string.search_people_and_groups).uppercase(),
                         modifier = Modifier.padding(start = 4.dp),
                         maxLines = 1,
                         softWrap = false,
-                        overflow = TextOverflow.Ellipsis,
                         fontFamily = RobotoMono,
                         fontWeight = FontWeight.Light,
-                        fontSize = 14.sp,
-                        color = colorResource(R.color.chat_input_hint)
+                        fontSize = placeholderFontSize,
+                        color = colorResource(R.color.chat_input_hint),
+                        onTextLayout = { result ->
+                            if (result.didOverflowWidth && placeholderFontSize.value > 9f) {
+                                placeholderFontSize = (placeholderFontSize.value * 0.92f).sp
+                            }
+                        }
                     )
                 },
                 singleLine = true,

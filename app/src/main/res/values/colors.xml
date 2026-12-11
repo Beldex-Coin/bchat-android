@@ -43,7 +43,7 @@
     <color name="input_bar_lock_view_border">#66FFFFFF</color>
     <color name="recording_bar_background">#141414</color>
     <color name="recording_bar_border">#333333</color>
-    <color name="recording_timer_text">#EBEBEB</color>
+    <color name="recording_timer_text">#ACACAC</color>
     <color name="media_overview_tab_selected">#222222</color>
     <color name="contact_message_action">#EBEBEB</color>
     <color name="mention_candidates_view_background">#171717</color>
@@ -304,7 +304,7 @@
     <color name="sent_quoted_text_color">#EBEBEB</color>
     <color name="received_quoted_text_color">#A7A7BA</color>
     <color name="clear_red_color">#FF3E3E</color>
-    <color name="no_media_color">#A7A7BA</color>
+    <color name="no_media_color">#555555</color>
     <color name="input_bar_stroke">#A7A7BA</color>
     <color name="call_bottom_background">#11111A</color>
     <color name="unread_chat_background">#282836</color>
@@ -501,4 +501,11 @@
     <color name="call_notification_status_text">#B5B5B5</color>
     <color name="call_notification_divider">#14FFFFFF</color>
     <color name="call_banner_card_border">#3300BC33</color>
+    <color name="record_lock_pill_fill">#0E0E0E</color>
+    <color name="record_lock_pill_border">#2A2A2A</color>
+    <color name="record_lock_pill_highlight">#7A7A7A</color>
+    <color name="record_mic_circle_fill">#3C3C3C</color>
+    <color name="record_mic_circle_rim_start">#4A4A4A</color>
+    <color name="record_mic_circle_rim_end">#C1C1C1</color>
+    <color name="chat_input_selection_highlight">#078720</color>
 </resources>

@@ -152,10 +152,8 @@ class VisibleMessageView : LinearLayout {
             else -> View.GONE
         }
 
-        val timestampParams = binding.messageTimestampContainer.layoutParams as MarginLayoutParams
-        timestampParams.bottomMargin = if (isEndOfMessageCluster) resources.getDimensionPixelSize(R.dimen.small_spacing)
+        val rowBottomMargin = if (isEndOfMessageCluster) resources.getDimensionPixelSize(R.dimen.small_spacing)
         else ViewUtil.dpToPx(context, 3)
-        binding.messageTimestampContainer.layoutParams = timestampParams
         if (isGroupThread && !message.isOutgoing) {
             if (isEndOfMessageCluster) {
                 binding.profilePictureView.root.publicKey = senderBChatID
@@ -205,23 +203,9 @@ class VisibleMessageView : LinearLayout {
         // Expiration timer
         updateExpirationTimer(message)
 
-        val emojiLayoutParams=
-            binding.emojiReactionsView.root.layoutParams as ConstraintLayout.LayoutParams
-        emojiLayoutParams.horizontalBias=if (message.isOutgoing) 1f else 0f
-        binding.emojiReactionsView.root.layoutParams=emojiLayoutParams
-
         val containerParams = binding.messageInnerContainer.layoutParams as ConstraintLayout.LayoutParams
-
-
-        if (message.reactions.isNotEmpty()) {
-            binding.emojiReactionsView.root.setReactions(message.id, message.reactions, message.isOutgoing, delegate)
-            binding.emojiReactionsView.root.isVisible = true
-            // The pill now sits below the bubble (Figma), so the bubble needs no extra bottom margin.
-            containerParams.bottomMargin = 0
-        } else {
-            binding.emojiReactionsView.root.visibility = View.GONE
-            containerParams.bottomMargin = 0
-        }
+        containerParams.bottomMargin = 0
+        layoutReactionsRow(message, rowBottomMargin, delegate)
 
         // Populate content view
         binding.messageContentView.root.indexInAdapter = indexInAdapter
@@ -251,6 +235,65 @@ class VisibleMessageView : LinearLayout {
         onDoubleTap = { binding.messageContentView.root.onContentDoubleTap?.invoke() }
         bindTimestamp(message)
         applySelectionMode(isSelectionMode)
+    }
+
+    private fun layoutReactionsRow(
+        message: MessageRecord,
+        rowBottomMargin: Int,
+        delegate: VisibleMessageViewDelegate?
+    ) {
+        val reactionsView = binding.emojiReactionsView.root
+        val reactionParams = reactionsView.layoutParams as ConstraintLayout.LayoutParams
+        val timestampParams = binding.messageTimestampContainer.layoutParams as ConstraintLayout.LayoutParams
+        val innerId = binding.messageInnerContainer.id
+        val timestampId = binding.messageTimestampContainer.id
+        val unset = ConstraintLayout.LayoutParams.UNSET
+        val parentId = ConstraintLayout.LayoutParams.PARENT_ID
+        val rowTopMargin = toPx(8, resources)
+
+        if (message.reactions.isNotEmpty()) {
+            reactionsView.setReactions(message.id, message.reactions, message.isOutgoing, delegate)
+            reactionsView.isVisible = true
+            reactionParams.topToTop = unset
+            reactionParams.topToBottom = innerId
+            reactionParams.bottomToTop = unset
+            reactionParams.bottomToBottom = parentId
+            reactionParams.topMargin = rowTopMargin
+            reactionParams.bottomMargin = rowBottomMargin
+            reactionParams.verticalBias = 0f
+            reactionParams.constrainedWidth = true
+            if (message.isOutgoing) {
+                reactionParams.startToStart = innerId
+                reactionParams.startToEnd = unset
+                reactionParams.endToStart = timestampId
+                reactionParams.endToEnd = unset
+                reactionParams.marginStart = resources.getDimensionPixelSize(R.dimen.medium_spacing)
+                reactionParams.marginEnd = toPx(6, resources)
+                reactionParams.horizontalBias = 1f
+            } else {
+                reactionParams.startToStart = unset
+                reactionParams.startToEnd = timestampId
+                reactionParams.endToStart = unset
+                reactionParams.endToEnd = parentId
+                reactionParams.marginStart = toPx(10, resources)
+                reactionParams.marginEnd = resources.getDimensionPixelSize(R.dimen.large_spacing)
+                reactionParams.horizontalBias = 0f
+            }
+            timestampParams.topToBottom = unset
+            timestampParams.topToTop = reactionsView.id
+            timestampParams.bottomToBottom = reactionsView.id
+            timestampParams.topMargin = 0
+            timestampParams.bottomMargin = 0
+        } else {
+            reactionsView.visibility = View.GONE
+            timestampParams.topToTop = unset
+            timestampParams.topToBottom = innerId
+            timestampParams.bottomToBottom = parentId
+            timestampParams.topMargin = rowTopMargin
+            timestampParams.bottomMargin = rowBottomMargin
+        }
+        reactionsView.layoutParams = reactionParams
+        binding.messageTimestampContainer.layoutParams = timestampParams
     }
 
     private fun bindTimestamp(message: MessageRecord) {

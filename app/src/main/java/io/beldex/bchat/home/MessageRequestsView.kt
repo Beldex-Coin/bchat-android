@@ -24,6 +24,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -79,7 +83,7 @@ fun MessageRequestsView(
                     drawLine(bandBorder, Offset(0f, size.height), Offset(size.width, size.height), stroke)
                 }
                 .noRippleCallback { openSearch() }
-                .padding(horizontal = 20.dp)
+                .padding(horizontal = 16.dp)
         ) {
             Icon(
                 painter = painterResource(id = R.drawable.ic_home_search),
@@ -88,15 +92,20 @@ fun MessageRequestsView(
                 modifier = Modifier.size(15.dp)
             )
             Spacer(modifier = Modifier.width(12.dp))
+            var placeholderFontSize by remember { mutableStateOf(13.sp) }
             Text(
                 text = stringResource(id = R.string.search_name_bns_bchat_id),
                 maxLines = 1,
                 softWrap = false,
-                overflow = TextOverflow.Ellipsis,
                 fontFamily = RobotoMono,
                 fontWeight = FontWeight.Light,
-                fontSize = 14.sp,
-                color = MaterialTheme.appColors.onboardingInputHint
+                fontSize = placeholderFontSize,
+                color = MaterialTheme.appColors.onboardingInputHint,
+                onTextLayout = { result ->
+                    if (result.didOverflowWidth && placeholderFontSize.value > 9f) {
+                        placeholderFontSize = (placeholderFontSize.value * 0.92f).sp
+                    }
+                }
             )
         }
 

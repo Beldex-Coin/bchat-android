@@ -946,7 +946,7 @@
     <string name="recovery_phrase_screen_description_content"><font color='#FF0000'>Note: </font> Save your recovery seed! Only your recovery seed can be used to recover your account on another device. Copy the recovery seed to continue.</string>
     <string name="new_chat_screen_description_content">Share your BChat ID with your friends. You can find your BChat ID below.</string>
     <string name="never_share_your_seed_with_anyone">¡Nunca compartas tu semilla con nadie!</string>
-    <string name="seed_permission_important_description">" Sí, estoy seguro :)"</string>
+    <string name="seed_permission_important_description">Tu semilla puede usarse para restaurar tu cuenta. Nunca la compartas con nadie ni guardes una copia digital de ella. Nunca introduzcas tu semilla en ningún otro sitio web o aplicación que no sea BChat o la billetera oficial de Beldex.</string>
     <string name="seed_permission_important_confirmTitle">Revisa tu entorno para asegurarte de que nadie esté observando. ¿Deseas continuar?</string>
     <string name="seed_permission_important_confirmButton">Sí, estoy seguro :)</string>
     <string name="mnemonic_edit_text_hint">Enter your Seed</string>

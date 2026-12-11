@@ -105,7 +105,7 @@ public class SearchUtil {
       do {
         index = normalizedText.indexOf(highlightToken, lastHighlightEndIndex);
         lastHighlightEndIndex = index + highlightToken.length();
-      } while (index > 0 && !Character.isWhitespace(normalizedText.charAt(index - 1)));
+      } while (index > 0 && Character.isLetterOrDigit(normalizedText.charAt(index - 1)));
 
       if (index >= 0) {
         ranges.add(new Pair<>(index, lastHighlightEndIndex));

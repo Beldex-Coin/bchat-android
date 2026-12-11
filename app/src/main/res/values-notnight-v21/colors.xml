@@ -397,4 +397,11 @@
     <color name="call_notification_status_text">#555555</color>
     <color name="call_notification_divider">#12000000</color>
     <color name="call_banner_card_border">#47078720</color>
+    <color name="record_lock_pill_fill">#E9E9E9</color>
+    <color name="record_lock_pill_border">#F4F4F4</color>
+    <color name="record_lock_pill_highlight">#FFFFFF</color>
+    <color name="record_mic_circle_fill">#E2E2E2</color>
+    <color name="record_mic_circle_rim_start">#FFFFFF</color>
+    <color name="record_mic_circle_rim_end">#FFFFFF</color>
+    <color name="chat_input_selection_highlight">#D8ECDC</color>
 </resources>

@@ -470,7 +470,7 @@ fun MyAccountNavHost(
             return false
         }
         if (!displayName.matches(unicodeNamePattern.toRegex())) {
-            BChatToast.makeText(
+            BChatToast.error(
                 context,
                 R.string.display_name_validation,
                 Toast.LENGTH_SHORT
@@ -954,15 +954,24 @@ fun MyAccountNavHost(
                             contentAlignment = Alignment.Center
 
                         ){
+                            val editButtonText = if(showEditNameTextField) stringResource(id=R.string.menu_done_button) else stringResource(id=R.string.edit_title)
+                            var editButtonFontSize by remember(editButtonText) { mutableStateOf(12.sp) }
                             Text(
-                                text = if(showEditNameTextField) stringResource(id=R.string.menu_done_button) else stringResource(id=R.string.edit_title),
+                                text = editButtonText,
                                 style = BChatTypography.bodySmall.copy(
                                     color = if(showEditNameTextField) MaterialTheme.appColors.dialogPositiveButtonText else MaterialTheme.appColors.editTextColor,
                                     fontFamily = RobotoMono,
                                     fontWeight = FontWeight(600),
-                                    fontSize = 12.sp,
+                                    fontSize = editButtonFontSize,
                                 ),
                                 textAlign = TextAlign.Center,
+                                maxLines = 1,
+                                softWrap = false,
+                                onTextLayout = { result ->
+                                    if (result.didOverflowWidth && editButtonFontSize.value > 8f) {
+                                        editButtonFontSize = (editButtonFontSize.value * 0.9f).sp
+                                    }
+                                },
                                 modifier = Modifier.padding(start = 6.dp, top = 4.dp, end = 6.dp, bottom = 4.dp)
 
                             )

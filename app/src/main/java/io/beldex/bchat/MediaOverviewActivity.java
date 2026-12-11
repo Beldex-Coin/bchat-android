@@ -340,7 +340,7 @@ public class MediaOverviewActivity extends PassphraseRequiredActionBarActivity {
       if (adapter.getSelectedMediaCount() == 0) {
         actionMode.finish();
       } else {
-        actionMode.setTitle(String.valueOf(adapter.getSelectedMediaCount()));
+        actionMode.setTitle(getString(R.string.messages_selected_count, adapter.getSelectedMediaCount()));
       }
     }
 
@@ -495,7 +495,7 @@ public class MediaOverviewActivity extends PassphraseRequiredActionBarActivity {
 
     private void handleSelectAllMedia() {
       getListAdapter().selectAllMedia();
-      actionMode.setTitle(String.valueOf(getListAdapter().getSelectedMediaCount()));
+      actionMode.setTitle(getString(R.string.messages_selected_count, getListAdapter().getSelectedMediaCount()));
     }
 
     private MediaGalleryAdapter getListAdapter() {
@@ -515,7 +515,7 @@ public class MediaOverviewActivity extends PassphraseRequiredActionBarActivity {
       @Override
       public boolean onCreateActionMode(ActionMode mode, Menu menu) {
         mode.getMenuInflater().inflate(R.menu.media_overview_context, menu);
-        mode.setTitle("1");
+        mode.setTitle(getString(R.string.messages_selected_count, 1));
 
         FragmentActivity activity = getActivity();
         if (activity == null) return false;

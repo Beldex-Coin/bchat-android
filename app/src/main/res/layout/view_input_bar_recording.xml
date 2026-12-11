@@ -188,29 +188,38 @@
     <LinearLayout
         android:id="@+id/lockView"
         android:layout_width="50dp"
-        android:layout_height="wrap_content"
+        android:layout_height="121dp"
+        android:layout_marginBottom="6.5dp"
         android:orientation="vertical"
         android:gravity="center_horizontal"
         android:paddingTop="15dp"
-        android:paddingBottom="12dp"
         android:background="@drawable/record_lock_pill_background"
         app:layout_constraintStart_toStartOf="@id/pulseView"
         app:layout_constraintEnd_toEndOf="@id/pulseView"
-        android:layout_marginTop="8dp">
+        app:layout_constraintBottom_toBottomOf="@id/pulseView">
 
-        <ImageView
-            android:layout_width="26dp"
-            android:layout_height="26dp"
-            android:importantForAccessibility="no"
-            android:src="@drawable/ic_record_lock" />
+        <LinearLayout
+            android:id="@+id/lockIconContainer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
 
-        <ImageView
-            android:layout_width="18dp"
-            android:layout_height="18dp"
-            android:layout_marginTop="9dp"
-            android:importantForAccessibility="no"
-            android:src="@drawable/ic_chevron_up"
-            app:tint="@color/text" />
+            <ImageView
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_record_lock" />
+
+            <ImageView
+                android:layout_width="10dp"
+                android:layout_height="10dp"
+                android:layout_marginTop="13dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_chevron_up"
+                app:tint="@color/contact_card_action_text" />
+
+        </LinearLayout>
 
     </LinearLayout>
 
@@ -218,13 +227,8 @@
         android:id="@+id/pulseView"
         android:layout_width="59dp"
         android:layout_height="59dp"
-        android:alpha="0.35"
-        android:background="@drawable/circle_tintable"
-        android:backgroundTint="@color/destructive"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/lockView"
-        app:layout_constraintBottom_toBottomOf="@id/timer_container"
-        android:elevation="15dp"/>
+        app:layout_constraintBottom_toBottomOf="@id/timer_container" />
 
     <!-- The actual record button overlay -->
 
@@ -236,8 +240,7 @@
         app:layout_constraintStart_toStartOf="@id/pulseView"
         app:layout_constraintEnd_toEndOf="@id/pulseView"
         app:layout_constraintTop_toTopOf="@id/pulseView"
-        app:layout_constraintBottom_toBottomOf="@id/pulseView"
-        android:elevation="15dp">
+        app:layout_constraintBottom_toBottomOf="@id/pulseView">
 
         <ImageView
             android:id="@+id/recordButtonOverlayImageView"
@@ -246,7 +249,7 @@
             app:tint="@color/chat_header_title"
             android:scaleType="centerInside"
             android:layout_centerInParent="true"
-            android:src="@drawable/ic_microphone" />
+            android:src="@drawable/ic_record_mic" />
 
     </RelativeLayout>
 

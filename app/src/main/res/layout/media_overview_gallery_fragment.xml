@@ -27,8 +27,8 @@
         <ImageView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:tint="@color/no_media_color"
-            android:src="@drawable/ic_no_media"/>
+            android:src="@drawable/ic_no_media"
+            app:tint="@color/no_media_color" />
 
         <TextView
             android:layout_width="wrap_content"

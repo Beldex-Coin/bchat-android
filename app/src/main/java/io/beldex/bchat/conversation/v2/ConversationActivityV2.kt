@@ -1522,7 +1522,13 @@ class ConversationActivityV2 : BaseAppCompatActivity(), InputBarDelegate,
     /** Figma: a brand-new group chat (nothing but the creation notice) shows a "You Joined/Created" card. */
     private fun updateGroupJoinedCard() {
         val recipient = viewModel.recipient.value
-        val show = recipient != null && recipient.isGroupRecipient && adapter.itemCount <= 1
+        val openGroup = if (recipient?.isOpenGroupRecipient == true) viewModel.getOpenGroupChat() else null
+        val isSocial = openGroup != null
+        val show = recipient != null && recipient.isGroupRecipient && if (isSocial) {
+            adapter.itemCount == 0 && threadDb.getMessageCount(viewModel.threadId) == 0
+        } else {
+            adapter.itemCount <= 1 && adapter.containsOnlyControlMessages()
+        }
         val card = binding.groupJoinedCard ?: return
         card.isVisible = show
         // Keep the control notice (e.g. "X added you") visible above the card by padding the list under it.
@@ -1535,8 +1541,6 @@ class ConversationActivityV2 : BaseAppCompatActivity(), InputBarDelegate,
             )
         }
         if (!show || recipient == null) return
-        val openGroup = viewModel.getOpenGroupChat()
-        val isSocial = openGroup != null
         val memberCount = if (isSocial) {
             viewModel.getUserCount(openGroup!!) ?: 0
         } else {
@@ -2660,18 +2664,19 @@ class ConversationActivityV2 : BaseAppCompatActivity(), InputBarDelegate,
         // to the side)
         val binding=binding
         val lockViewLocation=IntArray(2) { 0 }
-        binding.inputBarRecordingView.lockView.getLocationOnScreen(lockViewLocation)
+        val lockTarget=binding.inputBarRecordingView.lockIconContainer
+        lockTarget.getLocationOnScreen(lockViewLocation)
         val hitRect=Rect(
             lockViewLocation[0] - lockViewHitMargin,
             0,
-            lockViewLocation[0] + binding.inputBarRecordingView.lockView.width + lockViewHitMargin,
-            lockViewLocation[1] + binding.inputBarRecordingView.lockView.height
+            lockViewLocation[0] + lockTarget.width + lockViewHitMargin,
+            lockViewLocation[1] + lockTarget.height
         )
         return hitRect.contains(x, y)
     }
 
     private fun expandVoiceMessageLockView() {
-        val lockView=binding.inputBarRecordingView.lockView
+        val lockView=binding.inputBarRecordingView.lockIconContainer
         val animation=ValueAnimator.ofObject(FloatEvaluator(), lockView.scaleX, 1.10f)
         animation.duration=250L
         animation.addUpdateListener { animator ->
@@ -2682,7 +2687,7 @@ class ConversationActivityV2 : BaseAppCompatActivity(), InputBarDelegate,
     }
 
     private fun collapseVoiceMessageLockView() {
-        val lockView=binding.inputBarRecordingView.lockView
+        val lockView=binding.inputBarRecordingView.lockIconContainer
         val animation=ValueAnimator.ofObject(FloatEvaluator(), lockView.scaleX, 1.0f)
         animation.duration=250L
         animation.addUpdateListener { animator ->

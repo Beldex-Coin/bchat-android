@@ -207,19 +207,20 @@ class ProfilePictureView @JvmOverloads constructor(
             binding.largeSingleModeWithTagContainer.visibility = View.INVISIBLE
         }
     }
-    private fun setupDefaultProfileView(): Drawable {
-        return generate(context,128, publicKey!!, displayName)
+    private fun setupDefaultProfileView(publicKey: String, displayName: String?): Drawable {
+        return generate(context,128, publicKey, displayName)
     }
 
     private fun setProfilePictureIfNeeded(imageView: ImageView, publicKey: String, displayName: String?, @DimenRes sizeResId: Int, isBnsTag:Boolean = false) {
         if (publicKey.isNotEmpty()) {
             val recipient = Recipient.from(context, Address.fromSerialized(publicKey), false)
+            val pictureKey = "${recipient.profileAvatar}|$displayName"
             if(isBnsTag) {
-                if (profilePicturesCacheWithBnsTag.containsKey(publicKey) && profilePicturesCacheWithBnsTag[publicKey] == recipient.profileAvatar) {
+                if (profilePicturesCacheWithBnsTag[publicKey] == pictureKey) {
                     return
                 }
             }else {
-                if (profilePicturesCache.containsKey(publicKey) && profilePicturesCache[publicKey] == recipient.profileAvatar) {
+                if (profilePicturesCache[publicKey] == pictureKey) {
                     return
                 }
             }
@@ -234,7 +235,7 @@ class ProfilePictureView @JvmOverloads constructor(
                     GranularRoundedCorners(20f, 20f, 20f, 20f)).into(imageView)*/
                 glide.load(signalProfilePicture)
                     .placeholder(unknownRecipientDrawable)
-                    .error(setupDefaultProfileView())
+                    .error(setupDefaultProfileView(publicKey, displayName))
                     .diskCacheStrategy(DiskCacheStrategy.NONE)
                     .transform(CenterCrop())
                     .into(imageView)
@@ -243,16 +244,16 @@ class ProfilePictureView @JvmOverloads constructor(
                 imageView.setImageDrawable(unknownOpenGroupDrawable)
 
             } else {
-                val placeholder = setupDefaultProfileView()
+                val placeholder = setupDefaultProfileView(publicKey, displayName)
                 glide.clear(imageView)
                 glide.load(placeholder)
                     .placeholder(unknownRecipientDrawable)
                     .diskCacheStrategy(DiskCacheStrategy.NONE).transform(CenterCrop()).into(imageView)
             }
             if(isBnsTag){
-                profilePicturesCacheWithBnsTag[publicKey] = recipient.profileAvatar
+                profilePicturesCacheWithBnsTag[publicKey] = pictureKey
             }else {
-                profilePicturesCache[publicKey] = recipient.profileAvatar
+                profilePicturesCache[publicKey] = pictureKey
             }
         } else {
             imageView.setImageDrawable(null)

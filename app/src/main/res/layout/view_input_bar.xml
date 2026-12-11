@@ -76,6 +76,7 @@
                         android:scrollbarStyle="insideInset"
                         android:scrollbars="vertical"
                         android:textColor="@color/chat_input_icon"
+                        android:textColorHighlight="@color/chat_input_selection_highlight"
                         android:textColorHint="@color/chat_input_hint"
                         android:textSize="13sp" />
 

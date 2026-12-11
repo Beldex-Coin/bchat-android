@@ -15,12 +15,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -104,7 +108,8 @@ private fun CameraAccessPlaceholder(onGrantAccess: () -> Unit) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .size(width = 230.dp, height = 52.dp)
+                .widthIn(min = 230.dp)
+                .height(52.dp)
                 .clip(buttonShape)
                 .background(colors.onboardingPrimaryButtonBackground, buttonShape)
                 // Soft centre highlight (the "silver" look in dark; a faint sheen on the black
@@ -120,12 +125,22 @@ private fun CameraAccessPlaceholder(onGrantAccess: () -> Unit) {
                 )
                 .clickable(onClick = onGrantAccess)
         ) {
+            var buttonFontSize by remember { mutableStateOf(15.sp) }
             Text(
                 text = stringResource(id = R.string.fragment_scan_qr_code_grant_camera_access_button_title),
                 color = colors.backgroundColor,
                 fontFamily = RobotoMono,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 15.sp
+                fontSize = buttonFontSize,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                softWrap = false,
+                onTextLayout = { result ->
+                    if (result.didOverflowWidth && buttonFontSize.value > 10f) {
+                        buttonFontSize = (buttonFontSize.value * 0.9f).sp
+                    }
+                },
+                modifier = Modifier.padding(horizontal = 20.dp)
             )
         }
         Spacer(modifier = Modifier.height(32.dp))

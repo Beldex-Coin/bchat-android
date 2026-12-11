@@ -50,6 +50,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.beldex.bchat.compose_utils.BChatTheme
@@ -65,6 +66,7 @@ import io.beldex.bchat.util.UiMode
 import io.beldex.bchat.util.UiModeUtilities
 import io.beldex.bchat.R
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.CardColors
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.unit.Dp
@@ -229,7 +231,9 @@ private fun PortraitPinCodeScreen(
                 text = (state.errorText ?: state.stepTitle).uppercase(),
                 color = MaterialTheme.appColors.onboardingCaptionColor,
                 fontFamily = RobotoMono,
-                fontSize = 13.5.sp
+                fontSize = 13.5.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
             )
 
             if (state.step == PinCodeSteps.EnterPin) {
@@ -245,7 +249,7 @@ private fun PortraitPinCodeScreen(
                     },
                     modifier = Modifier
                         .align(Alignment.CenterHorizontally)
-                        .width(164.dp)
+                        .width(200.dp)
                         .height(41.dp),
                     shape = notchedCornerShape(BChatDimens.NotchSmall),
                     containerColor = MaterialTheme.appColors.dialogBackground,
@@ -445,6 +449,8 @@ private fun LandscapePinCodeScreen(
             Text(text = state.errorText ?: state.stepTitle,
                 color = MaterialTheme.appColors.onboardingCaptionColor,
                 fontFamily = OpenSans,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
                 style =
                     if (isTablet)
                         MaterialTheme.typography.headlineSmall
@@ -466,12 +472,11 @@ private fun LandscapePinCodeScreen(
                     },
                     modifier = Modifier
                         .align(Alignment.CenterHorizontally)
-                        .width(164.dp)
                         .height(41.dp),
                     shape = notchedCornerShape(BChatDimens.NotchSmall),
                     containerColor = MaterialTheme.appColors.dialogBackground,
                     contentColor = MaterialTheme.appColors.editTextColor,
-                    contentPadding = PaddingValues(0.dp),
+                    contentPadding = PaddingValues(horizontal = 12.dp),
                     border = BorderStroke(
                         width = 1.dp,
                         color = MaterialTheme.appColors.dividerColor
@@ -481,7 +486,8 @@ private fun LandscapePinCodeScreen(
                         text = stringResource(if (state.pinLength == 4) R.string.six_digit_pin else R.string.four_digit_pin),
                         fontFamily = RobotoMono,
                         fontSize = 14.sp,
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1
                     )
                     Spacer(Modifier.width(8.dp))
                     Icon(

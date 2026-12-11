@@ -11,7 +11,6 @@ import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
-import androidx.constraintlayout.widget.ConstraintSet
 import androidx.annotation.WorkerThread
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -162,7 +161,6 @@ class ConversationAdapter(
                 }
                 val contact = contactCache[senderIdHash]
                 visibleMessageView.bind(message, messageBefore, getMessageAfter(position, cursor), glide, searchQuery, contact, senderId, onAttachmentNeedsDownload,{ selectedItems.isNotEmpty() }, visibleMessageViewDelegate, position, searchViewModel, selectedItems.isNotEmpty())
-                placeReactionsBesideTimestamp(ViewVisibleMessageBinding.bind(viewHolder.view), message.isOutgoing)
                 if(isSelected) {
                     visibleMessageView.setOnMessageExpiredListener(object :
                         VisibleMessageView.OnMessageExpiredListener {
@@ -324,6 +322,19 @@ class ConversationAdapter(
             onDeselect(record, pos)
         }
     }
+    /** True while the chat has nothing but control notices (e.g. "You created this group"). */
+    fun containsOnlyControlMessages(): Boolean {
+        val cursor = this.cursor
+        if (cursor == null || !isActiveCursor) return itemCount == 0
+        // A message that was just sent is shown before it reaches the database cursor.
+        if (itemCount > cursor.count) return false
+        for (i in 0 until cursor.count) {
+            if (!cursor.moveToPosition(i)) continue
+            if (!messageDB.readerFor(cursor).current.isControlMessage) return false
+        }
+        return true
+    }
+
     fun findLastSeenItemPosition(lastSeenTimestamp: Long): Int? {
         val cursor = this.cursor
         if (lastSeenTimestamp <= 0L || cursor == null || !isActiveCursor) return null
@@ -415,34 +426,4 @@ private fun callMissedMessage(context: Context, recipientName: String): CharSequ
     style("\u2018Voice and video calls\u2019") { StyleSpan(Typeface.BOLD) }
     style("privacy settings.") { StyleSpan(Typeface.BOLD) }
     return out
-}
-
-/**
- * Figma chat reactions: the emoji pill sits on the timestamp row, to the left of the time on sent
- * messages and to the right of it on received ones (it used to sit on its own row above the time).
- * When the timestamp row is hidden the pill stays under the bubble on the message's side.
- */
-private fun placeReactionsBesideTimestamp(binding: ViewVisibleMessageBinding, outgoing: Boolean) {
-    val emoji = binding.emojiReactionsView.root
-    if (emoji.visibility == View.GONE) return
-    val parent = binding.mainContainer
-    val time = binding.messageTimestampContainer
-    val inner = binding.messageInnerContainer
-    val gap = (6 * parent.resources.displayMetrics.density).toInt()
-    val set = ConstraintSet()
-    set.clone(parent)
-    // The time row hangs off the bubble now, not off the pill.
-    set.connect(time.id, ConstraintSet.TOP, inner.id, ConstraintSet.BOTTOM)
-    listOf(ConstraintSet.START, ConstraintSet.END, ConstraintSet.TOP, ConstraintSet.BOTTOM).forEach { set.clear(emoji.id, it) }
-    if (time.visibility == View.VISIBLE) {
-        set.connect(emoji.id, ConstraintSet.TOP, time.id, ConstraintSet.TOP)
-        set.connect(emoji.id, ConstraintSet.BOTTOM, time.id, ConstraintSet.BOTTOM)
-        if (outgoing) set.connect(emoji.id, ConstraintSet.END, time.id, ConstraintSet.START, gap)
-        else set.connect(emoji.id, ConstraintSet.START, time.id, ConstraintSet.END, gap)
-    } else {
-        set.connect(emoji.id, ConstraintSet.TOP, inner.id, ConstraintSet.BOTTOM, gap)
-        if (outgoing) set.connect(emoji.id, ConstraintSet.END, inner.id, ConstraintSet.END)
-        else set.connect(emoji.id, ConstraintSet.START, inner.id, ConstraintSet.START)
-    }
-    set.applyTo(parent)
 }

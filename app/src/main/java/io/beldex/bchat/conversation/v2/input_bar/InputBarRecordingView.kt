@@ -35,6 +35,9 @@ class InputBarRecordingView : RelativeLayout {
     val lockView: LinearLayout
         get() = binding.lockView
 
+    val lockIconContainer: LinearLayout
+        get() = binding.lockIconContainer
+
     val chevronImageView: ImageView
         get() = binding.inputBarChevronImageView
 
@@ -95,7 +98,7 @@ class InputBarRecordingView : RelativeLayout {
         }
         dotViewAnimation?.cancel()
         pulseAnimation?.cancel()
-        binding.recordButtonOverlayImageView.setImageDrawable(ResourcesCompat.getDrawable(resources, R.drawable.ic_microphone, context.theme))
+        binding.recordButtonOverlayImageView.setImageDrawable(ResourcesCompat.getDrawable(resources, R.drawable.ic_record_mic, context.theme))
         binding.recordButtonOverlay.setOnClickListener(null)
         binding.microphoneOrSendButtonContainer.isVisible = false
         binding.lockedSendButton.isVisible = false

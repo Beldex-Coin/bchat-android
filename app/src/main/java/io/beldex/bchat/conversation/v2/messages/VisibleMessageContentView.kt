@@ -965,14 +965,6 @@ class VisibleMessageContentView : MaterialCardView {
                 message.threadId,
                 context
             )
-            formatted = SearchUtil.getHighlightedSpanBuilder(Locale.getDefault(),
-                { BackgroundColorSpan(context.getColor(R.color.chat_search_highlight)) }, formatted, searchQuery
-            )
-
-            formatted = SearchUtil.getHighlightedSpanBuilder(Locale.getDefault(),
-                { ForegroundColorSpan(context.getColor(R.color.text_color_dark)) }, formatted, searchQuery
-            )
-
             Linkify.addLinks(formatted, Linkify.WEB_URLS)
 
             // replace URLSpans with ModalURLSpans
@@ -988,6 +980,14 @@ class VisibleMessageContentView : MaterialCardView {
                 formatted.removeSpan(urlSpan)
                 formatted.setSpan(replacementSpan, start, end, flags)
             }
+
+            formatted = SearchUtil.getHighlightedSpanBuilder(Locale.getDefault(),
+                { BackgroundColorSpan(context.getColor(R.color.chat_search_highlight)) }, formatted, searchQuery
+            )
+
+            formatted = SearchUtil.getHighlightedSpanBuilder(Locale.getDefault(),
+                { ForegroundColorSpan(context.getColor(R.color.text_color_dark)) }, formatted, searchQuery
+            )
             return formatted
         }
 

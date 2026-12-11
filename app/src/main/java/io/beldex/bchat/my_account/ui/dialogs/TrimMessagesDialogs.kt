@@ -118,8 +118,7 @@ fun TrimNowDialog(
     onDismiss: () -> Unit
 ) {
     IconConfirmDialog(
-        // Figma "04 Delete old messages" (8013:5549 / 8013:6767): plain red trash (#FF3E3E) in both themes.
-        icon = KeepOwnColours(painterResource(id = R.drawable.ic_media_delete)),
+        icon = KeepOwnColours(painterResource(id = R.drawable.ic_delete_all)),
         title = stringResource(id = R.string.ApplicationPreferencesActivity_delete_all_old_messages_now),
         message = AnnotatedString(
             pluralStringResource(

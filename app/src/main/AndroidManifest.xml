@@ -139,25 +139,7 @@
             android:theme="@style/Theme.Bchat.DayNight.NoActionBar"
             android:windowSoftInputMode="stateAlwaysHidden|adjustResize" />
         <activity
-            android:name=".onboarding.AboutActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Bchat.DayNight.FlatActionBar" />
-        <activity
-            android:name=".changelog.ChangeLogActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Bchat.DayNight.FlatActionBar" />
-        <activity
-            android:name=".onboarding.CheckPasswordActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Bchat.DayNight.FlatActionBar"
-            android:windowSoftInputMode="stateHidden|adjustResize" />
-        <activity
             android:name=".groups.JoinPublicChatScanQRCodeActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Bchat.DayNight.FlatActionBar"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".groups.JoinPublicChatNewActivity"
             android:exported="false"
             android:theme="@style/Theme.Bchat.DayNight.FlatActionBar"
             android:windowSoftInputMode="adjustResize" />
@@ -166,29 +148,6 @@
             android:exported="false"
             android:theme="@style/Theme.Bchat.DayNight.FlatActionBar"
             android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".dms.CreateNewPrivateChatActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Bchat.DayNight.FlatActionBar"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".preferences.ScanQRCodeActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Bchat.DayNight.FlatActionBar"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".preferences.ShowQRCodeWithScanQRCodeActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Bchat.DayNight.FlatActionBar"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".applock.ChangePasswordActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Bchat.DayNight.FlatActionBar"
-            android:windowSoftInputMode="stateHidden|adjustResize" />
-        <activity
-            android:name=".onboarding.SplashScreenHomeActivtity"
-            android:exported="false" />
         <activity
             android:name=".onboarding.SplashScreenActivity"
             android:exported="false"
@@ -199,30 +158,11 @@
             android:theme="@style/Theme.Bchat.DayNight.NoActionBar"
             android:windowSoftInputMode="stateHidden|adjustResize" />
         <activity
-            android:name=".applock.AppLockDetailsActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Bchat.DayNight.FlatActionBar" />
-        <activity
-            android:name=".seed.ShowSeedActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Bchat.DayNight.FlatActionBar" />
-        <activity
-            android:name=".seed.SeedPermissionActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Bchat.DayNight.FlatActionBar" />
-        <activity
-            android:name=".keys.RecoveryGetKeysDetailsActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Bchat.DayNight.FlatActionBar" />
-        <activity
             android:name=".seed.RecoveryGetSeedDetailsActivity"
             android:exported="false"
             android:theme="@style/Theme.Bchat.DayNight.NoActionBar"
             android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".seedorkeysrestore.SeedOrKeysRestoreActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Bchat.DayNight.FlatActionBar" /> <!-- Disable all analytics -->
+ <!-- Disable all analytics -->
         <meta-data
             android:name="firebase_analytics_collection_deactivated"
             android:value="false" /> <!-- <meta-data -->
@@ -258,10 +198,6 @@
             android:exported="false"
             android:theme="@style/Theme.Bchat.DayNight.NoActionBar"
             android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".onboarding.PNModeActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Bchat.DayNight.FlatActionBar" />
         <activity
             android:name=".onboarding.AppLockActivity"
             android:exported="false"
@@ -308,21 +244,8 @@
             android:exported="false"
             android:label="@string/activity_message_requests_title" />
         <activity
-            android:name=".preferences.SettingsActivity"
-            android:exported="false"
-            android:label="@string/activity_settings_title" />
-        <activity
             android:name=".home.PathActivity"
             android:exported="false" />
-        <activity
-            android:name=".preferences.QRCodeActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Bchat.DayNight.FlatActionBar" />
-        <activity
-            android:name=".dms.CreatePrivateChatActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Bchat.DayNight.FlatActionBar"
-            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".groups.CreateClosedGroupActivity"
             android:exported="false" />
@@ -333,11 +256,6 @@
             android:label="@string/activity_edit_closed_group_title"
             android:theme="@style/Theme.Bchat.DayNight.NoActionBar" />
         <activity
-            android:name=".groups.JoinPublicChatActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Bchat.DayNight.FlatActionBar"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
             android:name=".onboarding.SeedActivity"
             android:exported="false" />
         <activity
@@ -346,17 +264,8 @@
             android:theme="@style/Theme.Bchat.DayNight.NoActionBar"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".preferences.PrivacySettingsActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Bchat.DayNight.NoActionBar" />
-        <activity
             android:name=".preferences.NotificationSettingsActivity"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
-            android:exported="false"
-            android:theme="@style/Theme.Bchat.DayNight.NoActionBar" />
-        <activity
-            android:name=".preferences.ChatSettingsActivity"
-            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
             android:exported="false"
             android:theme="@style/Theme.Bchat.DayNight.NoActionBar" />
         <activity
@@ -393,21 +302,11 @@
             android:exported="false"
             android:theme="@style/Theme.TextSecure.DayNight" />
         <activity
-            android:name=".longmessage.LongMessageActivity"
-            android:exported="false"
-            android:theme="@style/Theme.TextSecure.DayNight" />
-        <activity
             android:name=".DatabaseUpgradeActivity"
             android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
             android:exported="false"
             android:launchMode="singleTask"
             android:theme="@style/NoAnimation.Theme.AppCompat.Light.DarkActionBar" />
-        <activity
-            android:name=".PassphrasePromptActivity"
-            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
-            android:exported="false"
-            android:launchMode="singleTask"
-            android:theme="@style/Theme.Bchat.DayNight.NoActionBar" />
         <activity
             android:name=".giph.ui.GiphyActivity"
             android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
@@ -447,11 +346,6 @@
             android:noHistory="true"
             android:stateNotNeeded="true"
             android:theme="@android:style/Theme.NoDisplay" />
-        <activity
-            android:name=".scribbles.StickerSelectActivity"
-            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
-            android:exported="false"
-            android:theme="@style/Theme.Bchat.ForceDark" />
         <activity
             android:name=".ShortcutLauncherActivity"
             android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"

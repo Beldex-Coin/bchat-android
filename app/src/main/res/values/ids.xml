@@ -5,4 +5,20 @@
     <item type="id" name="motion_view_edittext"/>
     <item type="id" name="icon_frame"/>
     <item name="linkPreviewCard" type="id" />
+    <!-- Conversation overflow menu items (menus are built in Compose; the menu XML files were removed) -->
+    <item type="id" name="menu_call"/>
+    <item type="id" name="menu_view_all_media"/>
+    <item type="id" name="menu_search"/>
+    <item type="id" name="menu_add_shortcut"/>
+    <item type="id" name="menu_expiring_messages"/>
+    <item type="id" name="menu_expiring_messages_off"/>
+    <item type="id" name="menu_unblock"/>
+    <item type="id" name="menu_block"/>
+    <item type="id" name="menu_copy_bchat_id"/>
+    <item type="id" name="menu_edit_group"/>
+    <item type="id" name="menu_leave_group"/>
+    <item type="id" name="menu_invite_to_open_group"/>
+    <item type="id" name="menu_unmute_notifications"/>
+    <item type="id" name="menu_mute_notifications"/>
+    <item type="id" name="menu_notification_settings"/>
 </resources>

@@ -8,8 +8,8 @@ import android.content.ServiceConnection
 import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
-import androidx.activity.OnBackPressedCallback
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -41,6 +41,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import io.beldex.bchat.BaseActionBarActivity
 import io.beldex.bchat.R
 import io.beldex.bchat.compose_utils.BChatTheme
+import io.beldex.bchat.compose_utils.appColors
 import io.beldex.bchat.compose_utils.ui.ScreenContainer
 import io.beldex.bchat.databinding.ActivityPasswordBinding
 import io.beldex.bchat.home.HomeActivity
@@ -49,17 +50,11 @@ import io.beldex.bchat.onboarding.ui.PinCodeScreen
 import io.beldex.bchat.onboarding.ui.PinCodeViewModel
 import io.beldex.bchat.service.KeyCachingService
 import io.beldex.bchat.service.KeyCachingService.KeySetBinder
-import io.beldex.bchat.util.push
-import dagger.hilt.android.AndroidEntryPoint
-import io.beldex.bchat.R
-import io.beldex.bchat.compose_utils.appColors
-import io.beldex.bchat.databinding.ActivityPasswordBinding
 import io.beldex.bchat.util.UiMode
 import io.beldex.bchat.util.UiModeUtilities
 import io.beldex.bchat.util.parcelable
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import java.sql.DriverManager.println
 
 @AndroidEntryPoint
 class PasswordActivity : BaseActionBarActivity() {

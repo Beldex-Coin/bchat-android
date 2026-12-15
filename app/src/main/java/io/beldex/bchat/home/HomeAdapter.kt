@@ -9,11 +9,11 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListUpdateCallback
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.RecyclerView.NO_ID
+import com.bumptech.glide.RequestManager
 import io.beldex.bchat.database.ThreadDatabase
 import io.beldex.bchat.database.model.ThreadRecord
-import com.bumptech.glide.RequestManager
-import io.beldex.bchat.util.DateUtils
 import io.beldex.bchat.databinding.ViewMessageRequestBannerBinding
+import io.beldex.bchat.util.DateUtils
 import java.util.Locale
 
 class HomeAdapter(private val context: Context, private val listener: ConversationClickListener,

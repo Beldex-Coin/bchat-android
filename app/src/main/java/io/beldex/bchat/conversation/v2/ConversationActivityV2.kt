@@ -28,8 +28,8 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.MotionEvent
 import android.view.View
-import android.view.WindowManager
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.LinearLayout
@@ -47,7 +47,6 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
-import androidx.core.view.updatePadding
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
@@ -99,12 +98,10 @@ import com.bumptech.glide.Glide
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import dagger.hilt.android.AndroidEntryPoint
 import io.beldex.bchat.ApplicationContext
-import io.beldex.bchat.BaseAppCompatActivity
 import io.beldex.bchat.CheckOnline
 import io.beldex.bchat.MediaOverviewActivity
 import io.beldex.bchat.PassphraseRequiredActionBarActivity
 import io.beldex.bchat.R
-import io.beldex.bchat.WindowInsetsUtil
 import io.beldex.bchat.audio.AudioRecorder
 import io.beldex.bchat.compose_utils.ComposeDialogContainer
 import io.beldex.bchat.compose_utils.DialogType
@@ -197,7 +194,6 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import nl.komponents.kovenant.ui.successUi
 import org.apache.commons.lang3.time.DurationFormatUtils
@@ -216,7 +212,7 @@ import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 @AndroidEntryPoint
-class ConversationActivityV2 : BaseAppCompatActivity(), InputBarDelegate,
+class ConversationActivityV2 : PassphraseRequiredActionBarActivity(), InputBarDelegate,
     InputBarRecordingViewDelegate, AttachmentManager.AttachmentListener,
     ConversationActionModeCallbackDelegate,
     RecipientModifiedListener,

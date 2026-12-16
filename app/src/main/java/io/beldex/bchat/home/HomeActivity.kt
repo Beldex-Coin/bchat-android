@@ -1318,7 +1318,14 @@ class HomeActivity : PassphraseRequiredActionBarActivity(), SeedReminderViewDele
     private fun sendInvitation(hexEncodedPublicKey:String) {
         val intent = Intent()
         intent.action = Intent.ACTION_SEND
-        val invitation = getString(R.string.invitation_msg, hexEncodedPublicKey)
+        val deepLink = Uri.Builder()
+            .scheme("https")
+            .authority("beldex.io")
+            .appendPath("chat")
+            .appendQueryParameter(ConversationActivityV2.DEEP_LINK_ADDRESS_PARAM, hexEncodedPublicKey)
+            .build()
+            .toString()
+        val invitation = getString(R.string.invitation_msg, deepLink)
         intent.putExtra(Intent.EXTRA_TEXT, invitation)
         intent.type = "text/plain"
         val chooser = Intent.createChooser(intent, getString(R.string.activity_settings_invite_button_title))

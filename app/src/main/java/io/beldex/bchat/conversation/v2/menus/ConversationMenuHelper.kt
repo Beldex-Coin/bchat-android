@@ -8,6 +8,7 @@ import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import android.net.Uri
 import android.os.AsyncTask
 import android.os.Bundle
 import android.view.Menu
@@ -30,17 +31,17 @@ import com.beldex.libbchat.utilities.recipients.Recipient
 import com.beldex.libsignal.utilities.Log
 import com.beldex.libsignal.utilities.guava.Optional
 import com.beldex.libsignal.utilities.toHexString
+import io.beldex.bchat.R
 import io.beldex.bchat.ShortcutLauncherActivity
 import io.beldex.bchat.compose_utils.ComposeDialogContainer
 import io.beldex.bchat.compose_utils.DialogType
 import io.beldex.bchat.contacts.SelectContactsActivity
+import io.beldex.bchat.conversation.v2.ConversationActivityV2
 import io.beldex.bchat.dependencies.DatabaseComponent
 import io.beldex.bchat.groups.EditClosedGroupActivity
 import io.beldex.bchat.groups.EditClosedGroupActivity.Companion.groupIDKey
 import io.beldex.bchat.util.BitmapUtil
 import io.beldex.bchat.util.getColorWithID
-import io.beldex.bchat.R
-import io.beldex.bchat.conversation.v2.ConversationActivityV2
 import java.io.IOException
 
 object ConversationMenuHelper {
@@ -86,6 +87,7 @@ object ConversationMenuHelper {
         if (thread.isClosedGroupRecipient) {
             if(activityContext.isSecretGroupIsActive()){
                 inflater.inflate(R.menu.menu_conversation_closed_group, menu)
+//                inflater.inflate(R.menu.menu_conversation_invite, menu)
             }
            /* val groupPublicKey = doubleDecodeGroupID(thread.address.toString()).toHexString()
             val isClosedGroup =
@@ -174,6 +176,7 @@ object ConversationMenuHelper {
             R.id.menu_edit_group -> { editClosedGroup(context, thread) }
             R.id.menu_leave_group -> { leaveClosedGroup(context, thread,activityContext,childFragmentManager) }
             R.id.menu_invite_to_open_group -> { inviteContacts(context, thread) }
+            R.id.menu_invite_to_conversation -> { shareConversationInvite(context, thread) }
             R.id.menu_unmute_notifications -> { unmute(context, thread) }
             R.id.menu_mute_notifications -> { mute(activityContext, thread) }
             R.id.menu_notification_settings -> { setNotifyType(context, thread, childFragmentManager) }
@@ -335,6 +338,31 @@ object ConversationMenuHelper {
         val intent = Intent(context, SelectContactsActivity::class.java)
         val activity = context as AppCompatActivity
         activity.startActivityForResult(intent, ConversationActivityV2.INVITE_CONTACTS)
+    }
+
+    private fun shareConversationInvite(context: Context, thread: Recipient) {
+        val link = Uri.Builder()
+            .scheme("https")
+            .authority("beldex.io")
+            .appendPath("chat")
+            .appendQueryParameter(ConversationActivityV2.DEEP_LINK_ADDRESS_PARAM, thread.address.serialize())
+            .build()
+            .toString()
+        val messageRes = if (thread.isClosedGroupRecipient) {
+            R.string.ConversationActivity_share_secret_group_invite
+        } else {
+            return
+        }
+        val message = context.getString(messageRes, link)
+        context.startActivity(
+            Intent.createChooser(
+                Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_TEXT, message)
+                },
+                context.getString(R.string.ConversationActivity_invite_to_conversation)
+            )
+        )
     }
 
     private fun unmute(context: Context, thread: Recipient) {

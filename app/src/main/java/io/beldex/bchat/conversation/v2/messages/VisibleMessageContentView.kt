@@ -51,6 +51,7 @@ import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.text.getSpans
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import com.beldex.libbchat.messaging.MessagingModuleConfiguration
 import com.beldex.libbchat.messaging.sending_receiving.attachments.AttachmentTransferProgress
 import com.beldex.libbchat.messaging.sending_receiving.attachments.DatabaseAttachment
@@ -351,6 +352,7 @@ class VisibleMessageContentView : MaterialCardView {
                     onContentDoubleTap={ binding.voiceMessageView.root.handleDoubleTap() }
                 } else {
                     binding.untrustedView.root.visibility=VISIBLE
+                    updateUntrustedTopMargin(message.quote != null)
                     binding.untrustedView.root.bind(
                         message,
                         message.quote,
@@ -427,6 +429,7 @@ class VisibleMessageContentView : MaterialCardView {
                     }
                 } else {
                     binding.untrustedView.root.visibility=VISIBLE
+                    updateUntrustedTopMargin(message.quote != null)
                     binding.untrustedView.root.bind(
                         message,
                         message.quote,
@@ -497,6 +500,7 @@ class VisibleMessageContentView : MaterialCardView {
                     showQuoteBody=false
                     binding.albumThumbnailView.root.clearViews()
                     binding.untrustedView.root.visibility=VISIBLE
+                    updateUntrustedTopMargin(message.quote != null)
                     binding.untrustedView.root.bind(
                         message,
                         message.quote,
@@ -879,6 +883,12 @@ class VisibleMessageContentView : MaterialCardView {
          }
          return ResourcesCompat.getDrawable(resources, backgroundID, context.theme)!!
      }*/
+    
+    private fun updateUntrustedTopMargin(hasQuote: Boolean) {
+        binding.untrustedView.root.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+            topMargin = if (hasQuote) resources.getDimensionPixelSize(R.dimen.small_spacing) else 0
+        }
+    }
 
     private fun resetQuoteContainerWidth() {
         val params = binding.quoteContainer.layoutParams

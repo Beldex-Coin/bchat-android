@@ -9,7 +9,6 @@ import android.graphics.Paint
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
-import android.net.NetworkRequest
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import android.util.AttributeSet
 import android.view.View
@@ -96,10 +95,6 @@ class PathStatusView : View {
         val connectivityManager =
             context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 
-        val request = NetworkRequest.Builder()
-            .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-            .build()
-
         networkCallback = object : ConnectivityManager.NetworkCallback() {
 
             override fun onAvailable(network: Network) {
@@ -111,13 +106,14 @@ class PathStatusView : View {
             }
 
             override fun onLost(network: Network) {
-                // A lost Wi-Fi/mobile network does not mean connectivity is gone if another
-                // validated network has already become active.
-                post { refreshNetworkAvailability() }
+                post {
+                    isNetworkAvailable = false
+                    update()
+                }
             }
         }
 
-        connectivityManager.registerNetworkCallback(request, networkCallback!!)
+        connectivityManager.registerDefaultNetworkCallback(networkCallback!!)
         refreshNetworkAvailability()
     }
 

@@ -48,7 +48,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:padding="5dp"
-                android:src="@drawable/gallery_upload"/>
+                android:src="@drawable/gallery_upload"
+                app:tint="@color/contact_card_action_text"/>
 
             <TextView
                 android:layout_width="wrap_content"

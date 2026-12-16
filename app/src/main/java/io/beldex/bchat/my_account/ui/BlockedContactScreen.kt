@@ -63,7 +63,6 @@ import io.beldex.bchat.compose_utils.notchedCornerShape
 import io.beldex.bchat.compose_utils.singleCornerCutShape
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.text.style.TextAlign
 
 @Composable
@@ -377,7 +376,6 @@ private fun CircleCheck(checked: Boolean, onClick: () -> Unit) {
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .size(24.dp)
-            .clip(CircleShape)
             .clickable(onClick = onClick)
     ) {
         Canvas(modifier = Modifier.size(18.dp)) {

@@ -39,7 +39,7 @@
             android:fontFamily="@font/roboto_mono"
             android:paddingHorizontal="6dp"
             android:paddingVertical="4dp"
-            android:text="Sticker"
+            android:text="@string/message_label_sticker"
             android:textColor="@color/sticker_message_label_text"
             android:textSize="10sp" />
 

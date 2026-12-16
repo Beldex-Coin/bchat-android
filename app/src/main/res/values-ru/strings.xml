@@ -721,7 +721,7 @@
     <string name="view_seed_reminder_subtitle_3">Обязательно храните свою фразу восстановления в безопасном месте</string>
 
     <string name="activity_path_title">Хопы</string>
-    <string name="activity_path_title_direct">Хопы (Прямое сообщение)</string>
+    <string name="activity_path_title_direct">Хопы (Без хопов)</string>
     <string name="activity_path_title_one_hop">Хопы (1 хоп)</string>
     <string name="activity_path_title_three_hops">Хопы (3 хопа)</string>
     <string name="activity_path_explanation">BChat скрывает ваш IP-адрес, маршрутизируя сообщения через несколько мастернодов в децентрализованной сети Beldex.  В данный момент ваше соединение проходит через следующие мастерноды</string>
@@ -1578,13 +1578,13 @@ Your wallet password can be used to access your wallet within BChat and authenti
     </plurals>
 
     <string name="emojiAndSymbols">Emoji and Symbols</string>
-    <string name="emojiCategoryActivities">Activities</string>
-    <string name="emojiCategoryAnimals">Animals and Nature</string>
-    <string name="emojiCategoryFlags">Flags</string>
-    <string name="emojiCategoryFood">Food and Drink</string>
-    <string name="emojiCategoryObjects">Objects</string>
-    <string name="emojiCategorySymbols">Symbols</string>
-    <string name="emojiCategoryTravel">Travel and Places</string>
+    <string name="emojiCategoryActivities">Занятия</string>
+    <string name="emojiCategoryAnimals">Животные и природа</string>
+    <string name="emojiCategoryFlags">Флаги</string>
+    <string name="emojiCategoryFood">Еда и напитки</string>
+    <string name="emojiCategoryObjects">Предметы</string>
+    <string name="emojiCategorySymbols">Символы</string>
+    <string name="emojiCategoryTravel">Путешествия и места</string>
     <string name="emojiReactsClearAll">Are you sure you want to clear all {emoji}?</string>
     <string name="emojiReactsCoolDown">Slow down! You\'ve sent too many emoji reacts. Try again soon</string>
     <plurals name="emojiReactsCountOthers">
@@ -1758,6 +1758,7 @@ Your wallet password can be used to access your wallet within BChat and authenti
     <string name="call_banner_in_call">%1$s на связи</string>
     <string name="call_banner_in_video_call">%1$s на видеосвязи</string>
     <string name="search_gif">ПОИСК GIF</string>
+    <string name="send_gif">Отправить GIF</string>
     <string name="search_sticker">ПОИСК СТИКЕРОВ</string>
     <string name="you_joined">Вы присоединились</string>
     <string name="you_created">Вы создали</string>

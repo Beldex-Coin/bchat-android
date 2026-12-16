@@ -1053,7 +1053,7 @@ fun MyAccountNavHost(
                             Text(
                                 text = stringResource(R.string.read_more_about_bns),
                                 style = BChatTypography.titleSmall.copy(
-                                    color = MaterialTheme.appColors.secondaryTextColor,
+                                    color = MaterialTheme.appColors.emptyStateContent,
                                     fontWeight = FontWeight(400),
                                     fontSize = 12.sp
                                 ),
@@ -1066,7 +1066,7 @@ fun MyAccountNavHost(
                             Icon(
                                 painterResource(id = R.drawable.ic_info_outline_dark),
                                 contentDescription = "Read more about BNS",
-                                tint = MaterialTheme.appColors.secondaryTextColor,
+                                tint = MaterialTheme.appColors.emptyStateContent,
                                 modifier = Modifier
                                     .size(12.dp)
                                     .clickable(onClick = {
@@ -1294,7 +1294,8 @@ fun MyAccountNavHost(
                             else
                                 painterResource(id = R.drawable.ic_unselected_all),
                             contentDescription = "",
-                            tint = MaterialTheme.appColors.secondaryContentColor,
+                            tint = if (uiState.multiSelectedActivated) Color.Unspecified
+                                else MaterialTheme.appColors.callContentColor,
                             modifier = Modifier
                                 .clickable {
                                     contactViewModel.onEvent(BlockedContactEvents.MultiSelectClicked)
@@ -1826,10 +1827,10 @@ fun ProfileCardKeyContainer(
 
 @Composable
 private fun dimTitleSuffix(title: String): AnnotatedString {
-    val bracketIndex = title.indexOf('(')
+    val bracketIndex = title.indexOfFirst { it == '(' || it == '（' }
     if (bracketIndex <= 0) return AnnotatedString(title)
 
-    val suffixColor = MaterialTheme.appColors.restoreDescColor
+    val suffixColor = MaterialTheme.appColors.dialogNegativeButtonText
     return buildAnnotatedString {
         append(title.substring(0, bracketIndex))
         withStyle(SpanStyle(color = suffixColor)) { append(title.substring(bracketIndex)) }
@@ -1866,7 +1867,7 @@ fun MyAccountScreenContainer(
             .fillMaxSize()
     ) {
         OnboardingTopBar(
-            title = title.text,
+            title = title,
             onBackClick = onBackClick,
             actions = { actionItems() }
         )

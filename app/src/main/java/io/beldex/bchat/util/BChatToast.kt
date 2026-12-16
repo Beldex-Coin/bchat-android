@@ -14,6 +14,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.annotation.StringRes
+import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import io.beldex.bchat.R
 
@@ -55,7 +56,12 @@ object BChatToast {
             gravity = Gravity.CENTER_VERTICAL
             minimumHeight = dp(context, 42)
             setPadding(dp(context, 22), dp(context, 10), dp(context, 22), dp(context, 10))
-            background = NotchedToastDrawable(dp(context, 10).toFloat(), dp(context, 1).toFloat(), if (isError) 0xFF222222.toInt() else 0xFF078720.toInt())
+            background = NotchedToastDrawable(
+                dp(context, 10).toFloat(),
+                dp(context, 1).toFloat(),
+                if (isError) 0xFF222222.toInt() else 0xFF078720.toInt(),
+                if (isError) 0xFF1A1A1A.toInt() else ContextCompat.getColor(context, R.color.group_left_message_background)
+            )
         }
         row.addView(ImageView(context).apply {
             setImageResource(if (isError) R.drawable.ic_toast_error else R.drawable.ic_toast_check)
@@ -66,7 +72,7 @@ object BChatToast {
         row.addView(TextView(context).apply {
             this.text = text
             textSize = 14f
-            setTextColor(0xFFEBEBEB.toInt())
+            setTextColor(if (isError) 0xFFEBEBEB.toInt() else ContextCompat.getColor(context, R.color.chat_header_title))
             typeface = ResourcesCompat.getFont(context, R.font.roboto_mono)
             maxLines = 4
         }, LinearLayout.LayoutParams(
@@ -80,8 +86,8 @@ object BChatToast {
         (value * context.resources.displayMetrics.density).toInt()
 
     /** Top-right and bottom-left corners cut, like every notched surface in the revamp. */
-    private class NotchedToastDrawable(private val notch: Float, private val stroke: Float, private val outline: Int) : Drawable() {
-        private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF1A1A1A.toInt() }
+    private class NotchedToastDrawable(private val notch: Float, private val stroke: Float, private val outline: Int, fillColor: Int) : Drawable() {
+        private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = fillColor }
         private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = outline
             style = Paint.Style.STROKE

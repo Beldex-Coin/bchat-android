@@ -131,7 +131,8 @@ fun TrimNowDialog(
         confirmText = stringResource(id = R.string.delete),
         onCancel = onDismiss,
         onConfirm = onConfirm,
-        destructive = true
+        destructive = true,
+        destructiveTextColor = MaterialTheme.appColors.negativeRedButtonBorder
     )
 }
 

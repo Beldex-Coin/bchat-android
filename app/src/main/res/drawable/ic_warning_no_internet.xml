@@ -2,18 +2,19 @@
     android:width="20dp" android:height="20dp"
     android:viewportWidth="20" android:viewportHeight="20">
     <path
-        android:pathData="M10,3.4L17.4,16.2L2.6,16.2Z"
+        android:pathData="M7.19671,4.21317L2.04178,13.492C1.79598,13.9345 1.66699,14.4323 1.66699,14.9384C1.66699,16.5833 3.0004,17.9167 4.64525,17.9167H15.3554C17.0002,17.9167 18.3337,16.5833 18.3337,14.9384C18.3337,14.4323 18.2047,13.9345 17.9589,13.492L12.8039,4.21317C12.347,3.39068 11.5519,2.81032 10.6293,2.6258C10.2141,2.54275 9.78655,2.54275 9.37134,2.6258C8.44871,2.81032 7.65365,3.39068 7.19671,4.21317Z"
+        android:strokeColor="#FF3E3E"
+        android:strokeWidth="1.25" />
+    <path
+        android:pathData="M10,7.49992L10,10.8333"
         android:strokeColor="#FF3E3E"
         android:strokeWidth="1.25"
+        android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path
-        android:pathData="M10,7.6L10,11.6"
+        android:pathData="M10,13.3333L10,13.75"
         android:strokeColor="#FF3E3E"
         android:strokeWidth="1.25"
-        android:strokeLineCap="round" />
-    <path
-        android:pathData="M10,13.6L10,13.7"
-        android:strokeColor="#FF3E3E"
-        android:strokeWidth="1.5"
-        android:strokeLineCap="round" />
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
 </vector>

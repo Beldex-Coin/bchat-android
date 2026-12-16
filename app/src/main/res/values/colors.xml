@@ -323,4 +323,6 @@
     <color name="record_mic_circle_rim_start">#4A4A4A</color>
     <color name="record_mic_circle_rim_end">#C1C1C1</color>
     <color name="chat_input_selection_highlight">#078720</color>
+    <color name="important_icon_background">#111119</color>
+    <color name="important_icon_outline">#F0AF13</color>
 </resources>

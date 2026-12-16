@@ -744,7 +744,7 @@
     <string name="view_seed_reminder_subtitle_3">تأكد من تخزين عبارة الاسترداد في مكان آمن</string>
 
     <string name="activity_path_title">الجنجل</string>
-    <string name="activity_path_title_direct">القفزات (رسالة مباشرة)</string>
+    <string name="activity_path_title_direct">القفزات (بدون قفزات)</string>
     <string name="activity_path_title_one_hop">القفزات (قفزة واحدة)</string>
     <string name="activity_path_title_three_hops">القفزات (ثلاث قفزات)</string>
     <string name="activity_path_explanation">يقوم BChat بإخفاء عنوان IP الخاص بك عن طريق توجيه الرسائل عبر عدة Masternodes في شبكة Beldex اللامركزية. يتم توجيه اتصالك حاليًا عبر Masternodes التالية.</string>
@@ -1601,13 +1601,13 @@ Your wallet password can be used to access your wallet within BChat and authenti
     </plurals>
 
     <string name="emojiAndSymbols">Emoji and Symbols</string>
-    <string name="emojiCategoryActivities">Activities</string>
-    <string name="emojiCategoryAnimals">Animals and Nature</string>
-    <string name="emojiCategoryFlags">Flags</string>
-    <string name="emojiCategoryFood">Food and Drink</string>
-    <string name="emojiCategoryObjects">Objects</string>
-    <string name="emojiCategorySymbols">Symbols</string>
-    <string name="emojiCategoryTravel">Travel and Places</string>
+    <string name="emojiCategoryActivities">الأنشطة</string>
+    <string name="emojiCategoryAnimals">الحيوانات والطبيعة</string>
+    <string name="emojiCategoryFlags">الأعلام</string>
+    <string name="emojiCategoryFood">الطعام والشراب</string>
+    <string name="emojiCategoryObjects">الأشياء</string>
+    <string name="emojiCategorySymbols">الرموز</string>
+    <string name="emojiCategoryTravel">السفر والأماكن</string>
     <string name="emojiReactsClearAll">Are you sure you want to clear all {emoji}?</string>
     <string name="emojiReactsCoolDown">Slow down! You\'ve sent too many emoji reacts. Try again soon</string>
     <plurals name="emojiReactsCountOthers">
@@ -1787,6 +1787,7 @@ Your wallet password can be used to access your wallet within BChat and authenti
     <string name="call_banner_in_call">%1$s في مكالمة</string>
     <string name="call_banner_in_video_call">%1$s في مكالمة فيديو</string>
     <string name="search_gif">البحث عن GIF</string>
+    <string name="send_gif">إرسال GIF</string>
     <string name="search_sticker">البحث عن ملصقات</string>
     <string name="you_joined">لقد انضممت</string>
     <string name="you_created">لقد أنشأت</string>

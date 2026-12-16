@@ -696,7 +696,7 @@
     <string name="view_seed_reminder_subtitle_3">Make sure to store your recovery phrase in a safe place</string>
 
     <string name="activity_path_title">Hops</string>
-    <string name="activity_path_title_direct">Hops (Direct Message)</string>
+    <string name="activity_path_title_direct">Hops (No Hops)</string>
     <string name="activity_path_title_one_hop">Hops (1 Hop)</string>
     <string name="activity_path_title_three_hops">Hops (3 Hops)</string>
     <string name="activity_path_explanation">BChat masks your IP address by routing your messages through several masternodes in the Beldex decentralized network. Your connection is currently routed through the following masternodes</string>
@@ -1012,6 +1012,7 @@
     <string name="call_banner_in_call">%1$s in call</string>
     <string name="call_banner_in_video_call">%1$s in Video call</string>
     <string name="search_gif">SEARCH GIF</string>
+    <string name="send_gif">Send Gif</string>
     <string name="search_sticker">SEARCH STICKERS</string>
     <string name="you_joined">You Joined</string>
     <string name="you_created">You Created</string>

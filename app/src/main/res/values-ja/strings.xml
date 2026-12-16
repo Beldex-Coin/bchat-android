@@ -686,7 +686,7 @@
     <string name="view_seed_reminder_subtitle_3">リカバリーフレーズは安全な場所に保存してください</string>
 
     <string name="activity_path_title">ホップ</string>
-    <string name="activity_path_title_direct">ホップ（ダイレクトメッセージ）</string>
+    <string name="activity_path_title_direct">ホップ（ホップなし）</string>
     <string name="activity_path_title_one_hop">ホップ（1ホップ）</string>
     <string name="activity_path_title_three_hops">ホップ（3ホップ）</string>
     <string name="activity_path_explanation">BChat は、メッセージを Beldex 分散型ネットワーク内の複数のマスターノードを経由させることで、あなたの IP アドレスを隠します。現在、接続は以下のマスターノードを経由しています。</string>
@@ -1538,13 +1538,13 @@ Your wallet password can be used to access your wallet within BChat and authenti
     </plurals>
 
     <string name="emojiAndSymbols">Emoji and Symbols</string>
-    <string name="emojiCategoryActivities">Activities</string>
-    <string name="emojiCategoryAnimals">Animals and Nature</string>
-    <string name="emojiCategoryFlags">Flags</string>
-    <string name="emojiCategoryFood">Food and Drink</string>
-    <string name="emojiCategoryObjects">Objects</string>
-    <string name="emojiCategorySymbols">Symbols</string>
-    <string name="emojiCategoryTravel">Travel and Places</string>
+    <string name="emojiCategoryActivities">アクティビティ</string>
+    <string name="emojiCategoryAnimals">動物と自然</string>
+    <string name="emojiCategoryFlags">旗</string>
+    <string name="emojiCategoryFood">食べ物と飲み物</string>
+    <string name="emojiCategoryObjects">オブジェクト</string>
+    <string name="emojiCategorySymbols">記号</string>
+    <string name="emojiCategoryTravel">旅行と場所</string>
     <string name="emojiReactsClearAll">Are you sure you want to clear all {emoji}?</string>
     <string name="emojiReactsCoolDown">Slow down! You\'ve sent too many emoji reacts. Try again soon</string>
     <plurals name="emojiReactsCountOthers">
@@ -1709,6 +1709,7 @@ Your wallet password can be used to access your wallet within BChat and authenti
     <string name="call_banner_in_call">%1$s と通話中</string>
     <string name="call_banner_in_video_call">%1$s とビデオ通話中</string>
     <string name="search_gif">GIFを検索</string>
+    <string name="send_gif">GIFを送信</string>
     <string name="search_sticker">ステッカーを検索</string>
     <string name="you_joined">参加しました</string>
     <string name="you_created">作成しました</string>

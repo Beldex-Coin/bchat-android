@@ -34,8 +34,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -88,9 +91,17 @@ fun RecoverySeedView(
     val isDarkTheme = UiModeUtilities.getUserSelectedUiMode(LocalContext.current) == UiMode.NIGHT
     val activity = (context as? Activity)
     // The seed itself stays protected from screenshots, but only while this screen is showing.
-    DisposableEffect(activity) {
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(activity, lifecycleOwner) {
         activity?.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                activity?.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
             if (activity != null && !TextSecurePreferences.isScreenSecurityEnabled(activity)) {
                 activity.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
             }
@@ -241,19 +252,17 @@ private fun RecoveryWarningView(
                         vertical = 24.dp
                     )
             ) {
-                OutlinedCard(
-                    shape = CircleShape,
-                    border = BorderStroke(
-                        width = 1.dp,
-                        color = Color(0xFFF0AF13)
-                    ),
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .size(78.dp)
+                        .background(colorResource(id = R.color.important_icon_background), CircleShape)
+                        .border(2.dp, colorResource(id = R.color.important_icon_outline), CircleShape)
                 ) {
                     Image(
                         painter = painterResource(id = R.drawable.ic_important),
                         contentDescription = "",
-                        modifier = Modifier
-                            .size(72.dp)
-                            .padding(16.dp)
+                        modifier = Modifier.size(46.dp)
                     )
                 }
 

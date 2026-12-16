@@ -698,7 +698,7 @@
     <string name="view_seed_reminder_subtitle_3">Kurtarma ifadenizi güvenli bir yerde sakladığınızdan emin olun</string>
 
     <string name="activity_path_title">Hops</string>
-    <string name="activity_path_title_direct">Hops (Doğrudan Mesaj)</string>
+    <string name="activity_path_title_direct">Hops (Hops Yok)</string>
     <string name="activity_path_title_one_hop">Hops (1 Hop)</string>
     <string name="activity_path_title_three_hops">Hops (3 Hops)</string>
     <string name="activity_path_explanation">BChat, mesajları Beldex merkeziyetsiz ağı üzerindeki birkaç masternode üzerinden yönlendirerek IP adresinizi gizler. Bağlantınız şu anda aşağıdaki masternodelar üzerinden yönlendirilmektedir</string>
@@ -1552,13 +1552,13 @@ Your wallet password can be used to access your wallet within BChat and authenti
     </plurals>
 
     <string name="emojiAndSymbols">Emoji and Symbols</string>
-    <string name="emojiCategoryActivities">Activities</string>
-    <string name="emojiCategoryAnimals">Animals and Nature</string>
-    <string name="emojiCategoryFlags">Flags</string>
-    <string name="emojiCategoryFood">Food and Drink</string>
-    <string name="emojiCategoryObjects">Objects</string>
-    <string name="emojiCategorySymbols">Symbols</string>
-    <string name="emojiCategoryTravel">Travel and Places</string>
+    <string name="emojiCategoryActivities">Etkinlikler</string>
+    <string name="emojiCategoryAnimals">Hayvanlar ve Doğa</string>
+    <string name="emojiCategoryFlags">Bayraklar</string>
+    <string name="emojiCategoryFood">Yiyecek ve İçecek</string>
+    <string name="emojiCategoryObjects">Nesneler</string>
+    <string name="emojiCategorySymbols">Semboller</string>
+    <string name="emojiCategoryTravel">Seyahat ve Yerler</string>
     <string name="emojiReactsClearAll">Are you sure you want to clear all {emoji}?</string>
     <string name="emojiReactsCoolDown">Slow down! You\'ve sent too many emoji reacts. Try again soon</string>
     <plurals name="emojiReactsCountOthers">
@@ -1726,6 +1726,7 @@ Your wallet password can be used to access your wallet within BChat and authenti
     <string name="call_banner_in_call">%1$s aramada</string>
     <string name="call_banner_in_video_call">%1$s görüntülü aramada</string>
     <string name="search_gif">GIF ARA</string>
+    <string name="send_gif">GIF Gönder</string>
     <string name="search_sticker">ÇIKARTMA ARA</string>
     <string name="you_joined">Katıldınız</string>
     <string name="you_created">Oluşturdunuz</string>

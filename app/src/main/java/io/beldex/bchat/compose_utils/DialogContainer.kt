@@ -227,11 +227,12 @@ fun DialogConfirmButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     destructive: Boolean = false,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    textColor: Color? = null
 ) {
     val containerColor = if (destructive) MaterialTheme.appColors.negativeRedButtonBorder.copy(alpha = 0.1f)
     else MaterialTheme.appColors.dialogPositiveButtonBackground
-    val labelColor = if (destructive) colorResource(R.color.disappear_icon_color)
+    val labelColor = textColor ?: if (destructive) colorResource(R.color.disappear_icon_color)
     else MaterialTheme.appColors.dialogPositiveButtonText
     val containerBorder = if (destructive) MaterialTheme.appColors.negativeRedButtonBorder
     else MaterialTheme.appColors.dialogPositiveButtonBorder
@@ -273,7 +274,8 @@ fun PopupBody(
     confirmIcon: Painter? = null,
     confirmContainerColor: Color = MaterialTheme.appColors.dialogPositiveButtonBackground,
     confirmContentColor: Color = MaterialTheme.appColors.dialogPositiveButtonText,
-    confirmBorderColor: Color = MaterialTheme.appColors.dialogPositiveButtonBorder
+    confirmBorderColor: Color = MaterialTheme.appColors.dialogPositiveButtonBorder,
+    destructiveTextColor: Color? = null
 ) {
     Column(
         modifier = modifier
@@ -348,6 +350,7 @@ fun PopupBody(
                     text = confirmText,
                     onClick = onConfirm,
                     destructive = true,
+                    textColor = destructiveTextColor,
                     modifier = Modifier.weight(1f)
                 )
             } else {
@@ -399,7 +402,8 @@ fun IconConfirmDialog(
     onConfirm: () -> Unit,
     dismissOnOutside: Boolean = true,
     destructive: Boolean = false,
-    alignBottom: Boolean = false
+    alignBottom: Boolean = false,
+    destructiveTextColor: Color? = null
 ) {
     DialogContainer(
         dismissOnBackPress = true,
@@ -415,7 +419,8 @@ fun IconConfirmDialog(
             icon = icon,
             cancelText = cancelText,
             onCancel = onCancel,
-            destructive = destructive
+            destructive = destructive,
+            destructiveTextColor = destructiveTextColor
         )
     }
 }

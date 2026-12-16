@@ -335,6 +335,18 @@ class ConversationAdapter(
         return true
     }
 
+    fun earliestMessageTimestamp(): Long? {
+        val cursor = this.cursor
+        if (cursor == null || !isActiveCursor) return null
+        var earliest: Long? = null
+        for (i in 0 until cursor.count) {
+            if (!cursor.moveToPosition(i)) continue
+            val timestamp = messageDB.readerFor(cursor).current.timestamp
+            if (timestamp > 0L && (earliest == null || timestamp < earliest)) earliest = timestamp
+        }
+        return earliest
+    }
+
     fun findLastSeenItemPosition(lastSeenTimestamp: Long): Int? {
         val cursor = this.cursor
         if (lastSeenTimestamp <= 0L || cursor == null || !isActiveCursor) return null

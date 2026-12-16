@@ -274,7 +274,7 @@ fun ContextMenuItem(
     onClick: () -> Unit,
     destructive: Boolean = false
 ) {
-    val color = if (destructive) MaterialTheme.appColors.negativeRedButtonBorder else MaterialTheme.appColors.editTextColor
+    val color = if (destructive) MaterialTheme.appColors.negativeRedButtonBorder else MaterialTheme.appColors.callContentColor
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier

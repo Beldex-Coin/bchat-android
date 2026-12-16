@@ -23,6 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.AnnotatedString
 import io.beldex.bchat.R
 import io.beldex.bchat.compose_utils.DialogContainer
 import io.beldex.bchat.compose_utils.OpenSans
@@ -38,6 +39,17 @@ import io.beldex.bchat.compose_utils.BChatDimens
 @Composable
 fun OnboardingTopBar(
     title: String,
+    onBackClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    actions: @Composable RowScope.() -> Unit = {}
+) {
+    OnboardingTopBar(AnnotatedString(title), onBackClick, modifier, actions)
+}
+
+/** Same top bar, keeping span colours in the title (e.g. the grey "(1 Hop)" after "Hops"). */
+@Composable
+fun OnboardingTopBar(
+    title: AnnotatedString,
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
     actions: @Composable RowScope.() -> Unit = {}

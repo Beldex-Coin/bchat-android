@@ -46,7 +46,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:padding="5dp"
-                    android:src="@drawable/gallery_upload"/>
+                    android:src="@drawable/gallery_upload"
+                    app:tint="@color/contact_card_action_text"/>
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -54,7 +55,7 @@
                     android:fontFamily="@font/open_sans_regular"
                     android:padding="5dp"
                     android:text="@string/upload_from_gallery"
-                    android:textColor="@color/text"
+                    android:textColor="@color/contact_card_action_text"
                     android:textSize="@dimen/small_font_size" />
             </LinearLayout>
 

@@ -147,7 +147,7 @@ fun HomeHeader(
                 )
                 Text(
                     text = stringResource(R.string.hop_connection_error_message),
-                    color = MaterialTheme.appColors.homeBannerText,
+                    color = MaterialTheme.appColors.dialogNegativeButtonText,
                     fontFamily = RobotoMono,
                     fontSize = 12.sp,
                     lineHeight = 16.sp,

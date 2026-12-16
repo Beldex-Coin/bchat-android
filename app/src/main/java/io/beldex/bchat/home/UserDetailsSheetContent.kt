@@ -131,6 +131,19 @@ fun UserDetailsSheetContent(
                     .padding(horizontal = 12.dp)
             ) {
                 val fieldMaxWidth = (maxWidth - 128.dp).coerceAtLeast(80.dp)
+                val nameStyle = TextStyle(
+                    color = MaterialTheme.appColors.editTextColor,
+                    fontFamily = OpenSans,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 18.sp,
+                    lineHeight = 24.sp,
+                    textAlign = TextAlign.Center,
+                    platformStyle = PlatformTextStyle(includeFontPadding = false),
+                    lineHeightStyle = LineHeightStyle(
+                        alignment = LineHeightStyle.Alignment.Center,
+                        trim = LineHeightStyle.Trim.None
+                    )
+                )
                 BasicTextField(
                     value = fieldValue,
                     onValueChange = { new ->
@@ -140,19 +153,7 @@ fun UserDetailsSheetContent(
                             onNicknameInputChange(clean.text)
                         }
                     },
-                    textStyle = TextStyle(
-                        color = MaterialTheme.appColors.editTextColor,
-                        fontFamily = OpenSans,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 18.sp,
-                        lineHeight = 24.sp,
-                        textAlign = TextAlign.Center,
-                        platformStyle = PlatformTextStyle(includeFontPadding = false),
-                        lineHeightStyle = LineHeightStyle(
-                            alignment = LineHeightStyle.Alignment.Center,
-                            trim = LineHeightStyle.Trim.None
-                        )
-                    ),
+                    textStyle = nameStyle,
                     singleLine = false,
                     maxLines = 2,
                     visualTransformation = CursorGapTransformation,
@@ -161,6 +162,14 @@ fun UserDetailsSheetContent(
                     cursorBrush = SolidColor(MaterialTheme.appColors.editTextColor),
                     decorationBox = { innerTextField ->
                         Box(contentAlignment = Alignment.Center) {
+                            if (fieldValue.text.isEmpty()) {
+                                // Placeholder while the name is cleared, as in the previous UI.
+                                Text(
+                                    text = stringResource(R.string.enter_name),
+                                    style = nameStyle.copy(color = MaterialTheme.appColors.onboardingInputHint),
+                                    maxLines = 2
+                                )
+                            }
                             innerTextField()
                         }
                     },

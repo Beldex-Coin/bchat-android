@@ -112,21 +112,21 @@ fun HopsScreen(
                     Spacer(modifier = Modifier.height(4.dp))
                     PathLine()
                 }
-
-                PathMarker(
-                    filled = true,
-                    color = MaterialTheme.appColors.userDetailsConfirmBackground.copy(alpha = 0.75f),
-                    size = 16.dp
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = stringResource(id = R.string.activity_path_destination_row_title),
-                    color = MaterialTheme.appColors.editTextColor,
-                    fontFamily = OpenSans,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 12.sp
-                )
             }
+
+            PathMarker(
+                filled = true,
+                color = MaterialTheme.appColors.userDetailsConfirmBackground.copy(alpha = 0.75f),
+                size = 16.dp
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = stringResource(id = R.string.activity_path_destination_row_title),
+                color = MaterialTheme.appColors.editTextColor,
+                fontFamily = OpenSans,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 12.sp
+            )
         }
     }
 }

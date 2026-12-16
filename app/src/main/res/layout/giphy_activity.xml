@@ -35,7 +35,7 @@
                 android:layout_weight="1"
                 android:fontFamily="@font/open_sans_semi_bold"
                 android:includeFontPadding="false"
-                android:text="Send Gif"
+                android:text="@string/send_gif"
                 android:textColor="@color/disappear_icon_color"
                 android:textSize="16sp" />
 

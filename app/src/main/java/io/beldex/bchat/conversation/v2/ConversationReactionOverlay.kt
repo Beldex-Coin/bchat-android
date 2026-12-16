@@ -800,7 +800,7 @@ class ConversationReactionOverlay : FrameLayout {
         }
         // Forward (Figma menu): text or a single media attachment
         val forwardableMedia = message.isMms && (message as? MediaMmsMessageRecord)?.containsMediaSlide() == true
-        if (!message.isPending && !message.isFailed && !isDeleteOnly && !containsControlMessage && !isSharedContact && (hasText || forwardableMedia)) {
+        if (!message.isPending && !message.isFailed && !isDeleteOnly && !containsControlMessage && !isSharedContact && !message.isOpenGroupInvitation && (hasText || forwardableMedia)) {
             items += ActionItem(R.attr.menu_forward_icon, context.resources.getString(R.string.media_preview__forward_title), { handleActionItemClicked(Action.FORWARD) }, R.string.media_preview__forward_title)
         }
         // Reply

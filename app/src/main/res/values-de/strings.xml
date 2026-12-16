@@ -697,7 +697,7 @@
     <string name="view_seed_reminder_subtitle_3">Stellen Sie sicher, dass Sie Ihre Wiederherstellungsphrase an einem sicheren Ort aufbewahren</string>
 
     <string name="activity_path_title">Hopfen</string>
-    <string name="activity_path_title_direct">Hops (Direktnachricht)</string>
+    <string name="activity_path_title_direct">Hops (Keine Hops)</string>
     <string name="activity_path_title_one_hop">Hops (1 Hop)</string>
     <string name="activity_path_title_three_hops">Hops (3 Hops)</string>
     <string name="activity_path_explanation">BChat verschleiert deine IP-Adresse, indem Nachrichten über mehrere Masternodes im dezentralen Beldex-Netzwerk weitergeleitet werden. Deine Verbindung wird derzeit über die folgenden Masternodes geroutet.</string>
@@ -1551,13 +1551,13 @@ Your wallet password can be used to access your wallet within BChat and authenti
     </plurals>
 
     <string name="emojiAndSymbols">Emoji and Symbols</string>
-    <string name="emojiCategoryActivities">Activities</string>
-    <string name="emojiCategoryAnimals">Animals and Nature</string>
-    <string name="emojiCategoryFlags">Flags</string>
-    <string name="emojiCategoryFood">Food and Drink</string>
-    <string name="emojiCategoryObjects">Objects</string>
-    <string name="emojiCategorySymbols">Symbols</string>
-    <string name="emojiCategoryTravel">Travel and Places</string>
+    <string name="emojiCategoryActivities">Aktivitäten</string>
+    <string name="emojiCategoryAnimals">Tiere und Natur</string>
+    <string name="emojiCategoryFlags">Flaggen</string>
+    <string name="emojiCategoryFood">Essen und Trinken</string>
+    <string name="emojiCategoryObjects">Objekte</string>
+    <string name="emojiCategorySymbols">Symbole</string>
+    <string name="emojiCategoryTravel">Reisen und Orte</string>
     <string name="emojiReactsClearAll">Are you sure you want to clear all {emoji}?</string>
     <string name="emojiReactsCoolDown">Slow down! You\'ve sent too many emoji reacts. Try again soon</string>
     <plurals name="emojiReactsCountOthers">
@@ -1725,6 +1725,7 @@ Your wallet password can be used to access your wallet within BChat and authenti
     <string name="call_banner_in_call">%1$s im Anruf</string>
     <string name="call_banner_in_video_call">%1$s im Videoanruf</string>
     <string name="search_gif">GIF SUCHEN</string>
+    <string name="send_gif">GIF senden</string>
     <string name="search_sticker">STICKER SUCHEN</string>
     <string name="you_joined">Du bist beigetreten</string>
     <string name="you_created">Du hast erstellt</string>

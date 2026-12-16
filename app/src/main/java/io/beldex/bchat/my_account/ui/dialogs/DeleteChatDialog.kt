@@ -74,6 +74,7 @@ fun DeleteChatConfirmationDialog(
                     text = stringResource(id = R.string.yes),
                     onClick = onConfirmation,
                     destructive = true,
+                    textColor = MaterialTheme.appColors.negativeRedButtonBorder,
                     modifier = Modifier.weight(1f)
                 )
             }

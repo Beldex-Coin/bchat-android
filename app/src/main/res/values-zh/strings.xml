@@ -686,7 +686,7 @@
     <string name="view_seed_reminder_subtitle_3">请务必将恢复短语保存在安全的地方</string>
 
     <string name="activity_path_title">节点跳数</string>
-    <string name="activity_path_title_direct">跳数（直接消息）</string>
+    <string name="activity_path_title_direct">跳数（无跳数）</string>
     <string name="activity_path_title_one_hop">跳数（1 跳）</string>
     <string name="activity_path_title_three_hops">跳数（3 跳）</string>
     <string name="activity_path_explanation">BChat 通过在 Beldex 去中心化网络中的多个主节点之间路由消息来隐藏您的 IP 地址。您当前的连接通过以下主节点进行路由。</string>
@@ -1538,13 +1538,13 @@ Your wallet password can be used to access your wallet within BChat and authenti
     </plurals>
 
     <string name="emojiAndSymbols">Emoji and Symbols</string>
-    <string name="emojiCategoryActivities">Activities</string>
-    <string name="emojiCategoryAnimals">Animals and Nature</string>
-    <string name="emojiCategoryFlags">Flags</string>
-    <string name="emojiCategoryFood">Food and Drink</string>
-    <string name="emojiCategoryObjects">Objects</string>
-    <string name="emojiCategorySymbols">Symbols</string>
-    <string name="emojiCategoryTravel">Travel and Places</string>
+    <string name="emojiCategoryActivities">活动</string>
+    <string name="emojiCategoryAnimals">动物与自然</string>
+    <string name="emojiCategoryFlags">旗帜</string>
+    <string name="emojiCategoryFood">食物与饮料</string>
+    <string name="emojiCategoryObjects">物品</string>
+    <string name="emojiCategorySymbols">符号</string>
+    <string name="emojiCategoryTravel">旅行与地点</string>
     <string name="emojiReactsClearAll">Are you sure you want to clear all {emoji}?</string>
     <string name="emojiReactsCoolDown">Slow down! You\'ve sent too many emoji reacts. Try again soon</string>
     <plurals name="emojiReactsCountOthers">
@@ -1709,6 +1709,7 @@ Your wallet password can be used to access your wallet within BChat and authenti
     <string name="call_banner_in_call">与 %1$s 通话中</string>
     <string name="call_banner_in_video_call">与 %1$s 视频通话中</string>
     <string name="search_gif">搜索 GIF</string>
+    <string name="send_gif">发送 GIF</string>
     <string name="search_sticker">搜索贴纸</string>
     <string name="you_joined">你已加入</string>
     <string name="you_created">你已创建</string>

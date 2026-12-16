@@ -8,6 +8,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.content.res.Resources
 import android.database.Cursor
@@ -1092,6 +1093,7 @@ class ConversationActivityV2 : BaseAppCompatActivity(), InputBarDelegate,
                     showNoMatches = false,
                     showClose = hasQuery
                 )
+                updateSearchArrows(result.position, results.size)
 
             } else {
 
@@ -1105,6 +1107,17 @@ class ConversationActivityV2 : BaseAppCompatActivity(), InputBarDelegate,
                 )
             }
         }
+    }
+
+    /** Green arrow = another match that way; grey (Figma default) = no more matches, tap ignored. */
+    private fun updateSearchArrows(position : Int, count : Int) {
+        val green = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.button_green))
+        val canGoUp = position < count - 1
+        val canGoDown = position > 0
+        binding.searchUp.isEnabled = canGoUp
+        binding.searchUp.imageTintList = if (canGoUp) green else null
+        binding.searchDown.isEnabled = canGoDown
+        binding.searchDown.imageTintList = if (canGoDown) green else null
     }
 
     private fun updateSearchUi(
@@ -1519,6 +1532,8 @@ class ConversationActivityV2 : BaseAppCompatActivity(), InputBarDelegate,
         }
     }
 
+    private var groupJoinedTime = 0L
+
     /** Figma: a brand-new group chat (nothing but the creation notice) shows a "You Joined/Created" card. */
     private fun updateGroupJoinedCard() {
         val recipient = viewModel.recipient.value
@@ -1547,7 +1562,13 @@ class ConversationActivityV2 : BaseAppCompatActivity(), InputBarDelegate,
             groupRepository?.getGroupMembers(recipient.address.toGroupString())?.members?.size ?: 0
         }
         val isCreator = !isSocial && viewModel.getGroup(recipient)?.admins?.any { it.toString() == textSecurePreferences.getLocalNumber() } == true
-        val whenText = getString(R.string.today) + " · " + DateUtils.getTimeStamp(this, Locale.getDefault(), System.currentTimeMillis())
+        if (groupJoinedTime <= 0L) {
+            groupJoinedTime = adapter.earliestMessageTimestamp()
+                ?: viewModel.getGroup(recipient)?.formationTimestamp?.takeIf { it > 0L }
+                ?: System.currentTimeMillis()
+        }
+        val whenText = DateUtils.getRelativeDate(this, Locale.getDefault(), groupJoinedTime) + " · " +
+            DateUtils.getTimeStamp(this, Locale.getDefault(), groupJoinedTime)
         val name = recipient.name?.let { n -> n.replaceFirstChar { it.uppercase() } } ?: ""
         card.setContent {
             BChatTheme {

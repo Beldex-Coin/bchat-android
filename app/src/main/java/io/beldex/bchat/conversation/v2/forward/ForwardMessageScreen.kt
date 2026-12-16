@@ -270,6 +270,16 @@ private fun ForwardRow(target: ForwardTarget, isSelected: Boolean, onToggle: (Fo
                 showBnsBadge = false
             )
             Box(Modifier.matchParentSize().border(1.dp, avatarBorder, NotchedAvatarShape))
+            if (target.kind == ForwardTarget.Kind.SECRET_GROUP) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_secret_group_profile),
+                    contentDescription = null,
+                    tint = Color.Unspecified,
+                    modifier = Modifier
+                        .size(16.dp)
+                        .align(Alignment.BottomEnd)
+                )
+            }
             if (verified) {
                 BnsVerifiedBadge(
                     containerSize = 36.dp,

@@ -13,6 +13,7 @@ import android.content.res.Configuration.ORIENTATION_LANDSCAPE
 import android.graphics.RenderEffect
 import android.graphics.RenderEffect.createBlurEffect
 import android.graphics.Shader
+import android.net.ConnectivityManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -583,6 +584,7 @@ class HomeActivity : PassphraseRequiredActionBarActivity(), SeedReminderViewDele
     }
 
     private fun networkChange(networkAvailable: Boolean) {
+        showConnectivityWarning = !networkAvailable
         if (networkAvailable) {
             checkIsBnsHolder()
         }
@@ -1473,6 +1475,7 @@ class HomeActivity : PassphraseRequiredActionBarActivity(), SeedReminderViewDele
         if(!CheckOnline.isOnline(this)){
             BChatToast.error(this,getString(R.string.please_check_your_internet_connection),Toast.LENGTH_SHORT).show()
         }
+        showConnectivityWarning = (getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager).activeNetwork == null
         setupCallActionBar()
         ApplicationContext.getInstance(this).messageNotifier.setHomeScreenVisible(false)
         if (TextSecurePreferences.getLocalNumber(this) == null) {

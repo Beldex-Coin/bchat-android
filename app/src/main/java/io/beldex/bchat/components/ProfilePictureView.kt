@@ -10,6 +10,7 @@ import android.widget.RelativeLayout
 import kotlin.math.roundToInt
 import androidx.annotation.DimenRes
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import com.beldex.libbchat.avatars.ContactColors
 import com.beldex.libbchat.avatars.ProfileContactPhoto
 import com.beldex.libbchat.avatars.ResourceContactPhoto
@@ -19,6 +20,8 @@ import com.beldex.libbchat.utilities.TextSecurePreferences
 import com.beldex.libbchat.utilities.recipients.Recipient
 import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
+import io.beldex.bchat.compose_utils.SECRET_GROUP_TILE_FRACTION
+import io.beldex.bchat.compose_utils.hasProfilePhoto
 import io.beldex.bchat.dependencies.DatabaseComponent
 import io.beldex.bchat.util.AvatarPlaceholderGenerator.generate
 import io.beldex.bchat.R
@@ -138,6 +141,11 @@ class ProfilePictureView @JvmOverloads constructor(
                 binding.doubleModeImageViewContainer.visibility = View.INVISIBLE
                 binding.doubleModeSocialGroupImageViewContainer.visibility = View.VISIBLE
             }else{
+                val showBackLayer = !hasProfilePhoto(context, publicKey)
+                val fullSize = resources.getDimensionPixelSize(R.dimen.medium_profile_picture_size)
+                val tileSize = if (showBackLayer) (fullSize * SECRET_GROUP_TILE_FRACTION).roundToInt() else fullSize
+                binding.doubleModeBackLayer.isVisible = showBackLayer
+                binding.doubleModeImageView1.updateLayoutParams { width = tileSize; height = tileSize }
                 setProfilePictureIfNeeded(binding.doubleModeImageView1, publicKey, displayName, R.dimen.small_profile_picture_size)
                 //setProfilePictureIfNeeded(binding.doubleModeImageView2, additionalPublicKey, additionalDisplayName, R.dimen.small_profile_picture_size)
                 binding.doubleModeImageView2.isVisible = isSecretGroup

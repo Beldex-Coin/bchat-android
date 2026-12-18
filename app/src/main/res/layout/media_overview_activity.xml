@@ -15,6 +15,7 @@
         android:minHeight="50dp"
         android:background="@color/chat_header_background"
         app:contentInsetStartWithNavigation="0dp"
+        app:titleTextAppearance="@style/TextAppearance.Bchat.RevampToolbarTitle"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"/>
@@ -46,7 +47,6 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:orientation="vertical">
-            98
             <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="58dp"

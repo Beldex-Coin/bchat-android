@@ -148,7 +148,7 @@ fun RestoreFromSeedScreen(
                     else
                         stringResource(id = R.string.restore_from_height),
                     style = MaterialTheme.typography.titleSmall.copy(
-                        color = Color.White
+                        color = MaterialTheme.appColors.onboardingCaptionColor
                     ),
                     modifier = Modifier
                         .padding(

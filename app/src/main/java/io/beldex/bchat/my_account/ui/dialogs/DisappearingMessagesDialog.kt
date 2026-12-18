@@ -90,6 +90,7 @@ fun DisappearingMessagesDialog(
                 state = listState,
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier
+                    .weight(1f, fill = false)
                     .fillMaxWidth()
                     .heightIn(max = 220.dp)
                     .lazyListScrollbar(listState)

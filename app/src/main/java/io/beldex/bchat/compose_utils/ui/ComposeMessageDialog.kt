@@ -61,7 +61,8 @@ fun ComposeMessageDialogContent(
     onNegative: () -> Unit,
     iconRes: Int = 0,
     iconTint: Color? = null,
-    alignBottom: Boolean = false
+    alignBottom: Boolean = false,
+    positiveTextColor: Color? = null
 ) {
     val annotated = remember(message) { message.toBoldAwareAnnotatedString() }
     if (iconRes != 0 && negativeText != null) {
@@ -75,6 +76,7 @@ fun ComposeMessageDialogContent(
             onCancel = onNegative,
             onConfirm = onPositive,
             destructive = destructive,
+            destructiveTextColor = positiveTextColor,
             alignBottom = alignBottom
         )
         return
@@ -119,6 +121,7 @@ fun ComposeMessageDialogContent(
                         text = positiveText,
                         onClick = onPositive,
                         destructive = true,
+                        textColor = positiveTextColor,
                         modifier = Modifier.weight(1f)
                     )
                 } else {
@@ -179,6 +182,7 @@ class ComposeMessageDialogFragment : DialogFragment() {
     private var message: CharSequence = ""
     private var iconRes: Int = 0
     private var iconTint: Int? = null
+    private var positiveTextColor: Int? = null
     private var alignBottom: Boolean = false
     private var positiveText: String = ""
     private var negativeText: String? = null
@@ -194,6 +198,7 @@ class ComposeMessageDialogFragment : DialogFragment() {
             message = it.getCharSequence(ARG_MESSAGE) ?: ""
             iconRes = it.getInt(ARG_ICON, 0)
             iconTint = if (it.containsKey(ARG_ICON_TINT)) it.getInt(ARG_ICON_TINT) else null
+            positiveTextColor = if (it.containsKey(ARG_POSITIVE_TEXT_COLOR)) it.getInt(ARG_POSITIVE_TEXT_COLOR) else null
             alignBottom = it.getBoolean(ARG_ALIGN_BOTTOM)
             positiveText = it.getString(ARG_POSITIVE).orEmpty()
             negativeText = it.getString(ARG_NEGATIVE)
@@ -226,6 +231,7 @@ class ComposeMessageDialogFragment : DialogFragment() {
                         iconRes = iconRes,
                         iconTint = iconTint?.let { tint -> Color(tint) },
                         alignBottom = alignBottom,
+                        positiveTextColor = positiveTextColor?.let { color -> Color(color) },
                         onPositive = {
                             dismiss()
                             onPositive?.invoke()
@@ -249,6 +255,7 @@ class ComposeMessageDialogFragment : DialogFragment() {
         private const val ARG_ICON = "icon"
         private const val ARG_ICON_TINT = "icon_tint"
         private const val ARG_ALIGN_BOTTOM = "align_bottom"
+        private const val ARG_POSITIVE_TEXT_COLOR = "positive_text_color"
         const val TAG = "ComposeMessageDialog"
 
         @JvmStatic
@@ -264,7 +271,8 @@ class ComposeMessageDialogFragment : DialogFragment() {
             onNegative: (() -> Unit)? = null,
             iconRes: Int = 0,
             @ColorInt iconTint: Int? = null,
-            alignBottom: Boolean = false
+            alignBottom: Boolean = false,
+            @ColorInt positiveTextColor: Int? = null
         ) {
             ComposeMessageDialogFragment().apply {
                 arguments = Bundle().apply {
@@ -272,6 +280,7 @@ class ComposeMessageDialogFragment : DialogFragment() {
                     putCharSequence(ARG_MESSAGE, message)
                     putInt(ARG_ICON, iconRes)
                     iconTint?.let { tint -> putInt(ARG_ICON_TINT, tint) }
+                    positiveTextColor?.let { color -> putInt(ARG_POSITIVE_TEXT_COLOR, color) }
                     putBoolean(ARG_ALIGN_BOTTOM, alignBottom)
                     putString(ARG_POSITIVE, positiveText)
                     putString(ARG_NEGATIVE, negativeText)

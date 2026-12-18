@@ -31,7 +31,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textSize="@dimen/medium_font_size"
-            android:textColor="@color/text"
+            android:textColor="@color/chat_input_hint"
             android:text="@string/no_blocked_contact" />
 
     </LinearLayout>

@@ -34,6 +34,9 @@ import android.content.res.Configuration;
 import android.view.GestureDetector;
 import android.view.LayoutInflater;
 import android.graphics.drawable.Drawable;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
@@ -557,6 +560,11 @@ public class MediaPreviewActivity extends PassphraseRequiredActionBarActivity im
       menu.findItem(R.id.media_preview__overview).setVisible(false);
       menu.findItem(R.id.delete).setVisible(false);
     }
+
+    MenuItem deleteItem = menu.findItem(R.id.delete);
+    SpannableString deleteTitle = new SpannableString(deleteItem.getTitle());
+    deleteTitle.setSpan(new ForegroundColorSpan(ContextCompat.getColor(this, R.color.clear_red_color)), 0, deleteTitle.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+    deleteItem.setTitle(deleteTitle);
 
     return true;
   }

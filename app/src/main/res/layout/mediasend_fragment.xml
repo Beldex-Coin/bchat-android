@@ -74,7 +74,7 @@
                 android:fontFamily="@font/roboto_mono"
                 android:textSize="13sp"
                 android:textColor="@android:color/white"
-                android:textColorHint="#ACACAC"
+                android:textColorHint="@color/chat_input_hint"
                 android:maxLines="3"
                 android:maxLength="240"
                 android:hint="@string/MediaSendActivity_add_a_caption"
@@ -123,7 +123,7 @@
                 android:minHeight="48dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:background="@drawable/chat_input_field_background">
+                android:background="@drawable/media_caption_field_background">
 
                 <io.beldex.bchat.components.emoji.EmojiToggle
                     android:id="@+id/mediasend_emoji_toggle"

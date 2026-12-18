@@ -3,10 +3,12 @@ package io.beldex.bchat.compose_utils
 import android.graphics.drawable.Drawable
 import android.view.ViewGroup
 import android.widget.ImageView
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -15,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -46,6 +49,33 @@ import android.content.Context
 import androidx.compose.ui.res.stringResource
 import com.beldex.libbchat.utilities.TextSecurePreferences
 
+
+/** Figma secret group default avatar: the tile is 34.5 of a 37 frame, with a second layer showing behind it. */
+const val SECRET_GROUP_TILE_FRACTION = 0.933f
+/** Where the back layer's right edge starts, as a fraction of the tile (just below the notch). */
+private const val SECRET_GROUP_LAYER_TOP_FRACTION = 0.232f
+
+/** True when [publicKey] has a real profile picture, false when the initials placeholder is shown. */
+fun hasProfilePhoto(context: Context, publicKey: String): Boolean {
+    if (publicKey.isEmpty()) return false
+    val photo = Recipient.from(context, Address.fromSerialized(publicKey), false).contactPhoto
+    val avatar = (photo as? ProfileContactPhoto)?.avatarObject
+    return photo != null && avatar != "0" && avatar != ""
+}
+
+/** Back layer of the secret group default avatar: the right and bottom edges of a second tile. */
+@Composable
+fun SecretGroupAvatarBackLayer(tileSize: Dp, modifier: Modifier = Modifier) {
+    val color = MaterialTheme.appColors.optionBorder
+    Canvas(modifier = modifier.size(tileSize / SECRET_GROUP_TILE_FRACTION)) {
+        val half = 1.dp.toPx() / 2
+        val right = size.width - half
+        val bottom = size.height - half
+        val top = tileSize.toPx() * SECRET_GROUP_LAYER_TOP_FRACTION
+        drawLine(color, Offset(right, top), Offset(right, bottom + half), 1.dp.toPx())
+        drawLine(color, Offset(0f, bottom), Offset(right + half, bottom), 1.dp.toPx())
+    }
+}
 
 enum class ProfilePictureMode(val size: Dp) {
     GroupPicture(40.dp),
@@ -83,12 +113,17 @@ fun ProfilePictureComponent(
     ) {
         when (pictureMode) {
             ProfilePictureMode.GroupPicture -> {
+                val hasPhoto = remember(publicKey) { hasProfilePhoto(context, publicKey) }
+                val tileSize = if (hasPhoto) containerSize else containerSize * SECRET_GROUP_TILE_FRACTION
                 Box(
                     modifier = Modifier
                         .size(containerSize + 8.dp)
                 ) {
+                    if (!hasPhoto) {
+                        SecretGroupAvatarBackLayer(tileSize = tileSize, modifier = Modifier.align(Alignment.TopStart))
+                    }
                     ProfilePicture(
-                        containerSize = containerSize,
+                        containerSize = tileSize,
                         publicKey = publicKey,
                         displayName = displayName,
                         modifier = Modifier

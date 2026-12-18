@@ -1,5 +1,6 @@
 package io.beldex.bchat.util
 
+import android.content.res.Configuration
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -38,6 +39,8 @@ import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.fragment.app.Fragment
@@ -74,6 +77,8 @@ class ScanQRCodePlaceholderFragment: Fragment() {
 private fun CameraAccessPlaceholder(onGrantAccess: () -> Unit) {
     val colors = MaterialTheme.appColors
     val isDark = colors.backgroundColor.luminance() < 0.5f
+    val configuration = LocalConfiguration.current
+    val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
@@ -82,9 +87,10 @@ private fun CameraAccessPlaceholder(onGrantAccess: () -> Unit) {
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 17.dp)
     ) {
-        Spacer(modifier = Modifier.height(75.dp))
-        ScanFrame()
-        Spacer(modifier = Modifier.height(80.dp))
+        Spacer(modifier = Modifier.height(if (isLandscape) 24.dp else 75.dp))
+        // In landscape the frame follows the screen height, not the (much larger) width.
+        ScanFrame(maxSize = if (isLandscape) (configuration.screenHeightDp * 0.55f).dp else Dp.Unspecified)
+        Spacer(modifier = Modifier.height(if (isLandscape) 32.dp else 80.dp))
         Text(
             text = stringResource(id = R.string.camera_access_title),
             color = colors.editTextColor,
@@ -149,11 +155,12 @@ private fun CameraAccessPlaceholder(onGrantAccess: () -> Unit) {
 
 /** Square scan window: bordered gradient panel, inner well and green corner brackets. */
 @Composable
-private fun ScanFrame() {
+private fun ScanFrame(maxSize: Dp = Dp.Unspecified) {
     val colors = MaterialTheme.appColors
     val bracket = colors.primaryButtonColor
     Box(
         modifier = Modifier
+            .widthIn(max = maxSize)
             .fillMaxWidth()
             .aspectRatio(1f)
             .background(

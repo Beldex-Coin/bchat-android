@@ -233,7 +233,7 @@ private fun PortraitPinCodeScreen(
                 fontFamily = RobotoMono,
                 fontSize = 13.5.sp,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(0.8f)
             )
 
             if (state.step == PinCodeSteps.EnterPin) {
@@ -257,7 +257,7 @@ private fun PortraitPinCodeScreen(
                     contentPadding = PaddingValues(0.dp),
                     border = BorderStroke(
                         width = 1.dp,
-                        color = MaterialTheme.appColors.dividerColor
+                        color = MaterialTheme.appColors.optionBorder
                     )
                 ) {
                     Text(
@@ -479,7 +479,7 @@ private fun LandscapePinCodeScreen(
                     contentPadding = PaddingValues(horizontal = 12.dp),
                     border = BorderStroke(
                         width = 1.dp,
-                        color = MaterialTheme.appColors.dividerColor
+                        color = MaterialTheme.appColors.optionBorder
                     )
                 ) {
                     Text(

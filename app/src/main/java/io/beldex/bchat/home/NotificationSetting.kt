@@ -111,7 +111,7 @@ fun NotificationSettingDialog(
                                 shape
                             )
                             .border(
-                                1.dp,
+                                if (selected) 0.5.dp else 1.dp,
                                 if (selected) MaterialTheme.appColors.userDetailsConfirmBackground else MaterialTheme.appColors.dividerColor,
                                 shape
                             )

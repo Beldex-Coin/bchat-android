@@ -46,6 +46,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
@@ -1469,13 +1470,15 @@ class ConversationActivityV2 : BaseAppCompatActivity(), InputBarDelegate,
             return
         }
         binding.openGroupGuidelinesView.visibility=View.VISIBLE
-        val recyclerViewLayoutParams=
-            binding.conversationRecyclerView.layoutParams as RelativeLayout.LayoutParams
-        recyclerViewLayoutParams.topMargin=toPx(
-            5,
-            resources
-        ) // The height of the social group guidelines view is hardcoded to this
-        binding.conversationRecyclerView.layoutParams=recyclerViewLayoutParams
+        binding.openGroupGuidelinesView.post {
+            val recyclerView=binding.conversationRecyclerView
+            recyclerView.setPadding(
+                recyclerView.paddingLeft,
+                toPx(12, resources) + binding.openGroupGuidelinesView.height,
+                recyclerView.paddingRight,
+                recyclerView.paddingBottom
+            )
+        }
     }
 
     private fun setMediaControlForReportIssue() {
@@ -1631,6 +1634,7 @@ class ConversationActivityV2 : BaseAppCompatActivity(), InputBarDelegate,
         }
 
         binding.blockedBanner.isVisible = recipient.isBlocked
+        binding.inputBar.isInvisible = recipient.isBlocked
 
         // Adjust UI based on block state
         setConversationRecyclerViewLayout(recipient.isBlocked)
@@ -3785,6 +3789,7 @@ class ConversationActivityV2 : BaseAppCompatActivity(), InputBarDelegate,
 
             if (threadRecipient.isContactRecipient) {
                 binding.blockedBanner.isVisible = threadRecipient.isBlocked
+                binding.inputBar.isInvisible = threadRecipient.isBlocked
                 setConversationRecyclerViewLayout(threadRecipient.isBlocked)
             }
 
@@ -3840,7 +3845,8 @@ class ConversationActivityV2 : BaseAppCompatActivity(), InputBarDelegate,
     }
 
     override fun onLoadFinished(loader : Loader<Cursor>, cursor : Cursor?) {
-        adapter.changeCursor(cursor)
+        // A left secret group's messages are deleted once the leave is sent; hide them straight away.
+        adapter.changeCursor(if (isSecretGroupIsActive()) cursor else null)
         if (cursor != null) {
             val messageTimestamp=messageToScrollTimestamp.getAndSet(-1)
             val author=messageToScrollAuthor.getAndSet(null)

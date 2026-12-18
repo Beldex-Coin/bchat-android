@@ -30,6 +30,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.beldex.bchat.compose_utils.PrimaryButton
 import io.beldex.bchat.compose_utils.appColors
+import io.beldex.bchat.compose_utils.scrollInLandscape
 import io.beldex.bchat.compose_utils.ui.BChatPreviewContainer
 import io.beldex.bchat.util.UiMode
 import io.beldex.bchat.util.UiModeUtilities
@@ -57,6 +58,7 @@ fun CopySeedScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
                 .weight(1f)
+                .scrollInLandscape()
                 .padding(
                     top = 48.dp
                 )

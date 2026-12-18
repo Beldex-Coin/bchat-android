@@ -26,6 +26,7 @@ import android.content.res.Resources;
 import android.database.Cursor;
 import android.os.Build;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -46,6 +47,7 @@ import androidx.appcompat.view.ActionMode;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.WindowCompat;
+import androidx.core.widget.TextViewCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.fragment.app.FragmentManager;
@@ -114,7 +116,27 @@ public class MediaOverviewActivity extends PassphraseRequiredActionBarActivity {
 
     this.viewPager.setAdapter(new MediaOverviewPagerAdapter(getSupportFragmentManager()));
     this.tabLayout.setupWithViewPager(viewPager);
+    useFixedSizeTabLabels();
     centerTabLabels();
+  }
+
+  /**
+   * TabLayout drops a label to its small 2-line size when a measure pass is briefly too narrow
+   * (e.g. in landscape) and never grows it back, so each tab gets its own single-line label.
+   */
+  private void useFixedSizeTabLabels() {
+    for (int index = 0; index < tabLayout.getTabCount(); index++) {
+      TabLayout.Tab tab = tabLayout.getTabAt(index);
+      if (tab == null) continue;
+      TextView label = new TextView(this);
+      TextViewCompat.setTextAppearance(label, R.style.TextAppearance_Bchat_MediaOverviewTab);
+      label.setTextColor(tabLayout.getTabTextColors());
+      label.setGravity(Gravity.CENTER);
+      label.setSingleLine(true);
+      label.setEllipsize(TextUtils.TruncateAt.END);
+      label.setText(tab.getText());
+      tab.setCustomView(label);
+    }
   }
 
   private void centerTabLabels() {

@@ -579,10 +579,12 @@ fun GroupDetailsScreen(
                             secretGroupInfoViewModel.updateSearchQuery(it)
                         },
                         placeHolder=stringResource(id=R.string.search_contact).uppercase(),
-                        unFocusedContainerColor=MaterialTheme.appColors.dialogBackground,
-                        focusedContainerColor=MaterialTheme.appColors.dialogBackground,
-                        focusedBorderColor=MaterialTheme.appColors.pinBoxInactiveBorder,
-                        unFocusedBorderColor=MaterialTheme.appColors.pinBoxInactiveBorder,
+                        placeHolderColor=MaterialTheme.appColors.disabledButtonText,
+                        textColor=MaterialTheme.appColors.callContentColor,
+                        unFocusedContainerColor=MaterialTheme.appColors.searchFieldBackground,
+                        focusedContainerColor=MaterialTheme.appColors.searchFieldBackground,
+                        focusedBorderColor=MaterialTheme.appColors.optionBorder,
+                        unFocusedBorderColor=MaterialTheme.appColors.optionBorder,
                         selectionColors=MaterialTheme.appColors.textSelectionColor,
                         cursorColor=MaterialTheme.appColors.textSelectionColor,
                         shape=RectangleShape,
@@ -590,7 +592,7 @@ fun GroupDetailsScreen(
                             Icon(
                                 imageVector = Icons.Default.Search,
                                 contentDescription="clear search text",
-                                tint = Color.Gray,
+                                tint = MaterialTheme.appColors.disabledButtonText,
                             )
                         },
                         trailingIcon={
@@ -860,7 +862,7 @@ fun GroupDetailsScreen(
                                     R.string.ConversationActivity_member_count,
                                     memberCount
                                 ),
-                                color = MaterialTheme.appColors.editTextPlaceholder,
+                                color = MaterialTheme.appColors.emptyStateContent,
                                 style = MaterialTheme.typography.titleSmall.copy(
                                     fontSize = 16.sp,
                                     fontWeight = FontWeight(400)
@@ -873,7 +875,7 @@ fun GroupDetailsScreen(
                             Icon(
                                 imageVector = Icons.Default.Search,
                                 contentDescription = "search members",
-                                tint = Color.Gray,
+                                tint = MaterialTheme.appColors.emptyStateContent,
                                 modifier = Modifier
                                     .padding(end = 16.dp)
                                     .size(20.dp)
@@ -954,7 +956,7 @@ fun GroupDetailsScreen(
                                 notchedCornerShape(BChatDimens.NotchMedium)
                             )
                             .border(
-                                1.dp,
+                                0.5.dp,
                                 MaterialTheme.appColors.negativeRedButtonBorder,
                                 notchedCornerShape(BChatDimens.NotchMedium)
                             )
@@ -1057,7 +1059,7 @@ fun NavigationItem(
                 Icon(
                     imageVector=Icons.Default.ArrowForwardIos,
                     contentDescription=label,
-                    tint=MaterialTheme.appColors.editTextColor,
+                    tint=MaterialTheme.appColors.callContentColor,
                     modifier=Modifier.size(16.dp)
                 )
             } else {

@@ -341,7 +341,8 @@ class EditClosedGroupActivity : PassphraseRequiredActionBarActivity() {
             },
             iconRes = R.drawable.ic_block_request,
             iconTint = ContextCompat.getColor(this, R.color.blocked_action_red),
-            alignBottom = true
+            alignBottom = true,
+            positiveTextColor = ContextCompat.getColor(this, R.color.clear_red_color)
         )
     }
 

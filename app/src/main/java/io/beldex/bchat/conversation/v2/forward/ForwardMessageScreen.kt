@@ -335,7 +335,7 @@ private fun ForwardButton(enabled: Boolean, sending: Boolean, onClick: () -> Uni
                 fontFamily = RobotoMono,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 16.sp,
-                color = colorResource(R.color.chat_header_background)
+                color = colorResource(R.color.text_color_dark)
             )
         }
     }

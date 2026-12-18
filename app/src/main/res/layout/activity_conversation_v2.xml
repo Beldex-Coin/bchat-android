@@ -396,7 +396,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_below="@id/networkStatusLayout"
-                    android:background="@color/page_background"
+                    android:translationZ="2dp"
                     android:visibility="gone" />
 
                 <io.beldex.bchat.conversation.v2.ConversationRecyclerView
@@ -406,7 +406,7 @@
                     android:clipToPadding="false"
                     android:paddingTop="12dp"
                     android:layout_above="@+id/typingIndicatorViewContainer"
-                    android:layout_below="@id/openGroupGuidelinesView" />
+                    android:layout_below="@id/networkStatusLayout" />
 
 
                 <io.beldex.bchat.conversation.v2.components.TypingIndicatorViewContainer
@@ -694,20 +694,30 @@
                     android:padding="16dp"
                     android:visibility="gone">
 
-                    <TextView
+                    <com.google.android.material.card.MaterialCardView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:backgroundTint="@color/received_message_background"
                         android:clickable="false"
-                        android:enabled="false"
-                        android:fontFamily="@font/open_sans_regular"
-                        android:padding="8dp"
-                        android:text="@string/blocked_user_message"
-                        android:textAllCaps="false"
-                        android:textColor="@color/received_quoted_text_color"
-                        android:textAlignment="center"
-                        android:textSize="12sp"
-                        app:cornerRadius="24dp" />
+                        android:focusable="false"
+                        app:cardBackgroundColor="@color/group_left_message_background"
+                        app:cardElevation="0dp"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.ControlMessageNotch"
+                        app:strokeWidth="0dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/roboto_mono"
+                            android:letterSpacing="0.045"
+                            android:paddingHorizontal="14dp"
+                            android:paddingVertical="6dp"
+                            android:text="@string/blocked_user_message"
+                            android:textAlignment="center"
+                            android:textAllCaps="false"
+                            android:textColor="@color/contact_card_action_text"
+                            android:textSize="11sp" />
+
+                    </com.google.android.material.card.MaterialCardView>
 
                     <LinearLayout
                         android:layout_width="match_parent"

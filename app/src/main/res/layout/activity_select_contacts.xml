@@ -149,7 +149,6 @@
         android:layout_height="wrap_content"
         android:layout_alignParentBottom="true"
         android:layout_gravity="bottom"
-        android:background="@drawable/bg_add_member_bottom_bar"
         android:paddingHorizontal="21dp"
         android:paddingTop="15dp"
         android:paddingBottom="15dp">

@@ -49,6 +49,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Path
 import io.beldex.bchat.compose_utils.BChatDimens
+import io.beldex.bchat.compose_utils.scrollInLandscape
 
 @Composable
 fun LandingScreen(
@@ -65,6 +66,7 @@ fun LandingScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .windowInsetsPadding(WindowInsets.safeDrawing)
+                .scrollInLandscape()
         ) {
             Column(
                 modifier = Modifier

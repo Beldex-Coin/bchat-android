@@ -12,7 +12,6 @@ class OpenGroupGuidelinesActivity : BaseActionBarActivity() {
         super.onCreate(savedInstanceState)
         val binding = ActivityOpenGroupGuidelinesBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        supportActionBar?.hide()
         with(binding) {
             back.setOnClickListener { finish() }
             title.text = getString(R.string.ConversationActivity_open_group_guidelines)

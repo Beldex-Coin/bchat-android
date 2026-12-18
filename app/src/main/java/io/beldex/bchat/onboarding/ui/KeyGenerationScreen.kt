@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.beldex.bchat.compose_utils.PrimaryButton
 import io.beldex.bchat.compose_utils.appColors
+import io.beldex.bchat.compose_utils.scrollInLandscape
 import io.beldex.bchat.compose_utils.ui.BChatPreviewContainer
 import io.beldex.bchat.R
 
@@ -50,6 +51,7 @@ fun KeyGenerationScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
+                .scrollInLandscape()
         ) {
             Text(
                 text = stringResource(id = R.string.display_name_screen_title_content),

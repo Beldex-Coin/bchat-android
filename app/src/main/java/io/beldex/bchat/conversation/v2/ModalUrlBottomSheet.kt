@@ -54,7 +54,7 @@ class ModalUrlBottomSheet(private val url: String): BottomSheetDialogFragment() 
                                 middleText = stringResource(R.string.copy),
                                 onMiddle = { copy() },
                                 middleIcon = painterResource(R.drawable.ic_pop_copy),
-                                confirmText = stringResource(R.string.dialog_open_url_title).removeSuffix("?"),
+                                confirmText = stringResource(R.string.open),
                                 confirmIcon = painterResource(R.drawable.ic_pop_open_link),
                                 onConfirm = { open() }
                             )

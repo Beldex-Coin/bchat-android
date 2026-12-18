@@ -57,6 +57,9 @@ class ForwardMessageViewModel(
     private val _state = MutableStateFlow(ForwardState())
     val state = _state.asStateFlow()
 
+    private val noteToSelfName: String = savedState[ForwardMessageActivity.EXTRA_NOTE_TO_SELF_NAME]
+        ?: application.getString(R.string.note_to_self)
+
     init {
         val ids: LongArray = savedState[ForwardMessageActivity.EXTRA_MESSAGE_IDS] ?: LongArray(0)
         val isMms: BooleanArray = savedState[ForwardMessageActivity.EXTRA_MESSAGE_IS_MMS] ?: BooleanArray(0)
@@ -130,7 +133,7 @@ class ForwardMessageViewModel(
             ForwardTarget(
                 threadId = if (existing > 0) existing else NOTE_TO_SELF_KEY,
                 recipient = selfRecipient,
-                name = context.getString(R.string.note_to_self),
+                name = noteToSelfName,
                 kind = ForwardTarget.Kind.NOTE_TO_SELF
             )
         }

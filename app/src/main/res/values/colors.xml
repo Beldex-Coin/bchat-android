@@ -2,7 +2,7 @@
 <resources>
     <color name="accent">#128D15</color>
     <color name="accent_alpha50">#8000F782</color>
-    <color name="text">#FFFFFF</color>
+    <color name="text">#EBEBEB</color>
     <color name="destructive">#FF453A</color>
     <color name="unimportant">#D8D8D8</color>
     <color name="cell_background">#24242F</color>
@@ -255,7 +255,7 @@
     <color name="text_color_dark">#0B0B0B</color>
     <color name="mr_card_bg">#0B0B0B</color>
     <color name="mr_card_stroke">#333333</color>
-    <color name="mr_title">#FFFFFF</color>
+    <color name="mr_title">#EBEBEB</color>
     <color name="mr_body">#EBEBEB</color>
     <color name="mr_decline_bg">#00000000</color>
     <color name="mr_decline_stroke">#3D3D3D</color>

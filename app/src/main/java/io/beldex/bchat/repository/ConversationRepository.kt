@@ -100,15 +100,16 @@ class DefaultConversationRepository @Inject constructor(
     private val contentResolver: ContentResolver,
 ) : ConversationRepository {
 
+    private val beldexRooms = setOf("bchat", "beldex", "crypto", "masternode", "belnet")
+
     override fun isBeldexHostedOpenGroup(threadId: Long): Boolean {
         val openGroup = beldexThreadDb.getOpenGroupChat(threadId) ?: return false
         Log.d("Beldex","open group $openGroup")
-        /*return openGroup?.room == "bchat" || openGroup?.room == "beldex"
-                || openGroup?.room == "crypto"  || openGroup?.room == "masternode" || openGroup?.room == "belnet"*/
         val serverHost = openGroup.server.toHttpUrlOrNull()?.host
         val defaultServerHost = OpenGroupAPIV2.defaultServer.toHttpUrlOrNull()?.host
         return serverHost != null && serverHost == defaultServerHost
                 || openGroup.publicKey == OpenGroupAPIV2.defaultServerPublicKey
+                || openGroup.room.lowercase() in beldexRooms
     }
 
     override fun getRecipientForThreadId(threadId: Long): Recipient? {

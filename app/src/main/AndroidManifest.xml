@@ -300,7 +300,7 @@
         <activity
             android:name=".groups.OpenGroupGuidelinesActivity"
             android:exported="false"
-            android:theme="@style/Theme.TextSecure.DayNight" />
+            android:theme="@style/Theme.TextSecure.DayNight.NoActionBar" />
         <activity
             android:name=".DatabaseUpgradeActivity"
             android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"

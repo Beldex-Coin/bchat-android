@@ -39,6 +39,7 @@ import io.beldex.bchat.compose_utils.bchatBackground
 import io.beldex.bchat.compose_utils.notchedCornerShape
 import androidx.compose.ui.text.style.TextAlign
 import io.beldex.bchat.compose_utils.BChatDimens
+import io.beldex.bchat.compose_utils.scrollInLandscape
 
 /**
  * Live seed-backup onboarding step (Figma `seed` 7546:982), hosted by
@@ -66,7 +67,7 @@ fun RecoveryPhraseScreen(
         ) {
             OnboardingTopBar(title = title, onBackClick = onBackClick)
 
-            Column(modifier = Modifier.weight(1f).padding(horizontal = 22.dp)) {
+            Column(modifier = Modifier.weight(1f).scrollInLandscape().padding(horizontal = 22.dp)) {
                 // Figma: the free space sits above the icon (group starts ~170dp under the header).
                 Spacer(modifier = Modifier.weight(1f))
                 Icon(

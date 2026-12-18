@@ -53,6 +53,7 @@ class ForwardMessageActivity : BaseComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
+        intent.putExtra(EXTRA_NOTE_TO_SELF_NAME, getString(R.string.note_to_self))
         setContent {
             val isDarkTheme = UiModeUtilities.getUserSelectedUiMode(this) == UiMode.NIGHT
             val view = LocalView.current
@@ -132,6 +133,7 @@ class ForwardMessageActivity : BaseComponentActivity() {
         const val EXTRA_MESSAGE_IDS = "forward_message_ids"
         const val EXTRA_MESSAGE_IS_MMS = "forward_message_is_mms"
         const val EXTRA_PAYLOADS = "forward_payloads"
+        const val EXTRA_NOTE_TO_SELF_NAME = "forward_note_to_self_name"
 
         /** Forward whole chat messages (text + all attachments). */
         @JvmStatic

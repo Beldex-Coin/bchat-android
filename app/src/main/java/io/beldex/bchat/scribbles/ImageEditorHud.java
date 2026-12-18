@@ -1,6 +1,7 @@
 package io.beldex.bchat.scribbles;
 
 import android.content.Context;
+import android.content.res.Configuration;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.text.Editable;
@@ -148,6 +149,7 @@ public final class ImageEditorHud extends LinearLayout {
     panelBottomPadding = panel.getPaddingBottom();
     panelTopPadding    = panel.getPaddingTop();
     emojiPanelHeight   = emojiPanel.getLayoutParams().height;
+    applyEmojiPanelHeight();
 
     OnLayoutChangeListener panelLayoutListener = (v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> updateBottomPanelHeight();
     panel.addOnLayoutChangeListener(panelLayoutListener);
@@ -380,10 +382,21 @@ public final class ImageEditorHud extends LinearLayout {
     appliedBottomInset = bottomInset;
     panel.setPadding(panel.getPaddingLeft(), panel.getPaddingTop(), panel.getPaddingRight(), panelBottomPadding + bottomInset);
 
-    ViewGroup.LayoutParams params = emojiPanel.getLayoutParams();
-    params.height = emojiPanelHeight + bottomInset;
-    emojiPanel.setLayoutParams(params);
+    applyEmojiPanelHeight();
     emojiPanel.setPadding(0, 0, 0, bottomInset);
+  }
+
+  @Override
+  protected void onConfigurationChanged(Configuration newConfig) {
+    super.onConfigurationChanged(newConfig);
+    applyEmojiPanelHeight();
+  }
+
+  private void applyEmojiPanelHeight() {
+    int cap = Math.round(getResources().getDisplayMetrics().heightPixels * 0.6f);
+    ViewGroup.LayoutParams params = emojiPanel.getLayoutParams();
+    params.height = Math.min(emojiPanelHeight, cap) + Math.max(appliedBottomInset, 0);
+    emojiPanel.setLayoutParams(params);
   }
 
   public void enterMode(@NonNull Mode mode) {

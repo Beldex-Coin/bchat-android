@@ -3,7 +3,6 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/media_overview_tab_selected"
-    android:layout_margin="6dp"
     android:padding="0dp">
 
     <include layout="@layout/thumbnail_view"

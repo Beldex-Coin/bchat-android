@@ -25,9 +25,11 @@
             android:layout_height="match_parent" />
 
         <LinearLayout
+            android:id="@+id/scanBottomPanel"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
+            android:background="@color/home_screen_background"
             android:orientation="vertical"
             android:gravity="center">
 
@@ -52,11 +54,11 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/open_sans_regular"
+                    android:fontFamily="@font/roboto_mono"
                     android:padding="5dp"
                     android:text="@string/upload_from_gallery"
                     android:textColor="@color/contact_card_action_text"
-                    android:textSize="@dimen/small_font_size" />
+                    android:textSize="14sp" />
             </LinearLayout>
 
             <TextView
@@ -68,13 +70,12 @@
                 android:layout_marginEnd="20dp"
                 android:layout_marginBottom="30dp"
                 android:background="@drawable/scan_qr_content_background"
-                android:fontFamily="@font/open_sans_medium"
+                android:fontFamily="@font/roboto_mono"
                 android:gravity="center"
-                android:padding="@dimen/large_spacing"
+                android:padding="@dimen/medium_spacing"
                 android:text="@string/activity_create_private_chat_scan_qr_code_explanation"
-                android:textColor="@color/white"
-                android:textSize="@dimen/small_font_size"
-                android:textStyle="bold" />
+                android:textColor="@color/chat_input_hint"
+                android:textSize="12sp" />
 
         </LinearLayout>
 

@@ -3,7 +3,5 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
 
-    <solid android:color="@color/incoming_reply_message_icon_background" />
-
-    <corners android:radius="10dp" />
+    <solid android:color="@color/contact_card_inner_background" />
 </shape>

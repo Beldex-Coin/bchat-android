@@ -11,6 +11,14 @@
         android:layout_width="@dimen/medium_profile_picture_size"
         android:layout_height="@dimen/medium_profile_picture_size">
 
+        <ImageView
+            android:id="@+id/doubleModeBackLayer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:src="@drawable/secret_group_avatar_back_layer"
+            android:visibility="gone" />
+
         <io.beldex.bchat.components.NotchedAvatarImageView
             android:id="@+id/doubleModeImageView1"
             android:layout_width="@dimen/medium_profile_picture_size"

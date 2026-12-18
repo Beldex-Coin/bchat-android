@@ -2,7 +2,7 @@
 <resources>
     <color name="accent">#128D15</color>
     <color name="accent_alpha50">#8000E97B</color>
-    <color name="text">#000000</color>
+    <color name="text">#222222</color>
     <color name="destructive">#FF453A</color>
     <color name="unimportant">#606060</color>
     <color name="cell_background">#EDEDED</color>
@@ -42,7 +42,7 @@
     <color name="bchat_version">#797984</color>
     <color name="drawer_profile_background">#80E0E0E0</color>
     <color name="drawer_profile_border">#D9D9D9</color>
-    <color name="drawer_text">#333333</color>
+    <color name="drawer_text">#222222</color>
     <color name="chat_input_icon">#333333</color>
     <color name="chat_input_attach_icon">#737373</color>
     <color name="chat_input_border">#C4C4C4</color>
@@ -98,7 +98,7 @@
     <color name="reaction_overlay_card_border">#C4C4C4</color>
     <color name="reaction_selected_message_highlight">#80EBEBEB</color>
     <color name="reply_draft_card_background">#FFFFFF</color>
-    <color name="reply_draft_secondary_text">#8D8D8D</color>
+    <color name="reply_draft_secondary_text">#737373</color>
     <color name="reply_input_gradient_edge">#40FFFFFF</color>
     <color name="reply_input_gradient_center">#40EEEEEE</color>
     <color name="reply_input_border">#FFC4C4C4</color>
@@ -177,7 +177,7 @@
     <color name="text_color_dark">#FFFFFF</color>
     <color name="mr_card_bg">#F2F2F2</color>
     <color name="mr_card_stroke">#D6D6D6</color>
-    <color name="mr_title">#1B1B1B</color>
+    <color name="mr_title">#222222</color>
     <color name="mr_body">#2B2B2B</color>
     <color name="mr_decline_bg">#00000000</color>
     <color name="mr_decline_stroke">#8D8D8D</color>

@@ -10,8 +10,11 @@ import android.os.AsyncTask;
 import android.os.Bundle;
 import android.view.WindowManager;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.Toast;
 import androidx.annotation.Nullable;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentPagerAdapter;
@@ -51,6 +54,21 @@ public class GiphyActivity extends PassphraseRequiredActionBarActivity
 
   private GiphyAdapter.GiphyViewHolder finishingImage;
 
+  private void fitPanelToScreen() {
+    View panel = findViewById(R.id.giphy_panel);
+    View scrim = findViewById(R.id.giphy_scrim);
+    int preferredHeight = panel.getLayoutParams().height;
+    scrim.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+      WindowInsetsCompat insets = ViewCompat.getRootWindowInsets(v);
+      int topInset = insets == null ? 0 : insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()).top;
+      int height = Math.min(preferredHeight, bottom - top - topInset);
+      ViewGroup.LayoutParams params = panel.getLayoutParams();
+      if (height > 0 && params.height != height) {
+        params.height = height;
+        panel.post(() -> panel.setLayoutParams(params));
+      }
+    });
+  }
   @Override
   public void onCreate(Bundle bundle, boolean ready) {
     getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
@@ -64,6 +82,7 @@ public class GiphyActivity extends PassphraseRequiredActionBarActivity
     initializeResources();
     findViewById(R.id.giphy_close).setOnClickListener(v -> finish());
     findViewById(R.id.giphy_scrim).setOnClickListener(v -> finish());
+    fitPanelToScreen();
   }
 
   private void initializeToolbar() {

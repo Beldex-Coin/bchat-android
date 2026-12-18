@@ -366,7 +366,7 @@ private fun GroupContact(
             )
             .then(
                 if (isSelected) Modifier.border(
-                    width = 1.dp,
+                    width = 0.5.dp,
                     color = MaterialTheme.appColors.userDetailsConfirmBackground,
                     shape = notchedCornerShape(BChatDimens.NotchMedium)
                 ) else Modifier

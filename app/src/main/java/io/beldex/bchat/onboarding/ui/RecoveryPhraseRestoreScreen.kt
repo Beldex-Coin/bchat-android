@@ -51,6 +51,7 @@ import io.beldex.bchat.compose_utils.RobotoMono
 import io.beldex.bchat.compose_utils.appColors
 import io.beldex.bchat.compose_utils.bchatBackground
 import io.beldex.bchat.compose_utils.notchedCornerShape
+import io.beldex.bchat.compose_utils.scrollInLandscape
 import android.util.TypedValue
 import android.view.Gravity
 
@@ -83,7 +84,7 @@ fun RecoveryPhraseRestoreScreen(
                 onBackClick = onBackClick
             )
 
-            Column(modifier = Modifier.weight(1f).padding(horizontal = 21.dp)) {
+            Column(modifier = Modifier.weight(1f).scrollInLandscape().padding(horizontal = 21.dp)) {
                 // Figma "Restore Seed": the box floats at roughly 43% of the screen (277dp below the header).
                 Spacer(modifier = Modifier.weight(1f))
                 Box(

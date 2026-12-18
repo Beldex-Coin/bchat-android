@@ -39,6 +39,7 @@ import io.beldex.bchat.compose_utils.OpenSans
 import io.beldex.bchat.compose_utils.RobotoMono
 import io.beldex.bchat.compose_utils.appColors
 import io.beldex.bchat.compose_utils.bchatBackground
+import io.beldex.bchat.compose_utils.scrollInLandscape
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.AbsoluteSizeSpan
@@ -74,7 +75,7 @@ fun DisplayNameStepScreen(
                 onBackClick = onBackClick
             )
 
-            Column(modifier = Modifier.weight(1f).padding(horizontal = 22.dp)) {
+            Column(modifier = Modifier.weight(1f).scrollInLandscape().padding(horizontal = 22.dp)) {
                 Text(
                     text = headline,
                     color = MaterialTheme.appColors.editTextColor,

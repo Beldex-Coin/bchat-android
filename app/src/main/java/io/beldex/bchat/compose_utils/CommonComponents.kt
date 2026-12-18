@@ -139,6 +139,7 @@ fun BChatOutlinedTextField(
     readOnly: Boolean = false,
     shape: Shape = MaterialTheme.shapes.small,
     placeHolder: String = "",
+    placeHolderColor: Color = MaterialTheme.appColors.editTextPlaceholder,
     maxLen: Int = -1,
     textAlign: TextAlign = TextAlign.Start,
     onValueChange: (String) -> Unit
@@ -161,7 +162,7 @@ fun BChatOutlinedTextField(
                     fontStyle = fontStyle,
                     fontSize = fontSize,
                     fontWeight = fontWeight,
-                    color = MaterialTheme.appColors.editTextPlaceholder
+                    color = placeHolderColor
                 )
             )
         },

@@ -104,6 +104,7 @@
 
     <style name="Widget.Bchat.TabLayout.MediaOverview" parent="Widget.Bchat.TabLayout">
         <item name="android:fontFamily">@font/open_sans_semi_bold</item>
+        <item name="tabMaxWidth">0dp</item>
         <item name="tabBackground">@drawable/tab_background_selector</item>
         <item name="tabIndicatorColor">@android:color/transparent</item>
         <item name="tabIndicatorHeight">0dp</item>
@@ -1137,6 +1138,14 @@
             <item name="cornerSizeTopRight">12dp</item>
             <item name="cornerSizeBottomLeft">12dp</item>
         </style>
+
+    <style name="ShapeAppearance.ControlMessageNotch" parent="">
+        <item name="cornerFamily">cut</item>
+        <item name="cornerSizeTopLeft">0dp</item>
+        <item name="cornerSizeBottomRight">0dp</item>
+        <item name="cornerSizeTopRight">9dp</item>
+        <item name="cornerSizeBottomLeft">9dp</item>
+    </style>
 
     <style name="ShapeAppearance.ClearChatNotch" parent="">
         <item name="cornerFamily">cut</item>

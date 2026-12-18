@@ -58,7 +58,7 @@ fun GroupJoinedCard(
         modifier = modifier
             .fillMaxWidth()
             .background(MaterialTheme.appColors.messageRequestItemBackground, shape)
-            .border(1.dp, Color(0xFF078720).copy(alpha = 0.7f), shape)
+            .border(0.5.dp, MaterialTheme.appColors.userDetailsConfirmBackground, shape)
             .padding(vertical = 28.dp, horizontal = 16.dp)
     ) {
         val isSecretGroup = GroupUtil.isClosedGroup(publicKey)

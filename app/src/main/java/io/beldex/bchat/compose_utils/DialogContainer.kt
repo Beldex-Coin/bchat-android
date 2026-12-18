@@ -90,10 +90,10 @@ fun DialogContainer(
                     else if (wrapContentWidth)
                         Modifier.wrapContentWidth().padding(horizontal = 16.dp)
                     else
-                        Modifier.fillMaxWidth(if (isLandscape) 0.5f else 0.9f)
+                        Modifier.fillMaxWidth(if (isLandscape) 0.6f else 0.9f)
                 )
                 .heightIn(max = 560.dp)
-                .widthIn(max = if (isLandscape) 320.dp else 400.dp),
+                .widthIn(max = if (isLandscape) 440.dp else 400.dp),
             shape = shape,
             containerColor = containerColor,
             showBorder = showBorder,

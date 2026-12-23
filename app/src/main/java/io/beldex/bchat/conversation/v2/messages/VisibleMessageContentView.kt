@@ -34,7 +34,6 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.annotation.ColorInt
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -43,7 +42,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.unit.dp
@@ -342,13 +340,6 @@ class VisibleMessageContentView : MaterialCardView {
                         delegate,
                         isSelectionMode
                     )
-                    // We have to use onContentClick (rather than a click listener directly on the voice
-                    // message view) so as to not interfere with all the other gestures.
-                    onContentClick.add {
-                        if (message.quote == null) {
-                            binding.voiceMessageView.root.togglePlayback(isSelectionMode)
-                        }
-                    }
                     onContentDoubleTap={ binding.voiceMessageView.root.handleDoubleTap() }
                 } else {
                     binding.untrustedView.root.visibility=VISIBLE
@@ -701,27 +692,22 @@ class VisibleMessageContentView : MaterialCardView {
                         titleColor = colorResource(R.color.disappear_icon_color),
                         subtitleColor = colorResource(R.color.chat_meta_text),
                         columnModifier=Modifier
-                            .padding(bottom=4.dp)
-                            .pointerInput(Unit) {
-                                detectTapGestures(
-                                    onLongPress={
-                                        onLongPress?.let { it1 -> it1() }
-                                    },
-                                    onTap={
-                                        if (messageSelected()) {
-                                            onLongPress?.let { it1 -> it1() }
-                                        } else {
-                                            chatWithContact?.let { it1 -> it1(contact) }
-
-                                        }
-                                    },
-                                )
-                            },
+                            .padding(bottom=4.dp),
                         searchQuery=searchQuery ?: "",
                         hasResult = hadResult,
                         showTimestamp = false
                     )
                 }
+            }
+        }
+        val sharedContact=(UpdateMessageData.fromJSON(message.body)?.kind as? UpdateMessageData.Kind.SharedContact)?.let {
+            ContactModel(address=Address.fromSerialized(it.address), name=it.name)
+        }
+        onContentClick.add { event ->
+            val r=Rect()
+            binding.sharedContactView.getGlobalVisibleRect(r)
+            if (sharedContact != null && !messageSelected() && r.contains(event.rawX.roundToInt(), event.rawY.roundToInt())) {
+                chatWithContact?.invoke(sharedContact)
             }
         }
     }

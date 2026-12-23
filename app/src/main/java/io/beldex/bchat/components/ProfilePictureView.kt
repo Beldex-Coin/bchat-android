@@ -46,10 +46,6 @@ class ProfilePictureView @JvmOverloads constructor(
     private val resourcePadding by lazy {
         context.resources.getDimensionPixelSize(R.dimen.normal_padding).toFloat()
     }
-    private val unknownRecipientDrawable by lazy {
-        ResourceContactPhoto(R.drawable.ic_profile_default)
-            .asDrawable(context, ContactColors.UNKNOWN_COLOR.toConversationColor(context), false, resourcePadding)
-    }
     private val unknownOpenGroupDrawable by lazy {
         ResourceContactPhoto(R.drawable.ic_notification_)
             .asDrawable(context, ContactColors.UNKNOWN_COLOR.toConversationColor(context), false, resourcePadding)
@@ -145,6 +141,14 @@ class ProfilePictureView @JvmOverloads constructor(
                 val fullSize = resources.getDimensionPixelSize(R.dimen.medium_profile_picture_size)
                 val tileSize = if (showBackLayer) (fullSize * SECRET_GROUP_TILE_FRACTION).roundToInt() else fullSize
                 binding.doubleModeBackLayer.isVisible = showBackLayer
+                binding.doubleModeImageView2.setImageResource(
+                    if (showBackLayer) R.drawable.ic_secret_group_default_badge else R.drawable.ic_secret_group_profile
+                )
+                val badgeOverhang = -resources.displayMetrics.density.roundToInt()
+                binding.doubleModeImageView2.updateLayoutParams<RelativeLayout.LayoutParams> {
+                    marginEnd = if (showBackLayer) fullSize - tileSize else badgeOverhang
+                    bottomMargin = if (showBackLayer) 0 else badgeOverhang
+                }
                 binding.doubleModeImageView1.updateLayoutParams { width = tileSize; height = tileSize }
                 setProfilePictureIfNeeded(binding.doubleModeImageView1, publicKey, displayName, R.dimen.small_profile_picture_size)
                 //setProfilePictureIfNeeded(binding.doubleModeImageView2, additionalPublicKey, additionalDisplayName, R.dimen.small_profile_picture_size)
@@ -237,13 +241,10 @@ class ProfilePictureView @JvmOverloads constructor(
 
             if (signalProfilePicture != null && avatar != "0" && avatar != "") {
                 glide.clear(imageView)
-                //New Line
-               /* glide.load(signalProfilePicture).diskCacheStrategy(DiskCacheStrategy.AUTOMATIC).transform(
-                    CenterInside(),
-                    GranularRoundedCorners(20f, 20f, 20f, 20f)).into(imageView)*/
+                val defaultAvatar = setupDefaultProfileView(publicKey, displayName)
                 glide.load(signalProfilePicture)
-                    .placeholder(unknownRecipientDrawable)
-                    .error(setupDefaultProfileView(publicKey, displayName))
+                    .placeholder(defaultAvatar)
+                    .error(defaultAvatar)
                     .diskCacheStrategy(DiskCacheStrategy.NONE)
                     .transform(CenterCrop())
                     .into(imageView)
@@ -255,7 +256,7 @@ class ProfilePictureView @JvmOverloads constructor(
                 val placeholder = setupDefaultProfileView(publicKey, displayName)
                 glide.clear(imageView)
                 glide.load(placeholder)
-                    .placeholder(unknownRecipientDrawable)
+                    .placeholder(placeholder)
                     .diskCacheStrategy(DiskCacheStrategy.NONE).transform(CenterCrop()).into(imageView)
             }
             if(isBnsTag){

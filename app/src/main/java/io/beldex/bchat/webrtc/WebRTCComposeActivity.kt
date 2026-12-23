@@ -322,9 +322,6 @@ class WebRTCComposeActivity : BaseComponentActivity() {
         var isShowVideoOption by remember {
             mutableStateOf(false)
         }
-        var isSelectedVideoOption by remember {
-            mutableStateOf(false)
-        }
         var isShowSwitchCameraOption by remember {
             mutableStateOf(false)
         }
@@ -734,7 +731,6 @@ class WebRTCComposeActivity : BaseComponentActivity() {
                         } else {
                             showVideoCameOff = true
                         }
-                        isSelectedVideoOption=state.userVideoEnabled
                         flipCamera = state.userVideoEnabled
 
                         remoteVideoView=state.showFullscreenVideo()
@@ -1006,8 +1002,11 @@ class WebRTCComposeActivity : BaseComponentActivity() {
                         )
                     }
                 } else if (!isCallEnding && (isShowVideoOption || isShowSwitchCameraOption || isShowMuteOption || isShowSpeakerOption || isShowReConnecting)) {
+                    val visibleControls = listOf(
+                        isShowSpeakerOption, isShowMuteOption, isShowSwitchCameraOption, isShowVideoOption, isShowEndCallOption
+                    ).count { it == true }
                     Row(
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                        horizontalArrangement = if (visibleControls <= 1) Arrangement.Center else Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -1044,7 +1043,7 @@ class WebRTCComposeActivity : BaseComponentActivity() {
                         if (isShowVideoOption) {
                             CallControlButton(
                                 icon = R.drawable.ic_fig_call_video,
-                                tint = if (isSelectedVideoOption) MaterialTheme.appColors.primaryButtonColor else MaterialTheme.appColors.callContentColor,
+                                tint = MaterialTheme.appColors.callContentColor,
                                 contentDescription = enableVideoDescription,
                                 enabled = isShowCallDurationStatus,
                                 onClick = { enableCamera() }

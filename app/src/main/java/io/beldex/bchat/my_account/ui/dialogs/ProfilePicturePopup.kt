@@ -152,7 +152,7 @@ fun ProfilePicturePopup(
                 modifier = Modifier
                     .fillMaxWidth()
             ) {
-                PrimaryButton(
+                if (profilePictureStatus) PrimaryButton(
                     onClick = removePicture,
                     enabled = profilePictureStatus,
                     shape = notchedCornerShape(BChatDimens.NotchMedium),

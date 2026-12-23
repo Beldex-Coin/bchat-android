@@ -30,7 +30,11 @@ import androidx.compose.ui.res.stringResource
 import io.beldex.bchat.compose_utils.BChatTheme
 import io.beldex.bchat.compose_utils.DialogPanel
 import io.beldex.bchat.compose_utils.PopupBody
+import io.beldex.bchat.compose_utils.appColors
 import io.beldex.bchat.compose_utils.boldedMessage
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import io.beldex.bchat.util.UiMode
 
 class ModalUrlBottomSheet(private val url: String): BottomSheetDialogFragment() {
@@ -41,6 +45,7 @@ class ModalUrlBottomSheet(private val url: String): BottomSheetDialogFragment() 
                 BChatTheme(
                     darkTheme = UiModeUtilities.getUserSelectedUiMode(requireContext()) == UiMode.NIGHT
                 ) {
+                    val linkColor = MaterialTheme.appColors.emptyStateContent
                     Box(
                         modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
                     ) {
@@ -49,7 +54,15 @@ class ModalUrlBottomSheet(private val url: String): BottomSheetDialogFragment() 
                                 title = stringResource(R.string.dialog_open_url_title),
                                 message = boldedMessage(
                                     stringResource(R.string.dialog_open_url_explanation, url), url
-                                ),
+                                ).let { text ->
+                                    val linkStart = text.text.indexOf(url)
+                                    buildAnnotatedString {
+                                        append(text)
+                                        if (url.isNotEmpty() && linkStart >= 0) {
+                                            addStyle(SpanStyle(color = linkColor), linkStart, linkStart + url.length)
+                                        }
+                                    }
+                                },
                                 onClose = { dismiss() },
                                 middleText = stringResource(R.string.copy),
                                 onMiddle = { copy() },

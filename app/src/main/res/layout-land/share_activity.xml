@@ -10,27 +10,16 @@
 
     <LinearLayout
         android:id="@+id/linearLayout"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/chat_header_background"
-        android:padding="16dp">
+        style="@style/Widget.Bchat.ScreenHeader">
 
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/back"
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            app:srcCompat="@drawable/ic_back_arrow"
-            app:tint="@color/chat_header_title" />
+            style="@style/Widget.Bchat.ScreenHeader.Back" />
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/title"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:fontFamily="@font/open_sans_medium"
+            style="@style/Widget.Bchat.ScreenHeader.Title"
             android:text="@string/media_preview__forward_title"
-            android:textColor="@color/chat_header_title"
-            android:textSize="18sp"
             tools:text="@string/media_preview__forward_title" />
 
     </LinearLayout>

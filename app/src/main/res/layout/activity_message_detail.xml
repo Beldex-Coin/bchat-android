@@ -7,23 +7,16 @@
     android:orientation="vertical"
     android:background="@android:color/transparent">
 
-    <!-- Header: 50dp #0B0B0B / #F0F0F0 bar, back + "Message Detail" (Open Sans 16), 1dp bottom border. -->
     <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
+        style="@style/Widget.Bchat.Toolbar.Flat"
+        android:theme="@style/Theme.Bchat.DayNight.FlatActionBar"
         android:layout_height="50dp"
-        android:minHeight="50dp"
-        android:background="@color/chat_header_background"
-        app:contentInsetStartWithNavigation="0dp"
-        app:navigationIcon="@drawable/ic_back"
+        android:background="@drawable/actionbar_flat_background"
+        app:navigationIcon="@drawable/ic_back_arrow"
         app:title="@string/message_details"
-        app:titleTextAppearance="@style/TextAppearance.Bchat.RevampToolbarTitle"
         app:titleTextColor="@color/disappear_icon_color" />
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="@color/chat_header_border" />
 
     <!-- Detail card: 14dp from the edges, 22dp / 16dp padding, 12dp between rows. -->
     <LinearLayout

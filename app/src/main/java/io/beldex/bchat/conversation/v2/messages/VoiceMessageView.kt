@@ -138,7 +138,7 @@ class VoiceMessageView : RelativeLayout, AudioSlidePlayer.Listener {
         }
 
         setupSeekBar(player)
-        binding.voiceMessagePlaybackImageView.setOnClickListener {
+        binding.actionContainer.setOnClickListener {
             togglePlayback(isSelectionMode)
         }
     }

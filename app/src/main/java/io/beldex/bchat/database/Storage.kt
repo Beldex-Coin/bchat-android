@@ -522,6 +522,9 @@ class Storage(context: Context, helper: SQLCipherOpenHelper) : Database(context,
 
     override fun setActive(groupID: String, value: Boolean) {
         DatabaseComponent.get(context).groupDatabase().setActive(groupID, value)
+        val recipient = Recipient.from(context, Address.fromSerialized(groupID), false)
+        val threadId = DatabaseComponent.get(context).threadDatabase().getThreadIdIfExistsFor(recipient)
+        if (threadId >= 0) ConversationNotificationDebouncer.get(context).notify(threadId)
     }
 
     override fun getZombieMembers(groupID: String): Set<String> {

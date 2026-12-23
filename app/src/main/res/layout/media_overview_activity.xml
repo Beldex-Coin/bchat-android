@@ -6,26 +6,43 @@
         android:layout_height="match_parent"
         android:layout_width="match_parent"
         tools:context="io.beldex.bchat.MediaOverviewActivity"
+        android:background="@drawable/media_overview_background"
         android:theme="@style/Theme.Bchat.DayNight.NoActionBar">
 
-    <androidx.appcompat.widget.Toolbar
-        android:id="@+id/overview_toolbar"
-        android:layout_width="match_parent"
+    <LinearLayout
+        android:id="@+id/overview_toolbar_container"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:minHeight="50dp"
         android:background="@color/chat_header_background"
-        app:contentInsetStartWithNavigation="0dp"
-        app:titleTextAppearance="@style/TextAppearance.Bchat.RevampToolbarTitle"
+        android:orientation="vertical"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"/>
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/chat_header_border" />
+
+        <androidx.appcompat.widget.Toolbar
+            android:id="@+id/overview_toolbar"
+            style="@style/Widget.Bchat.Toolbar.Flat"
+            android:theme="@style/Theme.Bchat.DayNight.FlatActionBar"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:minHeight="50dp"
+            android:background="@color/chat_header_background"
+            app:titleMarginStart="6dp"
+            app:contentInsetStartWithNavigation="0dp"
+            app:titleTextAppearance="@style/TextAppearance.Bchat.RevampToolbarTitle" />
+    </LinearLayout>
 
     <View
         android:id="@+id/overview_toolbar_divider"
         android:layout_width="0dp"
         android:layout_height="1dp"
         android:background="@color/chat_header_border"
-        app:layout_constraintTop_toBottomOf="@id/overview_toolbar"
+        app:layout_constraintTop_toBottomOf="@id/overview_toolbar_container"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"/>
 
@@ -50,6 +67,8 @@
             <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="58dp"
+                android:layout_marginTop="8dp"
+                android:background="@color/media_tab_strip_background"
                 android:paddingStart="12dp"
                 android:paddingTop="8dp"
                 android:paddingEnd="12dp"

@@ -33,6 +33,7 @@ import io.beldex.bchat.R
 import io.beldex.bchat.conversation.v2.search.SearchViewModel
 import io.beldex.bchat.database.BeldexAPIDatabase
 import io.beldex.bchat.database.BeldexThreadDatabase
+import io.beldex.bchat.database.GroupDatabase
 import io.beldex.bchat.database.MmsDatabase
 import io.beldex.bchat.database.MmsSmsDatabase
 import io.beldex.bchat.database.SmsDatabase
@@ -62,6 +63,7 @@ class VisibleMessageView : LinearLayout {
 
     @Inject lateinit var threadDb: ThreadDatabase
     @Inject lateinit var beldexThreadDb: BeldexThreadDatabase
+    @Inject lateinit var groupDb: GroupDatabase
     @Inject lateinit var mmsSmsDb: MmsSmsDatabase
     @Inject lateinit var smsDb: SmsDatabase
     @Inject lateinit var mmsDb: MmsDatabase
@@ -170,6 +172,9 @@ class VisibleMessageView : LinearLayout {
                         openGroup.server
                     )
                     binding.moderatorIconImageView.isVisible = !message.isOutgoing && isModerator
+                } else if (thread.isClosedGroupRecipient) {
+                    val admins = groupDb.getGroup(thread.address.toGroupString()).orNull()?.admins
+                    binding.moderatorIconImageView.isVisible = admins?.any { it.serialize() == senderBChatID } == true
                 }
             }
         }

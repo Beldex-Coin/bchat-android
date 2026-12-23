@@ -704,7 +704,7 @@ private fun MessageReceiver.handleClosedGroupMembersRemoved(message: ClosedGroup
     val wasCurrentUserRemoved = userPublicKey in removedMembers
     // Admin should send a MEMBERS_LEFT message but handled here just in case
     if (didAdminLeave || wasCurrentUserRemoved) {
-        disableLocalGroupAndUnsubscribe(groupPublicKey, groupID, userPublicKey, true)
+        disableLocalGroupAndUnsubscribe(groupPublicKey, groupID, userPublicKey, false)
     } else {
         storage.updateMembers(groupID, newMembers.map { Address.fromSerialized(it) })
         // Update zombie members
@@ -758,7 +758,7 @@ private fun MessageReceiver.handleClosedGroupMemberLeft(message: ClosedGroupCont
     val updatedMemberList = members - senderPublicKey
     val userLeft = (userPublicKey == senderPublicKey)
     if (didAdminLeave || userLeft) {
-        disableLocalGroupAndUnsubscribe(groupPublicKey, groupID, userPublicKey, true)
+        disableLocalGroupAndUnsubscribe(groupPublicKey, groupID, userPublicKey, false)
     } else {
         storage.updateMembers(groupID, updatedMemberList.map { Address.fromSerialized(it) })
         // Update zombie members

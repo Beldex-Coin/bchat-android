@@ -103,7 +103,7 @@
     <color name="reply_input_gradient_center">#40EEEEEE</color>
     <color name="reply_input_border">#FFC4C4C4</color>
     <color name="received_message_background">#E0E0E0</color>
-    <color name="received_message_text_color">#555555</color>
+    <color name="received_message_text_color">#222222</color>
     <color name="syncing_option_card_background">#F8F8F8</color>
     <color name="syncing_option_card_button_background">#EBEBEB</color>
     <color name="transaction_history_background">#EBEBEB</color>
@@ -243,4 +243,5 @@
     <color name="chat_input_selection_highlight">#D8ECDC</color>
     <color name="important_icon_background">#FFFFFF</color>
     <color name="important_icon_outline">#AD7E0E</color>
+    <color name="media_tab_strip_background">#4DF0F0F0</color>
 </resources>

@@ -661,9 +661,9 @@ fun GroupDetailsScreen(
                                 Spacer(modifier=Modifier.width(16.dp))
                                 if (groupAdmin.contains(member)) {
                                     Image(
-                                        painter=painterResource(id=R.drawable.ic_admin_crown),
+                                        painter=painterResource(id=R.drawable.ic_group_admin),
                                         contentDescription="admin crown",
-                                        modifier=Modifier.size(18.dp)
+                                        modifier=Modifier.size(20.dp)
                                     )
                                 }
                                 Spacer(modifier=Modifier.width(8.dp))
@@ -1059,7 +1059,7 @@ fun NavigationItem(
                 Icon(
                     imageVector=Icons.Default.ArrowForwardIos,
                     contentDescription=label,
-                    tint=MaterialTheme.appColors.callContentColor,
+                    tint=MaterialTheme.appColors.callContentColor.copy(alpha = 0.5f),
                     modifier=Modifier.size(16.dp)
                 )
             } else {

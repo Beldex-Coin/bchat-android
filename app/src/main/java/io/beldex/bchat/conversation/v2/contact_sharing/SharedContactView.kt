@@ -16,8 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -87,13 +85,10 @@ fun SharedContactView(
         horizontalAlignment = if (isOutgoing) Alignment.End else Alignment.Start,
         modifier = columnModifier
     ) {
-        Card(
-            shape = notchedCornerShape(BChatDimens.NotchMedium),
-            colors =CardDefaults.cardColors(
-                containerColor = Color.Transparent
-            ),
+        Box(
             modifier=Modifier
-                .fillMaxWidth(cardWidth),
+                .fillMaxWidth(cardWidth)
+                .clip(notchedCornerShape(BChatDimens.NotchMedium)),
         ) {
             Column {
                 SharedContactContent(

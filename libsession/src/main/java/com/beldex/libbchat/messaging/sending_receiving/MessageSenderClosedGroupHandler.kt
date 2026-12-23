@@ -258,8 +258,7 @@ fun MessageSender.leave(groupPublicKey: String, notifyUser: Boolean = true): Pro
             if (notifyUser) {
                 storage.insertOutgoingInfoMessage(context, groupID, infoType, name, updatedMembers, admins, threadID, sentTime)
             }
-            // Remove the group private key and unsubscribe from PNs
-            MessageReceiver.disableLocalGroupAndUnsubscribe(groupPublicKey, groupID, userPublicKey, true)
+            MessageReceiver.disableLocalGroupAndUnsubscribe(groupPublicKey, groupID, userPublicKey, false)
             deferred.resolve(Unit)
         }.fail {
             storage.setActive(groupID, true)

@@ -1218,7 +1218,9 @@ fun MyAccountNavHost(
             MyAccountScreenContainer(
                 title = stringResource(id = R.string.preferences_chats__chats),
                 onBackClick = {
-                    navController.navigateUp()
+                    if (!navController.navigateUp()) {
+                        (context as BaseComponentActivity).finish()
+                    }
                 }
             ) {
                 ChatSettingsScreen(

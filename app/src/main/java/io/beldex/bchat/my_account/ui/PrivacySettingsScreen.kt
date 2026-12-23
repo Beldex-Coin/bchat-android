@@ -53,7 +53,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.text.AnnotatedString
-import androidx.preference.PreferenceManager
 import io.beldex.bchat.compose_utils.BChatDimens
 import io.beldex.bchat.compose_utils.BChatRadioButton
 import io.beldex.bchat.compose_utils.IconConfirmDialog
@@ -78,10 +77,9 @@ fun PrivacySettingsScreen(
     var voiceVideoCalls by remember { mutableStateOf(TextSecurePreferences.isCallNotificationsEnabled(context)) }
     var onionRouting by remember { mutableStateOf(TextSecurePreferences.isOnionRoutingEnabled(context)) }
     var showHopsDialog by remember { mutableStateOf(false) }
-    val sharedPrefs = remember { PreferenceManager.getDefaultSharedPreferences(context) }
     var hops by remember {
         mutableStateOf(
-            sharedPrefs.getInt("pref_onion_hops", if (TextSecurePreferences.isOnionRoutingEnabled(context)) 3 else 0)
+            if (TextSecurePreferences.isOnionRoutingEnabled(context)) TextSecurePreferences.getOnionRequestPathCount(context) else 0
         )
     }
     var showVoiceVideoConfirm by remember { mutableStateOf(false) }
@@ -91,7 +89,6 @@ fun PrivacySettingsScreen(
             selected = hops,
             onSelect = { value ->
                 hops = value
-                sharedPrefs.edit().putInt("pref_onion_hops", value).apply()
                 // No Hops = direct delivery; 1 or 3 hops = onion routing.
                 TextSecurePreferences.setOnionRoutingEnabled(context, value != 0)
                 TextSecurePreferences.setOnionRequestPathCount(context, value)
@@ -371,7 +368,7 @@ private fun HopsDialog(selected: Int, onSelect: (Int) -> Unit, onCancel: () -> U
                             if (isSelected) MaterialTheme.appColors.onboardingPrimaryButtonDisabledBackground else MaterialTheme.appColors.backgroundColor,
                             shape
                         )
-                        .border(1.dp, if (isSelected) accent else MaterialTheme.appColors.dividerColor, shape)
+                        .border(if (isSelected) 0.5.dp else 1.dp, if (isSelected) accent else MaterialTheme.appColors.optionBorder, shape)
                         .clickable { onSelect(option) }
                         .padding(horizontal = 20.dp)
                 ) {
@@ -412,6 +409,7 @@ private fun HopsDialog(selected: Int, onSelect: (Int) -> Unit, onCancel: () -> U
                 onClick = onCancel,
                 fontFamily = RobotoMono,
                 textColor = MaterialTheme.appColors.editTextColor,
+                borderColor = MaterialTheme.appColors.optionBorder,
                 modifier = Modifier.width(162.dp).align(Alignment.CenterHorizontally)
             )
         }

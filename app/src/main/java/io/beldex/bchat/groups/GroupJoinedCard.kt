@@ -15,7 +15,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
@@ -52,14 +51,15 @@ fun GroupJoinedCard(
     publicKey: String,
     modifier: Modifier = Modifier
 ) {
-    val shape = notchedCornerShape(BChatDimens.NotchCard)
+    // Figma card: 28dp cuts, 20% dark fill so the chat background shows through, 24dp/15dp padding.
+    val shape = notchedCornerShape(28.dp)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
             .fillMaxWidth()
-            .background(MaterialTheme.appColors.messageRequestItemBackground, shape)
+            .background(MaterialTheme.appColors.messageRequestItemBackground.copy(alpha = 0.2f), shape)
             .border(0.5.dp, MaterialTheme.appColors.userDetailsConfirmBackground, shape)
-            .padding(vertical = 28.dp, horizontal = 16.dp)
+            .padding(vertical = 24.dp, horizontal = 15.dp)
     ) {
         val isSecretGroup = GroupUtil.isClosedGroup(publicKey)
         val tileShape = singleCornerCutShape(BChatDimens.NotchMedium, NotchCorner.TopRight)
@@ -85,7 +85,7 @@ fun GroupJoinedCard(
                 )
             }
         }
-        Spacer(modifier = Modifier.height(18.dp))
+        Spacer(modifier = Modifier.height(20.dp))
         Text(
             text = buildAnnotatedString {
                 append("$verb ")
@@ -97,20 +97,20 @@ fun GroupJoinedCard(
             fontSize = 16.sp,
             textAlign = TextAlign.Center
         )
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = "$kind · $memberCount",
-            color = Color(0xFF8D8D8D),
+            color = MaterialTheme.appColors.callEncryptedText,
             fontFamily = RobotoMono,
-            fontSize = 12.sp,
+            fontSize = 13.sp,
             textAlign = TextAlign.Center
         )
-        Spacer(modifier = Modifier.height(18.dp))
+        Spacer(modifier = Modifier.height(17.dp))
         Text(
             text = whenText,
-            color = Color(0xFF737373),
+            color = MaterialTheme.appColors.emptyStateContent,
             fontFamily = RobotoMono,
-            fontSize = 11.sp,
+            fontSize = 12.sp,
             textAlign = TextAlign.Center
         )
     }

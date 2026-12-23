@@ -129,25 +129,26 @@ fun ProfilePictureComponent(
                         modifier = Modifier
                             .align(Alignment.TopStart)
                     )
+                    val badgeSize = if (isGroupInfo) 26.dp else 16.dp
+                    if (hasPhoto) {
                         Image(
                             painter=painterResource(id=R.drawable.ic_secret_group_profile),
                             contentDescription=null,
                             // Figma group badge: 16dp, flush with the tile's bottom-right corner.
                             modifier=modifier
-                                .size(if(isGroupInfo) 26.dp else 16.dp)
+                                .size(badgeSize)
                                 .align(Alignment.BottomEnd)
                         )
-                    /*additionalPublicKey?.let { adnPublicKey ->
-                        additionalDisplayName?.let { addDisplayName ->
-                            ProfilePicture(
-                                containerSize = containerSize,
-                                publicKey = adnPublicKey,
-                                displayName = addDisplayName,
-                                modifier = Modifier
-                                    .align(Alignment.BottomEnd)
-                            )
-                        }
-                    }*/
+                    } else {
+                        Image(
+                            painter=painterResource(id=R.drawable.ic_secret_group_default_badge),
+                            contentDescription=null,
+                            modifier=Modifier
+                                .align(Alignment.TopStart)
+                                .offset(x = tileSize - badgeSize, y = tileSize / SECRET_GROUP_TILE_FRACTION - badgeSize)
+                                .size(badgeSize)
+                        )
+                    }
                 }
             }
             ProfilePictureMode.SmallPicture -> {
@@ -197,8 +198,6 @@ fun ProfilePicture(
     val signalProfilePicture = recipient.contactPhoto
     val avatar = (signalProfilePicture as? ProfileContactPhoto)?.avatarObject
 
-    val unknownRecipientDrawable = ResourceContactPhoto(R.drawable.ic_profile_default)
-        .asDrawable(context, ContactColors.UNKNOWN_COLOR.toConversationColor(context), false)
     val unknownDrawable = ResourceContactPhoto(R.drawable.ic_notification_)
         .asDrawable(context, ContactColors.UNKNOWN_COLOR.toConversationColor(context), false)
 
@@ -239,9 +238,10 @@ fun ProfilePicture(
                             contentDescription = displayName
                             scaleType = ImageView.ScaleType.CENTER_CROP
                         }
+                        val defaultAvatar = setupDefaultProfileView()
                         glide.load(signalProfilePicture)
-                            .placeholder(unknownRecipientDrawable)
-                            .error(setupDefaultProfileView())
+                            .placeholder(defaultAvatar)
+                            .error(defaultAvatar)
                             .diskCacheStrategy(DiskCacheStrategy.NONE)
                             .transform(CenterCrop())
                             .into(imageView)
@@ -259,9 +259,10 @@ fun ProfilePicture(
                         contentDescription = displayName
                         scaleType = ImageView.ScaleType.CENTER_CROP
                     }
+                    val defaultAvatar = setupDefaultProfileView()
                     glide.load(signalProfilePicture)
-                        .placeholder(unknownRecipientDrawable)
-                        .error(setupDefaultProfileView())
+                        .placeholder(defaultAvatar)
+                        .error(defaultAvatar)
                         .diskCacheStrategy(DiskCacheStrategy.NONE)
                         .transform(CenterCrop())
                         .into(imageView)
@@ -293,7 +294,7 @@ fun ProfilePicture(
         if (status) {
             glide
                 .load(placeholder)
-                .placeholder(unknownRecipientDrawable)
+                .placeholder(placeholder)
                 .diskCacheStrategy(DiskCacheStrategy.NONE).transform(
                     CenterInside()
                 )

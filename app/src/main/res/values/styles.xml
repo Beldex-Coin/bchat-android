@@ -11,13 +11,50 @@
     <style name="Widget.Bchat.ActionBar.Flat">
         <item name="android:elevation">0dp</item>
         <item name="elevation">0dp</item>
+        <item name="height">50dp</item>
+        <item name="titleTextStyle">@style/TextAppearance.Bchat.RevampToolbarTitle</item>
         <item name="android:background">@drawable/actionbar_flat_background</item>
         <item name="background">@drawable/actionbar_flat_background</item>
     </style>
 
     <style name="Widget.Bchat.Toolbar.Flat" parent="Widget.AppCompat.Toolbar">
         <item name="contentInsetStartWithNavigation">0dp</item>
-        <item name="titleMarginStart">4dp</item>
+        <item name="titleMarginStart">6dp</item>
+        <item name="android:minHeight">50dp</item>
+        <item name="maxButtonHeight">50dp</item>
+        <item name="titleTextAppearance">@style/TextAppearance.Bchat.RevampToolbarTitle</item>
+    </style>
+
+    <style name="Widget.Bchat.ScreenHeader" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">50dp</item>
+        <item name="android:background">@drawable/actionbar_flat_background</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingEnd">12dp</item>
+    </style>
+
+    <style name="Widget.Bchat.ScreenHeader.Back" parent="">
+        <item name="android:layout_width">40dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">10dp</item>
+        <item name="android:scaleType">centerInside</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="srcCompat">@drawable/ic_back_arrow</item>
+    </style>
+
+    <style name="Widget.Bchat.ScreenHeader.Title" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:fontFamily">@font/open_sans_regular</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textColor">@color/chat_header_title</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:includeFontPadding">false</item>
     </style>
 
     <style name="Widget.Bchat.Toolbar.Button.Navigation.Flat" parent="Widget.AppCompat.Toolbar.Button.Navigation">
@@ -1194,12 +1231,11 @@
     <style name="ThemeOverlay.Bchat.ChatToolbar" parent="">
         <item name="toolbarNavigationButtonStyle">@style/Widget.Bchat.ChatToolbar.Nav</item>
     </style>
-    <style name="Widget.Bchat.EditGroupToolbar.Nav" parent="Widget.AppCompat.Toolbar.Button.Navigation">
-        <item name="android:minHeight">46dp</item>
-        <item name="android:minWidth">46dp</item>
+    <style name="Widget.Bchat.EditGroupToolbar.Nav" parent="Widget.Bchat.Toolbar.Button.Navigation.Flat">
+        <item name="android:minHeight">50dp</item>
     </style>
     <style name="Widget.Bchat.EditGroupToolbar.Action" parent="Widget.AppCompat.ActionButton">
-        <item name="android:minHeight">46dp</item>
+        <item name="android:minHeight">50dp</item>
     </style>
     <style name="ThemeOverlay.Bchat.EditGroupToolbar" parent="">
         <item name="toolbarNavigationButtonStyle">@style/Widget.Bchat.EditGroupToolbar.Nav</item>

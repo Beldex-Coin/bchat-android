@@ -138,6 +138,8 @@ fun ConversationListView(
         return
     }
 
+    var menuThreadId by remember { mutableStateOf<Long?>(null) }
+
     LazyColumn(
         verticalArrangement = Arrangement.spacedBy(2.dp),
         modifier = modifier.fillMaxSize()
@@ -148,6 +150,9 @@ fun ConversationListView(
                 isTyping = typingThreadIds.contains(thread.threadId),
                 glide = glide,
                 isSecretGroupActive = isSecretGroupActive(thread),
+                showMenu = menuThreadId == thread.threadId,
+                onShowMenu = { if (menuThreadId == null) menuThreadId = thread.threadId },
+                onHideMenu = { if (menuThreadId == thread.threadId) menuThreadId = null },
                 onClick = { onClick(thread) },
                 onAction = { action -> onAction(thread, action) },
                 onSwipeDelete = { onSwipeDelete(thread) }
@@ -163,6 +168,9 @@ private fun ConversationRow(
     isTyping: Boolean,
     glide: RequestManager,
     isSecretGroupActive: Boolean,
+    showMenu: Boolean,
+    onShowMenu: () -> Unit,
+    onHideMenu: () -> Unit,
     onClick: () -> Unit,
     onAction: (ConversationRowAction) -> Unit,
     onSwipeDelete: () -> Unit
@@ -202,7 +210,6 @@ private fun ConversationRow(
             }
         }
     ) {
-        var showMenu by remember { mutableStateOf(false) }
         val context = LocalContext.current
 
         Box(
@@ -212,7 +219,7 @@ private fun ConversationRow(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
                     onClick = onClick,
-                    onLongClick = { showMenu = true }
+                    onLongClick = onShowMenu
                 )
         ) {
             AndroidView(
@@ -239,7 +246,7 @@ private fun ConversationRow(
 
                     DropdownMenu(
                         expanded = showMenu,
-                        onDismissRequest = { showMenu = false },
+                        onDismissRequest = onHideMenu,
                         offset = DpOffset(x = 104.dp, y = 0.dp),
                         containerColor = MaterialTheme.appColors.selectedItemBackground.copy(alpha = 0.95f),
                         border = BorderStroke(1.dp, MaterialTheme.appColors.optionBorder),
@@ -254,7 +261,7 @@ private fun ConversationRow(
                                 label = stringResource(item.labelRes),
                                 destructive = item.action == ConversationRowAction.Delete,
                                 onClick = {
-                                    showMenu = false
+                                    onHideMenu()
                                     onAction(item.action)
                                 }
                             )

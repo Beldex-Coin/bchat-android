@@ -1403,7 +1403,7 @@ Your wallet password can be used to access your wallet within BChat and authenti
     <string name="copy_your_recovery_seed">복구 시드를 복사하여 안전하게 보관하세요</string>
     <string name="copy_seed">시드 복사</string>
     <string name="menu">메뉴</string>
-    <string name="version_name">BChat v%s</string>
+    <string name="version_name">v%s</string>
     <string name="dialog_title_send_failed">Create Transaction Error</string>
     <string name="title_for_beldex_address_or_name">Beldex address or BNS name</string>
     <string name="hint_for_enter_beldex_address_or_name">Enter Address or BNS name</string>

@@ -1,23 +1,27 @@
 package io.beldex.bchat.onboarding.ui
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.border
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -54,20 +58,32 @@ fun OnboardingTopBar(
     modifier: Modifier = Modifier,
     actions: @Composable RowScope.() -> Unit = {}
 ) {
+    val lineColor = MaterialTheme.appColors.callTopBarBorder
     Row(
         modifier = modifier
             .fillMaxWidth()
             .height(50.dp)
-            .background(MaterialTheme.appColors.backgroundColor)
-            .border(BorderStroke(1.dp, MaterialTheme.appColors.userDetailsCancelBackground))
-            .padding(horizontal = 12.dp),
+            .background(MaterialTheme.appColors.messageRequestItemBackground)
+            .drawBehind {
+                val line = 1.dp.toPx()
+                drawRect(lineColor, Offset.Zero, Size(size.width, line))
+                drawRect(lineColor, Offset(0f, size.height - line), Size(size.width, line))
+            }
+            .padding(end = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        IconButton(onClick = onBackClick) {
+        Box(
+            contentAlignment = Alignment.CenterStart,
+            modifier = Modifier
+                .fillMaxHeight()
+                .clickable(onClick = onBackClick)
+                .padding(start = 12.dp, end = 10.dp)
+        ) {
             Icon(
-                painter = painterResource(id = R.drawable.ic_arrow_left_24),
+                painter = painterResource(id = R.drawable.ic_back_arrow),
                 contentDescription = null,
-                tint = MaterialTheme.appColors.editTextColor
+                tint = MaterialTheme.appColors.editTextColor,
+                modifier = Modifier.size(18.dp)
             )
         }
         Text(

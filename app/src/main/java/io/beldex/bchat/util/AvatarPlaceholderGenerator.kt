@@ -11,6 +11,7 @@ import java.security.MessageDigest
 import java.util.*
 import android.content.res.Configuration
 import android.graphics.Path
+import com.beldex.libbchat.utilities.GroupUtil
 import io.beldex.bchat.compose_utils.AVATAR_NOTCH_FRACTION
 
 object AvatarPlaceholderGenerator {
@@ -53,11 +54,27 @@ object AvatarPlaceholderGenerator {
             moveTo(0f, 0f); lineTo(size - cut, 0f); lineTo(size, cut); lineTo(size, size); lineTo(0f, size); close()
         }
         canvas.drawPath(shape, paint)
+        val contentColor = if (isDark) 0xFF8D8D8D.toInt() else 0xFF737373.toInt()
+        if (GroupUtil.isClosedGroup(hashString)) {
+            val borderWidth = context.resources.displayMetrics.density
+            val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE
+                strokeWidth = borderWidth
+                color = if (isDark) 0xFF444444.toInt() else 0xFFC4C4C4.toInt()
+            }
+            val inset = borderWidth / 2
+            val insetCut = cut - inset
+            val border = Path().apply {
+                moveTo(inset, inset); lineTo(size - inset - insetCut, inset); lineTo(size - inset, inset + insetCut)
+                lineTo(size - inset, size - inset); lineTo(inset, size - inset); close()
+            }
+            canvas.drawPath(border, borderPaint)
+        }
         // Draw text
         val textPaint = TextPaint(Paint.ANTI_ALIAS_FLAG)
         textPaint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.NORMAL)
         textPaint.textSize = pixelSize * 0.5f
-        textPaint.color = if (isDark) 0xFF8D8D8D.toInt() else 0xFF737373.toInt()
+        textPaint.color = contentColor
         val textBounds = Rect()
         textPaint.getTextBounds(labelText, 0, labelText.length, textBounds)
         val textX = (canvas.width - textBounds.width()) / 2.0f

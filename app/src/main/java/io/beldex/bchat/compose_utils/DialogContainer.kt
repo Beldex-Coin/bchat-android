@@ -202,7 +202,8 @@ fun DialogCancelButton(
     fontFamily: FontFamily = OpenSans,
     textColor: Color = MaterialTheme.appColors.editTextColor,
     icon: Painter? = null,
-    borderColor: Color = MaterialTheme.appColors.dialogNegativeButtonBorder
+    borderColor: Color = MaterialTheme.appColors.dialogNegativeButtonBorder,
+    labelColor: Color = MaterialTheme.appColors.dialogNegativeButtonText
 ) {
     PrimaryButton(
         onClick = onClick,
@@ -217,7 +218,7 @@ fun DialogCancelButton(
             androidx.compose.material3.Icon(painter = icon, contentDescription = null, tint = textColor, modifier = Modifier.size(16.dp))
             Spacer(modifier = Modifier.width(8.dp))
         }
-        Text(text = text, fontFamily = fontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = MaterialTheme.appColors.dialogNegativeButtonText)
+        Text(text = text, fontFamily = fontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = labelColor)
     }
 }
 
@@ -341,6 +342,8 @@ fun PopupBody(
                     onClick = onMiddle,
                     fontFamily = RobotoMono,
                     textColor = MaterialTheme.appColors.editTextColor,
+                    // Figma: the middle action (e.g. Copy) label is the main text colour, like its icon.
+                    labelColor = MaterialTheme.appColors.editTextColor,
                     icon = middleIcon,
                     modifier = Modifier.weight(1f)
                 )

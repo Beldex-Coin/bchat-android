@@ -4,7 +4,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -53,6 +52,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.beldex.bchat.R
+import io.beldex.bchat.onboarding.ui.OnboardingTopBar
 import io.beldex.bchat.compose_utils.NotchedAvatarShape
 import io.beldex.bchat.compose_utils.OpenSans
 import io.beldex.bchat.compose_utils.ProfilePictureComponent
@@ -81,35 +81,10 @@ fun ForwardMessageScreen(
     val hintColor = colorResource(R.color.chat_input_hint)              // #737373 / #8D8D8D
 
     Column(modifier = modifier.fillMaxSize().imePadding()) {
-        // Header (Figma 7546:9877): back + "Forward", #0B0B0B / #F0F0F0 bar with a bottom border.
-        val headerBorder = colorResource(R.color.chat_header_border)
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(46.dp)
-                .background(colorResource(R.color.chat_header_background))
-                .drawBehind {
-                    drawRect(headerBorder, Offset(0f, size.height - 1.dp.toPx()), Size(size.width, 1.dp.toPx()))
-                }
-                .padding(horizontal = 12.dp)
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_back),
-                contentDescription = stringResource(R.string.back),
-                tint = textPrimary,
-                modifier = Modifier
-                    .size(24.dp)
-                    .clickable(remember { MutableInteractionSource() }, null, onClick = onBack)
-            )
-            Spacer(Modifier.width(8.dp))
-            Text(
-                text = stringResource(R.string.media_preview__forward_title),
-                fontFamily = OpenSans,
-                fontSize = 16.sp,
-                color = textPrimary
-            )
-        }
+        OnboardingTopBar(
+            title = stringResource(R.string.media_preview__forward_title),
+            onBackClick = onBack
+        )
 
         // Search (Figma 7546:9938): 60dp, #111111 / #FFFFFF at 50% with top + bottom hairlines.
         val searchBorder = colorResource(R.color.contact_card_inner_bar)

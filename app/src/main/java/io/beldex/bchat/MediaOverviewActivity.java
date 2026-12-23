@@ -112,7 +112,7 @@ public class MediaOverviewActivity extends PassphraseRequiredActionBarActivity {
     setContentView(R.layout.media_overview_activity);
     initializeResources();
     initializeToolbar();
-    WindowInsetsUtil.INSTANCE.applyTopInset(this.toolbar);
+    WindowInsetsUtil.INSTANCE.applyTopInset(findViewById(R.id.overview_toolbar_container));
 
     this.viewPager.setAdapter(new MediaOverviewPagerAdapter(getSupportFragmentManager()));
     this.tabLayout.setupWithViewPager(viewPager);
@@ -178,7 +178,7 @@ public class MediaOverviewActivity extends PassphraseRequiredActionBarActivity {
   @Override
   public void onConfigurationChanged(Configuration newConfig) {
     super.onConfigurationChanged(newConfig);
-    WindowInsetsUtil.INSTANCE.applyTopInset(this.toolbar);
+    WindowInsetsUtil.INSTANCE.applyTopInset(findViewById(R.id.overview_toolbar_container));
   }
 
   private void initializeResources() {

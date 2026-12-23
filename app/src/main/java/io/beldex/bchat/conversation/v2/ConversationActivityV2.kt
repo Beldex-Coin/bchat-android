@@ -248,6 +248,7 @@ class ConversationActivityV2 : BaseAppCompatActivity(), InputBarDelegate,
     private var unreadCount = 0
     private var isLockViewExpanded = false
     private var isShowingAttachmentOptions = false
+    private var isDismissingAttachmentOptions = false
     private var emojiLastClickTime: Long = 0
     private var isNetworkAvailable = true
     private var isAudioPlaying = false
@@ -339,7 +340,16 @@ class ConversationActivityV2 : BaseAppCompatActivity(), InputBarDelegate,
         AttachmentManager(this, this)
     }
     private val isScrolledToBottom : Boolean
-        get()=binding.conversationRecyclerView.isScrolledToBottom
+        get() {
+            val recyclerView = binding.conversationRecyclerView
+            val layoutManager = recyclerView.layoutManager as? LinearLayoutManager
+                ?: return recyclerView.isScrolledToBottom
+            val itemCount = layoutManager.itemCount
+            if (itemCount == 0) return true
+            val newestPosition = if (layoutManager.reverseLayout) 0 else itemCount - 1
+            val newestRow = layoutManager.findViewByPosition(newestPosition) ?: return false
+            return newestRow.bottom <= recyclerView.height - recyclerView.paddingBottom + 1
+        }
 
     // -------------------- Mentions -----------------------
     private val mentions = mutableListOf<Mention>()
@@ -771,6 +781,9 @@ class ConversationActivityV2 : BaseAppCompatActivity(), InputBarDelegate,
         showOrHideInputIfNeeded()
 
         // ---------- Scroll to bottom ----------
+        binding.conversationRecyclerView.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            if (!binding.reactionsShade.isVisible) showScrollToBottomButtonIfApplicable()
+        }
         binding.scrollToBottomButton.setOnClickListener {
 
             val layoutManager =
@@ -1988,6 +2001,10 @@ class ConversationActivityV2 : BaseAppCompatActivity(), InputBarDelegate,
         contacts: List<ContactModel> = emptyList()
     ) {
         val recipient = viewModel.recipient.value ?: return
+        if (!isSecretGroupIsActive()) {
+            showOrHideInputIfNeeded()
+            return
+        }
 
         binding.conversationRecyclerView.scrollToPosition(0)
 
@@ -2642,6 +2659,10 @@ class ConversationActivityV2 : BaseAppCompatActivity(), InputBarDelegate,
 
     private fun sendTextOnlyMessage(hasPermissionToSendSeed : Boolean=false) {
         val recipient=viewModel.recipient.value ?: return
+        if (!isSecretGroupIsActive()) {
+            showOrHideInputIfNeeded()
+            return
+        }
         //New Line v32
         processMessageRequestApproval().let { conversationApprovalJob = it }
 
@@ -3845,8 +3866,8 @@ class ConversationActivityV2 : BaseAppCompatActivity(), InputBarDelegate,
     }
 
     override fun onLoadFinished(loader : Loader<Cursor>, cursor : Cursor?) {
-        // A left secret group's messages are deleted once the leave is sent; hide them straight away.
-        adapter.changeCursor(if (isSecretGroupIsActive()) cursor else null)
+        adapter.changeCursor(cursor)
+        showOrHideInputIfNeeded()
         if (cursor != null) {
             val messageTimestamp=messageToScrollTimestamp.getAndSet(-1)
             val author=messageToScrollAuthor.getAndSet(null)
@@ -4310,7 +4331,8 @@ class ConversationActivityV2 : BaseAppCompatActivity(), InputBarDelegate,
         bottomSheetDialogFragment : BottomSheetDialogFragment,
         tag : String?
     ) {
-        bottomSheetDialogFragment.show(supportFragmentManager,tag)
+        if (tag != null && supportFragmentManager.findFragmentByTag(tag) != null) return
+        bottomSheetDialogFragment.showNow(supportFragmentManager,tag)
     }
 
     override fun showBottomSheetDialogWithBundle(
@@ -4323,11 +4345,30 @@ class ConversationActivityV2 : BaseAppCompatActivity(), InputBarDelegate,
     }
 
     override fun dispatchTouchEvent(event : MotionEvent?) : Boolean {
-        if (event != null) {
-            dispatchTouchEvents(event)
+        if (event == null) return super.dispatchTouchEvent(event)
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+            val attachButton = binding.inputBar.findViewById<View>(R.id.attachmentsButtonContainer)
+            isDismissingAttachmentOptions = isShowingAttachmentOptions &&
+                !binding.attachmentContainer.containsTouch(event) &&
+                attachButton?.containsTouch(event) != true
         }
-        return super.dispatchTouchEvent(event)
+        dispatchTouchEvents(event)
+        val handled = super.dispatchTouchEvent(event)
+        if (isDismissingAttachmentOptions &&
+            (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL)) {
+            isDismissingAttachmentOptions = false
+            if (isShowingAttachmentOptions) hideAttachmentContainer()
         }
+        return handled
+    }
+
+    private fun View.containsTouch(event : MotionEvent) : Boolean {
+        if (!isShown) return false
+        val location = IntArray(2)
+        getLocationOnScreen(location)
+        return event.rawX >= location[0] && event.rawX < location[0] + width &&
+            event.rawY >= location[1] && event.rawY < location[1] + height
+    }
 
     private fun dispatchTouchEvents(event : MotionEvent) {
         reactionDelegate.applyTouchEvent(event)

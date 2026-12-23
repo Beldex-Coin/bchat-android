@@ -96,7 +96,7 @@ fun LandingScreen(
                         text = part,
                         color = MaterialTheme.appColors.onboardingHeadlineColor,
                         fontFamily = OpenSans,
-                        fontWeight = FontWeight.ExtraBold,
+                        fontWeight = FontWeight.SemiBold,
                         fontSize = 28.sp,
                         lineHeight = 34.sp,
                         modifier = Modifier.padding(top = if (index == 0) 44.dp else 12.dp)

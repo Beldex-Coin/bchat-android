@@ -325,4 +325,5 @@
     <color name="chat_input_selection_highlight">#078720</color>
     <color name="important_icon_background">#111119</color>
     <color name="important_icon_outline">#F0AF13</color>
+    <color name="media_tab_strip_background">#4D000000</color>
 </resources>

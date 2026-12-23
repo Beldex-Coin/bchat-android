@@ -1249,6 +1249,7 @@ class HomeActivity : PassphraseRequiredActionBarActivity(), SeedReminderViewDele
     }
 
     private fun deleteConversation(thread: ThreadRecord, position : Int) {
+        if (supportFragmentManager.findFragmentByTag(ConversationActionDialog.TAG) != null) return
         val recipient = thread.recipient
         val message = if (recipient.isGroupRecipient) {
             val group = groupDb.getGroup(recipient.address.toString()).orNull()
@@ -1271,7 +1272,7 @@ class HomeActivity : PassphraseRequiredActionBarActivity(), SeedReminderViewDele
             }
             setListener(this@HomeActivity)
         }
-        deleteConversation.show(supportFragmentManager, ConversationActionDialog.TAG)
+        deleteConversation.showNow(supportFragmentManager, ConversationActionDialog.TAG)
     }
 
     private fun archiveConversation(thread : ThreadRecord){

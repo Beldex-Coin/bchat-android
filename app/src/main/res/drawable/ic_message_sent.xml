@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma "Status / Read" double tick in grey #737373: sent, not read yet. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="13dp"
+    android:height="13dp"
+    android:viewportWidth="13"
+    android:viewportHeight="13">
+    <path android:fillColor="#737373" android:pathData="M11.728,2.5L11.495,2.851L7.287,9.177L4.27,6.165L3.971,5.867L3.375,6.465L3.674,6.763L7.421,10.501L12.197,3.318L12.431,2.967L11.728,2.5ZM8.353,2.505L5.695,6.5L6.304,7.108L9.056,2.974L8.353,2.505ZM0.596,5.867L0,6.465L4.046,10.501L4.947,9.146L4.34,8.536L3.914,9.177L0.596,5.867Z" />
+</vector>

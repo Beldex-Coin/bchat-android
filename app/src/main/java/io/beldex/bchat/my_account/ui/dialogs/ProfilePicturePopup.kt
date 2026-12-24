@@ -165,11 +165,15 @@ fun ProfilePicturePopup(
                     contentPadding = PaddingValues(0.dp),
                     modifier = Modifier.weight(1.13f).height(52.dp)
                 ) {
+                    // Centred so a label that wraps on a narrow screen or in another language stays aligned.
                     Text(
                         text = stringResource(id = R.string.activity_settings_remove),
                         fontFamily = OpenSans,
                         fontWeight = FontWeight.Normal,
-                        fontSize = 14.sp
+                        fontSize = 14.sp,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
+                        modifier = Modifier.padding(horizontal = 8.dp)
                     )
                 }
 
@@ -186,7 +190,10 @@ fun ProfilePicturePopup(
                         text = stringResource(id = R.string.save),
                         fontFamily = OpenSans,
                         fontWeight = FontWeight.Normal,
-                        fontSize = 14.sp
+                        fontSize = 14.sp,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
+                        modifier = Modifier.padding(horizontal = 8.dp)
                     )
                 }
             }

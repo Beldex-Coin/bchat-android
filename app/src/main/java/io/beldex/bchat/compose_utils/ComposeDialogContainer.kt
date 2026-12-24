@@ -61,13 +61,21 @@ class ComposeDialogContainer(
 
     override fun onStart() {
         super.onStart()
-        val isLandscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-        if (isLandscape) {
-            dialog?.window?.setLayout(
-                (resources.displayMetrics.widthPixels * 0.55).toInt(),
-                WindowManager.LayoutParams.WRAP_CONTENT
-            )
-        }
+        applyWindowSize(resources.configuration)
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        applyWindowSize(newConfig)
+    }
+
+    private fun applyWindowSize(config: Configuration) {
+        val isLandscape = config.orientation == Configuration.ORIENTATION_LANDSCAPE
+        val widthPx = (config.screenWidthDp * resources.displayMetrics.density).toInt()
+        dialog?.window?.setLayout(
+            if (isLandscape) (widthPx * 0.55).toInt() else WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.WRAP_CONTENT
+        )
     }
 
     override fun onCreateView(

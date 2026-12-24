@@ -36,7 +36,6 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -46,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.beldex.libbchat.utilities.recipients.Recipient
 import io.beldex.bchat.R
+import io.beldex.bchat.compose_utils.rememberScreenShape
 import io.beldex.bchat.compose_utils.BChatDimens
 import io.beldex.bchat.compose_utils.BChatTheme
 import io.beldex.bchat.compose_utils.DialogCancelButton
@@ -78,7 +78,7 @@ fun BlockedContactScreen(
     var showConfirmationDialog by remember {
         mutableStateOf(false)
     }
-    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val isLandscape = rememberScreenShape().isLandscape
     if (showConfirmationDialog) {
         DialogContainer(
             dismissOnBackPress = true,

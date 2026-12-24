@@ -195,9 +195,9 @@ fun RecoverySeedView(
                 Spacer(modifier = Modifier.width(6.dp))
 
                 Icon(
-                    painter = painterResource(id = R.drawable.ic_copy),
+                    painter = painterResource(id = R.drawable.ic_copy_seed),
                     contentDescription = "",
-                    tint = MaterialTheme.appColors.userDetailsConfirmBackground,
+                    tint = MaterialTheme.appColors.primaryButtonColor,
                     modifier = Modifier
                         .size(12.dp)
                 )

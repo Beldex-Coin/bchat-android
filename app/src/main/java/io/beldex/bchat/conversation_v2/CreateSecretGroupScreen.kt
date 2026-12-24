@@ -72,6 +72,10 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
 import io.beldex.bchat.compose_utils.BChatLoader
 import io.beldex.bchat.util.CustomCheckBox
+import io.beldex.bchat.compose_utils.rememberScreenShape
+import androidx.compose.runtime.key
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 
 @Composable
 fun CreateSecretGroup(
@@ -84,6 +88,7 @@ fun CreateSecretGroup(
     onCreateClick: (String) -> Unit
 ) {
     var groupName by remember { mutableStateOf("") }
+    val isLandscape = rememberScreenShape().isLandscape
     val keyboardController = LocalSoftwareKeyboardController.current
     val showLoader = isLoading
     val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.load_animation))
@@ -103,74 +108,53 @@ fun CreateSecretGroup(
             .fillMaxSize()
             .padding(WindowInsets.ime.asPaddingValues())
     ) {
-        Column(modifier = Modifier.fillMaxSize()) {
+        val nameField: @Composable () -> Unit = {
+            GroupNameField(
+                groupName = groupName,
+                onGroupNameChange = { groupName = it },
+                showLoader = showLoader
+            )
+        }
+        val searchField: @Composable () -> Unit = {
+            SearchField(
+                searchQuery = searchQuery,
+                onSearchQueryChange = { onEvent(SecretGroupEvents.SearchQueryChanged(it)) },
+                showLoader = showLoader
+            )
+        }
+        val emptyContacts: @Composable (Modifier) -> Unit = { modifier ->
             Column(
-                modifier = Modifier.weight(1f)
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = modifier,
+                verticalArrangement = Arrangement.Center
             ) {
-                GroupNameField(
-                    groupName = groupName,
-                    onGroupNameChange = { groupName = it },
-                    showLoader = showLoader
+                Image(
+                    painter = painterResource(R.drawable.no_contacts_empty_state),
+                    contentDescription = null,
+                    modifier = Modifier.size(width = 202.03.dp, height = 81.445.dp)
                 )
-                // Figma: search + contact list live inside one hairline container under the name field.
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f)
-                        .padding(horizontal = 16.dp, vertical = 8.dp)
-                        .border(1.dp, MaterialTheme.appColors.pinBoxInactiveBorder)
-                        .padding(12.dp)
-                ) {
-                SearchField(
-                    searchQuery = searchQuery,
-                    onSearchQueryChange = { onEvent(SecretGroupEvents.SearchQueryChanged(it)) },
-                    showLoader = showLoader
+                Spacer(modifier = Modifier.height(16.dp))
+                Text(
+                    text = stringResource(R.string.no_contacts_yet),
+                    fontFamily = RobotoMono,
+                    color = Color(0xFF555555),
+                    fontSize = 13.5.sp,
+                    textAlign = TextAlign.Center
                 )
-                Spacer(modifier = Modifier.height(6.dp))
-                if (contacts.isEmpty()) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f),
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        Image(
-                            painter = painterResource(R.drawable.no_contacts_empty_state),
-                            contentDescription = null,
-                            modifier = Modifier.size(width = 202.03.dp, height = 81.445.dp)
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Text(
-                            text = stringResource(R.string.no_contacts_yet),
-                            fontFamily = RobotoMono,
-                            color = Color(0xFF555555),
-                            fontSize = 13.5.sp,
-                            textAlign = TextAlign.Center
-                        )
-                    }
-                } else {
-                    // Only the contact list scrolls; the name field and search stay put (N22).
-                    LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f)) {
-                        items(
-                            count = contacts.size,
-                            key = { index -> contacts[index].address.toString() }
-                        ) { index ->
-                            val recipient = contacts[index]
-                            GroupContact(
-                                recipient = recipient,
-                                isSelected = selectedContact.contains(recipient.address.toString()),
-                                onSelectionChanged = { contact, isSelected ->
-                                    onEvent(SecretGroupEvents.RecipientSelectionChanged(contact, isSelected))
-                                },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                            )
-                        }
-                    }
-                }
-                }
             }
+        }
+        val contactRow: @Composable (Recipient) -> Unit = { recipient ->
+            GroupContact(
+                recipient = recipient,
+                isSelected = selectedContact.contains(recipient.address.toString()),
+                onSelectionChanged = { contact, isSelected ->
+                    onEvent(SecretGroupEvents.RecipientSelectionChanged(contact, isSelected))
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+            )
+        }
+        val createButton: @Composable () -> Unit = {
             CreateGroupButton(
                 groupName = groupName,
                 isButtonEnabled = isCreateEnabled,
@@ -179,6 +163,59 @@ fun CreateSecretGroup(
                     onCreateClick(groupName)
                 }
             )
+        }
+        val containerModifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .border(1.dp, MaterialTheme.appColors.pinBoxInactiveBorder)
+            .padding(12.dp)
+
+        if (isLandscape) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+            ) {
+                nameField()
+                Column(modifier = containerModifier) {
+                    searchField()
+                    Spacer(modifier = Modifier.height(6.dp))
+                    if (contacts.isEmpty()) {
+                        emptyContacts(Modifier.fillMaxWidth().padding(vertical = 24.dp))
+                    } else {
+                        contacts.forEach { recipient ->
+                            key(recipient.address.toString()) { contactRow(recipient) }
+                        }
+                    }
+                }
+                createButton()
+            }
+        } else {
+            Column(modifier = Modifier.fillMaxSize()) {
+                Column(
+                    modifier = Modifier.weight(1f)
+                ) {
+                    nameField()
+                    Column(modifier = containerModifier.weight(1f)) {
+                        searchField()
+                        Spacer(modifier = Modifier.height(6.dp))
+                        if (contacts.isEmpty()) {
+                            emptyContacts(Modifier.fillMaxWidth().weight(1f))
+                        } else {
+                            // Only the contact list scrolls; the name field and search stay put (N22).
+                            LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                                items(
+                                    count = contacts.size,
+                                    key = { index -> contacts[index].address.toString() }
+                                ) { index ->
+                                    contactRow(contacts[index])
+                                }
+                            }
+                        }
+                    }
+                }
+                createButton()
+            }
         }
 
         if (showLoader) {
@@ -213,6 +250,14 @@ private fun GroupNameField(
                     fontWeight = FontWeight.Light,
                     fontSize = 12.sp,
                     color = MaterialTheme.appColors.onboardingInputHint
+                )
+            },
+            leadingIcon = {
+                Icon(
+                    painter = painterResource(R.drawable.ic_secret_group_users),
+                    contentDescription = null,
+                    tint = MaterialTheme.appColors.onboardingBodyColor,
+                    modifier = Modifier.size(width = 20.dp, height = 15.dp)
                 )
             },
             onValueChange = onGroupNameChange,

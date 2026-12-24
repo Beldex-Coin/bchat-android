@@ -63,6 +63,15 @@ class ScanQRCodeFragment : Fragment() {
             ContextCompat.getColor(requireContext(), R.color.home_row_background),
             ContextCompat.getColor(requireContext(), R.color.rounded_indicator)
         )
+        // Centre the scan card in the space the upload button and explanation leave free.
+        binding.scanBottomPanel.addOnLayoutChangeListener { panel, _, _, _, _, _, _, _, _ ->
+            val scrim = binding.scanScrim
+            if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
+                scrim.setWindowArea(0f, 0f, panel.left.toFloat(), scrim.height.toFloat())
+            } else {
+                scrim.setWindowArea(0f, 0f, scrim.width.toFloat(), panel.top.toFloat())
+            }
+        }
         binding.uploadFromGalleryLayout.setOnClickListener {
             binding.uploadFromGalleryLayout.isEnabled = false
             val pickIntent = Intent(Intent.ACTION_PICK)

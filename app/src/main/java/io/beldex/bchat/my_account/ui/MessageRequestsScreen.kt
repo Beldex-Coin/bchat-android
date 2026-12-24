@@ -268,8 +268,8 @@ fun MessageRequestItem(
             contentAlignment=Alignment.Center,
             modifier=Modifier
                 .size(32.dp)
-                .background(color=MaterialTheme.appColors.negativeRedButtonBorder.copy(alpha=0.1f), shape=actionShape)
-                .border(1.dp, MaterialTheme.appColors.negativeRedButtonBorder, actionShape)
+                .background(color=MaterialTheme.appColors.negativeRedButton, shape=actionShape)
+                .border(1.dp, MaterialTheme.appColors.negativeRedButton, actionShape)
                 .clickable {
                     deleteRequest(request)
                 }

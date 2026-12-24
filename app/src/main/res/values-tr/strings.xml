@@ -968,7 +968,7 @@
     <string name="beldex_address_clipboard">Beldex Adresiniz panoya kopyalandı</string>
     <string name="message_requests_notification">Yeni bir mesaj isteğiniz var</string>
     <string name="activity_message_requests_title">Mesaj İstekleri</string>
-    <string name="activity_message_request_title">Mesaj İstekleri</string>
+    <string name="activity_message_request_title">Mesaj İsteği</string>
     <string name="message_requests_send_notice">Bu kullanıcıya mesaj gönderirseniz mesaj isteği otomatik olarak kabul edilir ve BChat ID’niz görünür</string>
     <string name="accept">Kabul Et</string>
     <string name="decline">Reddet</string>
@@ -1380,7 +1380,7 @@ Your wallet password can be used to access your wallet within BChat and authenti
     <string name="enter_your_pin">PIN’inizi girin</string>
     <string name="enter_old_pin">Eski PIN’i girin</string>
     <string name="enter_new_pin">Yeni PIN’i girin</string>
-    <string name="re_enter_your_pin">Pin’i tekrar girin</string>
+    <string name="re_enter_your_pin">Yeni PIN’i tekrar girin</string>
     <string name="incorrect_password_entered">Yanlış şifre girildi</string>
     <string name="old_new_password_same">Yeni şifre eski şifre ile aynı olmamalıdır</string>
     <string name="password_does_not_match">Şifreler eşleşmiyor</string>
@@ -1793,4 +1793,5 @@ Your wallet password can be used to access your wallet within BChat and authenti
     <string name="remove_user_from_group_title">Kullanıcı bu gruptan çıkarılsın mı?</string>
     <string name="remove_user_from_group_message">Bu kullanıcıyı bu gruptan çıkarmak istediğinizden emin misiniz?</string>
     <string name="remove_label">Çıkar</string>
+    <string name="check_your_internet_connection">İnternet bağlantınızı kontrol edin</string>
 </resources>

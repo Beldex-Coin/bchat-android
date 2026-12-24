@@ -53,6 +53,7 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -857,6 +858,7 @@ class WebRTCComposeActivity : BaseComponentActivity() {
                                     CallPersonName(displayedName)
                                     Spacer(modifier = Modifier.height(16.dp))
                                     CallStatusText(statusLine)
+                                    if (isShowReConnecting && !isCallEnding) ReconnectingDetails()
                                 }
                             }
                         } else {
@@ -880,6 +882,7 @@ class WebRTCComposeActivity : BaseComponentActivity() {
                                 CallPersonName(displayedName)
                                 Spacer(modifier = Modifier.weight(1f))
                                 CallStatusText(statusLine)
+                                if (isShowReConnecting && !isCallEnding) ReconnectingDetails()
                                 Spacer(modifier = Modifier.height(28.dp))
                             }
                         }
@@ -1183,6 +1186,39 @@ class WebRTCComposeActivity : BaseComponentActivity() {
                 shadow = if (overVideo) Shadow(Color(0x99000000), Offset(0f, 2f), 6f) else null
             )
         )
+    }
+
+    @Composable
+    private fun ReconnectingDetails() {
+        var phase by remember { mutableIntStateOf(0) }
+        LaunchedEffect(Unit) {
+            while (true) {
+                delay(400)
+                phase = (phase + 1) % 3
+            }
+        }
+        val dotColor = MaterialTheme.appColors.userDetailsConfirmBackground
+        val dotAlphas = listOf(1f, 0.6f, 0.3f)
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = stringResource(R.string.check_your_internet_connection),
+                color = MaterialTheme.appColors.onboardingBodyColor,
+                fontFamily = RobotoMono,
+                fontSize = 13.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 4.dp)
+            )
+            Spacer(modifier = Modifier.height(15.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                repeat(3) { index ->
+                    Box(
+                        modifier = Modifier
+                            .size(8.dp)
+                            .background(dotColor.copy(alpha = dotAlphas[(index - phase + 3) % 3]), CircleShape)
+                    )
+                }
+            }
+        }
     }
 
     @Composable

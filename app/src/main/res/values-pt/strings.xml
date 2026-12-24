@@ -969,7 +969,7 @@
     <string name="beldex_address_clipboard">Seu endereço Beldex foi copiado para a área de transferência</string>
     <string name="message_requests_notification">Você tem uma nova solicitação de mensagem</string>
     <string name="activity_message_requests_title">Solicitações de mensagens</string>
-    <string name="activity_message_request_title">Solicitações de Mensagens</string>
+    <string name="activity_message_request_title">Solicitação de Mensagem</string>
     <string name="message_requests_send_notice">Enviar uma mensagem para este usuário aceitará automaticamente a solicitação de mensagem e revelará seu BChat ID</string>
     <string name="accept">Aceitar</string>
     <string name="decline">Recusar</string>
@@ -1381,7 +1381,7 @@ Your wallet password can be used to access your wallet within BChat and authenti
     <string name="enter_your_pin">Digite seu PIN</string>
     <string name="enter_old_pin">Digite o PIN antigo</string>
     <string name="enter_new_pin">Digite o novo PIN</string>
-    <string name="re_enter_your_pin">Digite novamente seu PIN</string>
+    <string name="re_enter_your_pin">Digite novamente o novo PIN</string>
     <string name="incorrect_password_entered">Senha incorreta inserida</string>
     <string name="old_new_password_same">A nova senha não deve ser igual à senha antiga</string>
     <string name="password_does_not_match">As senhas não coincidem</string>
@@ -1798,4 +1798,5 @@ Your wallet password can be used to access your wallet within BChat and authenti
     <string name="remove_user_from_group_title">Remover usuário deste grupo?</string>
     <string name="remove_user_from_group_message">Tem certeza de que deseja remover este usuário deste grupo?</string>
     <string name="remove_label">Remover</string>
+    <string name="check_your_internet_connection">Verifique sua conexão com a internet</string>
 </resources>

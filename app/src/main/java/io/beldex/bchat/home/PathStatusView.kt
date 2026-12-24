@@ -18,15 +18,12 @@ import io.beldex.bchat.R
 import io.beldex.bchat.CheckOnline
 import com.beldex.libbchat.mnode.OnionRequestAPI
 import com.beldex.libbchat.utilities.TextSecurePreferences
-import io.beldex.bchat.util.toPx
 
 class PathStatusView : View {
     private val broadcastReceivers = mutableListOf<BroadcastReceiver>()
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
     @ColorInt var mainColor: Int = 0
         set(newValue) { field = newValue; paint.color = newValue }
-    @ColorInt var bchatShadowColor: Int = 0
-        set(newValue) { field = newValue; paint.setShadowLayer(toPx(8, resources).toFloat(), 0.0f, 0.0f, newValue) }
 
     private val paint: Paint by lazy {
         val result = Paint()
@@ -140,20 +137,11 @@ class PathStatusView : View {
                 !OnionRequestAPI.isOnionRoutingEnabled
         val isConnectedToHops = OnionRequestAPI.selectedHopPaths.isNotEmpty()
 
-        if (!isNetworkAvailable) {
-            setBackgroundResource(R.drawable.paths_building_dot)
-            mainColor = ContextCompat.getColor(context, R.color.clear_red_color)
-            bchatShadowColor = ContextCompat.getColor(context, R.color.clear_red_color)
-
-        } else if (isDirectMode || isConnectedToHops) {
-            setBackgroundResource(R.drawable.accent_dot)
-            mainColor = ContextCompat.getColor(context, R.color.button_green)
-            bchatShadowColor = ContextCompat.getColor(context, R.color.button_green)
-
+        // Figma: a flat dot with no glow, #00BC33 / #078720 when connected and #FF3E3E otherwise.
+        mainColor = if (isNetworkAvailable && (isDirectMode || isConnectedToHops)) {
+            ContextCompat.getColor(context, R.color.rounded_indicator)
         } else {
-            setBackgroundResource(R.drawable.paths_building_dot)
-            mainColor = ContextCompat.getColor(context, R.color.clear_red_color)
-            bchatShadowColor = ContextCompat.getColor(context, R.color.clear_red_color)
+            ContextCompat.getColor(context, R.color.clear_red_color)
         }
 
         invalidate()

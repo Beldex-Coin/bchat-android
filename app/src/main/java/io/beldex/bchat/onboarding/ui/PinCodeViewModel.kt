@@ -79,7 +79,7 @@ class PinCodeViewModel @Inject constructor(
                     it.copy(
                         pinLength = savedPinLength,
                         step = PinCodeSteps.EnterPin,
-                        stepTitle = stringRes(R.string.enter_your_pin)
+                        stepTitle = stringRes(R.string.enter_new_pin)
                     )
                 }
                 PinCodeAction.VerifyPinCode.action -> {
@@ -107,7 +107,7 @@ class PinCodeViewModel @Inject constructor(
                     it.copy(
                         pinLength = savedPinLength,
                         step = PinCodeSteps.EnterPin,
-                        stepTitle = stringRes(R.string.enter_your_pin)
+                        stepTitle = stringRes(R.string.enter_new_pin)
                     )
                 }
                 PinCodeAction.ChangeWalletPin.action -> {

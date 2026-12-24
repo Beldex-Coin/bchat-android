@@ -109,6 +109,12 @@ class VisibleMessageContentView : MaterialCardView {
     // endregion
 
     // region Updating
+    /** Figma (Secret_grp_conversation): the sender's name inside the received bubble; null hides it. */
+    fun setSenderName(name: CharSequence?) {
+        binding.bubbleSenderNameTextView.text = name
+        binding.bubbleSenderNameTextView.isVisible = !name.isNullOrEmpty()
+    }
+
     fun bind(
         message : MessageRecord,
         isStartOfMessageCluster : Boolean,

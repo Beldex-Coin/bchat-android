@@ -2,6 +2,8 @@ package io.beldex.bchat.my_account.ui.dialogs
 
 import androidx.compose.ui.text.AnnotatedString
 import io.beldex.bchat.compose_utils.PopupBody
+import io.beldex.bchat.compose_utils.appColors
+import androidx.compose.material3.MaterialTheme
 import android.content.res.Configuration
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
@@ -31,7 +33,8 @@ fun RequestBlockConfirmationDialog(
             onCancel = onDismissRequest,
             confirmText = actionTitle,
             onConfirm = onConfirmation,
-            destructive = !isAccept
+            destructive = !isAccept,
+            destructiveTextColor = if (isAccept) null else MaterialTheme.appColors.negativeRedButtonBorder
         )
     }
 }
@@ -54,7 +57,8 @@ fun IgnoreRequestDialog(
             onCancel = onBlock,
             confirmText = stringResource(id = R.string.delete),
             onConfirm = onDelete,
-            destructive = true
+            destructive = true,
+            destructiveTextColor = MaterialTheme.appColors.negativeRedButtonBorder
         )
     }
 }

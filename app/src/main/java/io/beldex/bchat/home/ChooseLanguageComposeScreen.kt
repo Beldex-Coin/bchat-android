@@ -241,7 +241,7 @@ private fun LanguageSearchField(
             .padding(horizontal = 18.dp)
     ) {
         Icon(
-            painter = painterResource(id = R.drawable.ic_home_search),
+            painter = painterResource(id = R.drawable.ic_search_contact),
             contentDescription = null,
             tint = MaterialTheme.appColors.onboardingCaptionColor,
             modifier = Modifier.size(14.dp)

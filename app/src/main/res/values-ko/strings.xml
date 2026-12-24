@@ -1367,7 +1367,7 @@ Your wallet password can be used to access your wallet within BChat and authenti
     <string name="enter_your_pin">PIN 입력</string>
     <string name="enter_old_pin">기존 PIN 입력</string>
     <string name="enter_new_pin">새 PIN 입력</string>
-    <string name="re_enter_your_pin">PIN 다시 입력</string>
+    <string name="re_enter_your_pin">새 PIN 다시 입력</string>
     <string name="incorrect_password_entered">잘못된 비밀번호가 입력되었습니다</string>
     <string name="old_new_password_same">새 비밀번호는 기존 비밀번호와 동일할 수 없습니다</string>
     <string name="password_does_not_match">비밀번호가 일치하지 않습니다</string>
@@ -1772,4 +1772,5 @@ Your wallet password can be used to access your wallet within BChat and authenti
     <string name="remove_user_from_group_title">이 그룹에서 사용자를 제거할까요?</string>
     <string name="remove_user_from_group_message">이 사용자를 이 그룹에서 제거하시겠습니까?</string>
     <string name="remove_label">제거</string>
+    <string name="check_your_internet_connection">인터넷 연결을 확인하세요</string>
 </resources>

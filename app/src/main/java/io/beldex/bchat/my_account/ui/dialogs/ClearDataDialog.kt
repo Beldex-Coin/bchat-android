@@ -325,7 +325,7 @@ fun DeleteOption(
             Text(
                 text = description,
                 style = MaterialTheme.typography.labelMedium.copy(
-                    color = MaterialTheme.appColors.clearDataSubTitle,
+                    color = MaterialTheme.appColors.onboardingBodyColor,
                     fontFamily = OpenSans,
                     fontWeight = FontWeight.Normal,
                     fontSize = 14.sp,

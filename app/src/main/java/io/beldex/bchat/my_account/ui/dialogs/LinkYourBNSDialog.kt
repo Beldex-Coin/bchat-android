@@ -2,7 +2,6 @@ package io.beldex.bchat.my_account.ui.dialogs
 
 import io.beldex.bchat.util.BChatToast
 import android.content.Context
-import android.content.res.Configuration
 import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
@@ -46,8 +45,8 @@ import io.beldex.bchat.compose_utils.DialogContainer
 import io.beldex.bchat.compose_utils.appColors
 import io.beldex.bchat.compose_utils.notchedCornerShape
 import io.beldex.bchat.R
+import io.beldex.bchat.compose_utils.rememberScreenShape
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
@@ -129,11 +128,10 @@ fun LinkYourBNSDialog(
                     (bnsName.endsWith(".bdx") || bnsName.endsWith(".BDX"))
         }
 
-        val configuration = LocalConfiguration.current
-        val isLandscape =
-            configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        val screen = rememberScreenShape()
+        val isLandscape = screen.isLandscape
 
-        val dialogMaxHeight = (configuration.screenHeightDp * 0.9f).dp
+        val dialogMaxHeight = (screen.heightDp * 0.9f).dp
         val fieldBorder = when {
             showErrorMessage -> MaterialTheme.appColors.negativeRedButtonBorder
             else -> MaterialTheme.appColors.optionBorder

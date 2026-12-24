@@ -1223,10 +1223,11 @@ fun MyAccountNavHost(
                     }
                 }
             ) {
+                // The container already leaves 12dp under the header (Figma: 13dp), so no extra top padding.
                 ChatSettingsScreen(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(16.dp)
+                        .padding(start = 14.dp, end = 14.dp, bottom = 16.dp)
                 )
             }
         }
@@ -1242,10 +1243,11 @@ fun MyAccountNavHost(
                     }
                 }
             ) {
+                // The container already leaves 12dp under the header (Figma: 11dp), so no extra top padding.
                 PrivacySettingsScreen(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(16.dp)
+                        .padding(start = 14.dp, end = 14.dp, bottom = 16.dp)
                 )
             }
         }

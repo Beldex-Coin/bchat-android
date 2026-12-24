@@ -68,6 +68,7 @@ import io.beldex.bchat.R
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.CardColors
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.unit.Dp
 import io.beldex.bchat.compose_utils.BChatDimens
@@ -186,19 +187,22 @@ private fun PortraitPinCodeScreen(
     isTablet: Boolean
 ) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-    // Tall phones: the free space belongs above the lock icon (Figma), not between keypad and Next.
-    val compact = maxHeight < 700.dp
+    // Figma: the lock sits 61dp under the header and any extra height goes between the keypad and Next.
+    // Height the rest of the screen needs (lock, PIN boxes, caption, digit switch, keypad, Next), so the
+    // gap above the lock only shrinks when the screen is too short for it.
+    val contentHeight = when {
+        state.step == PinCodeSteps.VerifyPin -> if (isTablet) 700.dp else 560.dp
+        else -> if (isTablet) 850.dp else 706.dp
+    }
+    val topGap = (maxHeight - contentHeight).coerceIn(16.dp, 61.dp)
+    val compact = maxHeight < contentHeight + 16.dp
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .fillMaxSize()
             .then(if (compact) Modifier.verticalScroll(rememberScrollState()) else Modifier)
     ) {
-        // Figma: lock sits 61dp under the header. Extra height goes above it on Create/Change PIN,
-        // but the Verify screen starts near the top (more space there looked misaligned).
-        if (!compact && state.step != PinCodeSteps.VerifyPin) Spacer(modifier = Modifier.weight(0.6f))
-        // Verify PIN has no Next button to balance it, so give it the same breathing room under the header (Figma ~68dp).
-        else if (state.step == PinCodeSteps.VerifyPin) Spacer(modifier = Modifier.height(if (compact) 24.dp else 64.dp))
+        Spacer(modifier = Modifier.height(topGap))
         Image(
             painter = painterResource(id = R.drawable.ic_pin_lock),
             colorFilter = if (state.errorText != null) ColorFilter.tint(MaterialTheme.appColors.negativeRedButtonBorder) else null,
@@ -291,7 +295,7 @@ private fun PortraitPinCodeScreen(
                 .padding(horizontal = 48.dp)
         )
 
-        if (!compact && state.step != PinCodeSteps.VerifyPin) Spacer(modifier = Modifier.weight(0.4f)) else if (!compact) Spacer(modifier = Modifier.weight(1f)) else Spacer(modifier = Modifier.height(20.dp))
+        if (!compact) Spacer(modifier = Modifier.weight(1f)) else Spacer(modifier = Modifier.height(20.dp))
 
         if (state.step != PinCodeSteps.VerifyPin) {
             PrimaryButton(
@@ -723,6 +727,7 @@ fun PinCodeScreenPreview2() {
 }
 
 // Revamp_2026 keypad key (Figma 7546:3797): 86x60, top-right and bottom-left corners cut.
+// Dark theme edge is a glass rim (brighter at top-left and bottom-right); light theme is a plain #CCCCCC line.
 @Composable
 private fun PinKeyCard(
     colors: CardColors,
@@ -730,11 +735,16 @@ private fun PinKeyCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val shape = notchedCornerShape(10.dp)
+    val rim = MaterialTheme.appColors.onboardingKeypadKeyBorder
+    val rimDim = MaterialTheme.appColors.onboardingKeypadKeyBorderDim
+    val borderBrush = remember(rim, rimDim) {
+        Brush.linearGradient(0f to rim, 0.35f to rimDim, 0.65f to rimDim, 1f to rim)
+    }
     Column(
         modifier = modifier
             .clip(shape)
             .background(MaterialTheme.appColors.onboardingKeypadKeyBackground, shape)
-            .border(0.5.dp, MaterialTheme.appColors.pinBoxInactiveBorder, shape),
+            .border(1.dp, borderBrush, shape),
         content = content
     )
 }

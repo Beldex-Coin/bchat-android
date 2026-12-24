@@ -147,9 +147,11 @@ fun SettingsItem(
         if (containsSwitch) {
             Spacer(modifier = Modifier.width(8.dp))
 
+            // Figma: the icon stays on the title line, the switch is centred on the row.
             BChatSwitch(
                 checked = isEnabled,
-                onCheckedChange = if (rowEnabled) onSwitchChanged else { _ -> }
+                onCheckedChange = if (rowEnabled) onSwitchChanged else { _ -> },
+                modifier = Modifier.align(Alignment.CenterVertically)
             )
         }
     }

@@ -1398,7 +1398,7 @@ Your wallet password can be used to access your wallet within BChat and authenti
     <string name="enter_your_pin">Enter your PIN</string>
     <string name="enter_old_pin">Enter Old PIN</string>
     <string name="enter_new_pin">Enter New PIN</string>
-    <string name="re_enter_your_pin">Re-Enter your PIN</string>
+    <string name="re_enter_your_pin">Re-enter New PIN</string>
     <string name="incorrect_password_entered">Incorrect password entered</string>
     <string name="old_new_password_same">New password should not be same as old password.</string>
     <string name="password_does_not_match">Password does not match.</string>
@@ -1790,4 +1790,5 @@ Your wallet password can be used to access your wallet within BChat and authenti
     <string name="remove_user_from_group_title">Remove User from this group?</string>
     <string name="remove_user_from_group_message">Are you sure you want to remove this user from this group?</string>
     <string name="remove_label">Remove</string>
+    <string name="check_your_internet_connection">Check your internet connection</string>
 </resources>

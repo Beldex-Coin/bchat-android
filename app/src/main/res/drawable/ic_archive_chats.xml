@@ -1,5 +1,8 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="16dp" android:height="16dp"
-    android:viewportWidth="16" android:viewportHeight="16">
+    android:width="20dp" android:height="20dp"
+    android:viewportWidth="20" android:viewportHeight="20">
+    <!-- 16dp glyph centred in a 20dp box, so it matches the other popup menu icons. -->
+    <group android:translateX="2" android:translateY="2">
     <path android:pathData="M1.78704 0V1.33333H14.2269V0H1.78704ZM0.888889 3.55093V8.88426H0V15.9954H16V8.88426H15.1111V3.55093H0.888889ZM2.22222 4.88426H13.7778V8.88426H9.77778C9.77778 9.86574 8.98148 10.662 8 10.662C7.01852 10.662 6.22222 9.86574 6.22222 8.88426H2.22222V4.88426ZM1.33333 10.2176H5.18981C5.69907 11.2963 6.78704 11.9954 8 11.9954C9.21296 11.9954 10.3009 11.2963 10.8102 10.2176H14.6667V14.662H1.33333V10.2176Z" android:fillColor="#EBEBEB" />
+    </group>
 </vector>

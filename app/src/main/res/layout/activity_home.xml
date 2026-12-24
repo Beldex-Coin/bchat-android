@@ -231,28 +231,9 @@
                     android:layout_height="match_parent">
 
                     <androidx.compose.ui.platform.ComposeView
-                        android:id="@+id/archiveChatCardView"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:layout_marginEnd="8dp" />
-                    <View
-                        android:id="@+id/archiveChatDivider"
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:layout_marginTop="15dp"
-                        android:layout_marginStart="8dp"
-                        android:layout_marginEnd="8dp"
-                        android:visibility="gone"
-                        android:background="@color/divider_line"
-                        android:layout_below="@id/archiveChatCardView"
-                        android:contentDescription="@string/divider" />
-
-                    <androidx.compose.ui.platform.ComposeView
                         android:id="@+id/conversationList"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:layout_below="@id/archiveChatDivider"
                         android:paddingBottom="8dp"/>
 
                     <!--                <io.beldex.bchat.home.NewConversationButtonSetView-->

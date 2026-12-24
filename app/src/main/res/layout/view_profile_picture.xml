@@ -9,7 +9,9 @@
     <RelativeLayout
         android:id="@+id/doubleModeImageViewContainer"
         android:layout_width="@dimen/medium_profile_picture_size"
-        android:layout_height="@dimen/medium_profile_picture_size">
+        android:layout_height="@dimen/medium_profile_picture_size"
+        android:clipChildren="false"
+        android:clipToPadding="false">
 
         <ImageView
             android:id="@+id/doubleModeBackLayer"

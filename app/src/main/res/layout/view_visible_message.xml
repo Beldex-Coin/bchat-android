@@ -64,10 +64,10 @@
 
         <ImageView
             android:id="@+id/moderatorIconImageView"
-            android:layout_width="16dp"
-            android:layout_height="16dp"
-            android:layout_marginEnd="-4dp"
-            android:layout_marginBottom="-4dp"
+            android:layout_width="14dp"
+            android:layout_height="14dp"
+            android:layout_marginEnd="-3dp"
+            android:layout_marginBottom="-3dp"
             android:src="@drawable/ic_crown"
             android:visibility="gone"
             app:layout_constraintBottom_toBottomOf="@+id/profilePictureView"

@@ -836,7 +836,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:fontFamily="@font/open_sans_bold"
-                                android:text="@string/activity_message_requests_title"
+                                android:text="@string/activity_message_request_title"
                                 android:textColor="@color/mr_title"
                                 android:textSize="18sp" />
 

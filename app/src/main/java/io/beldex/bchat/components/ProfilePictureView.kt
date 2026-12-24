@@ -20,6 +20,10 @@ import com.beldex.libbchat.utilities.TextSecurePreferences
 import com.beldex.libbchat.utilities.recipients.Recipient
 import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
+import io.beldex.bchat.compose_utils.SECRET_GROUP_BADGE_ASPECT
+import io.beldex.bchat.compose_utils.SECRET_GROUP_BADGE_LEFT_FRACTION
+import io.beldex.bchat.compose_utils.SECRET_GROUP_BADGE_TOP_FRACTION
+import io.beldex.bchat.compose_utils.SECRET_GROUP_BADGE_WIDTH_FRACTION
 import io.beldex.bchat.compose_utils.SECRET_GROUP_TILE_FRACTION
 import io.beldex.bchat.compose_utils.hasProfilePhoto
 import io.beldex.bchat.dependencies.DatabaseComponent
@@ -144,10 +148,23 @@ class ProfilePictureView @JvmOverloads constructor(
                 binding.doubleModeImageView2.setImageResource(
                     if (showBackLayer) R.drawable.ic_secret_group_default_badge else R.drawable.ic_secret_group_profile
                 )
-                val badgeOverhang = -resources.displayMetrics.density.roundToInt()
+                val density = resources.displayMetrics.density
+                val badgeOverhang = -density.roundToInt()
+                val badgeWidth = (fullSize * SECRET_GROUP_BADGE_WIDTH_FRACTION).roundToInt()
+                val badgeHeight = (badgeWidth * SECRET_GROUP_BADGE_ASPECT).roundToInt()
                 binding.doubleModeImageView2.updateLayoutParams<RelativeLayout.LayoutParams> {
-                    marginEnd = if (showBackLayer) fullSize - tileSize else badgeOverhang
-                    bottomMargin = if (showBackLayer) 0 else badgeOverhang
+                    if (showBackLayer) {
+                        // Figma default avatar: the badge sits on the back layer's bottom-right corner.
+                        width = badgeWidth
+                        height = badgeHeight
+                        marginEnd = fullSize - (fullSize * SECRET_GROUP_BADGE_LEFT_FRACTION).roundToInt() - badgeWidth
+                        bottomMargin = fullSize - (fullSize * SECRET_GROUP_BADGE_TOP_FRACTION).roundToInt() - badgeHeight
+                    } else {
+                        width = (16 * density).roundToInt()
+                        height = (16 * density).roundToInt()
+                        marginEnd = badgeOverhang
+                        bottomMargin = badgeOverhang
+                    }
                 }
                 binding.doubleModeImageView1.updateLayoutParams { width = tileSize; height = tileSize }
                 setProfilePictureIfNeeded(binding.doubleModeImageView1, publicKey, displayName, R.dimen.small_profile_picture_size)

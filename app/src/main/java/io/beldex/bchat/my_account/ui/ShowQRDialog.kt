@@ -1,6 +1,5 @@
 package io.beldex.bchat.my_account.ui
 
-import android.content.res.Configuration
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -31,7 +30,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -46,6 +44,7 @@ import io.beldex.bchat.util.QRCodeUtilities
 import io.beldex.bchat.util.isValidString
 import io.beldex.bchat.util.toPx
 import io.beldex.bchat.R
+import io.beldex.bchat.compose_utils.rememberScreenShape
 import androidx.compose.ui.res.colorResource
 import io.beldex.bchat.compose_utils.BChatDimens
 
@@ -56,8 +55,7 @@ fun ShowQRDialog(
     onShare: () -> Unit,
     onDismissRequest: () -> Unit
 ) {
-    val configuration = LocalConfiguration.current
-    val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val isLandscape = rememberScreenShape().isLandscape
 
     DialogContainer(
         dismissOnBackPress = true,

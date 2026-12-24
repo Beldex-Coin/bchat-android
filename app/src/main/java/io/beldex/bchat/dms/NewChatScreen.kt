@@ -590,6 +590,7 @@ fun NewChatPopUp(
                 DialogCancelButton(
                     text = stringResource(id = R.string.cancel),
                     onClick = { onDismiss() },
+                    labelColor = MaterialTheme.appColors.editTextColor,
                     modifier = Modifier.weight(1f)
                 )
 

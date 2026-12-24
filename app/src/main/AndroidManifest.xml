@@ -141,12 +141,12 @@
         <activity
             android:name=".groups.JoinPublicChatScanQRCodeActivity"
             android:exported="false"
-            android:theme="@style/Theme.Bchat.DayNight.FlatActionBar"
+            android:theme="@style/Theme.TextSecure.DayNight.NoActionBar"
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".dms.PrivateChatScanQRCodeActivity"
             android:exported="false"
-            android:theme="@style/Theme.Bchat.DayNight.FlatActionBar"
+            android:theme="@style/Theme.TextSecure.DayNight.NoActionBar"
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".onboarding.SplashScreenActivity"

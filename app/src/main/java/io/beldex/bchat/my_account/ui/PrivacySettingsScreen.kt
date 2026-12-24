@@ -32,6 +32,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.beldex.libbchat.utilities.TextSecurePreferences
@@ -53,6 +54,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import io.beldex.bchat.compose_utils.BChatDimens
 import io.beldex.bchat.compose_utils.BChatRadioButton
 import io.beldex.bchat.compose_utils.IconConfirmDialog
@@ -128,7 +132,7 @@ fun PrivacySettingsScreen(
     }
 
     Column(modifier = modifier.verticalScroll(rememberScrollState())) {
-        SectionTitle(stringResource(R.string.preferences_app_protection__app_access))
+        SectionTitle(stringResource(R.string.preferences_app_protection__app_access), topPadding = 0.dp)
         SectionCard {
             SettingsItem(
                 settingTitle = stringResource(R.string.preferences__incognito_keyboard),
@@ -147,9 +151,7 @@ fun PrivacySettingsScreen(
             )
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
-
-        SectionTitle(stringResource(R.string.preferences_app_protection__communication))
+        SectionTitle(stringResource(R.string.preferences_app_protection__communication), topPadding = 16.dp)
         SectionCard {
             SettingsItem(
                 settingTitle = stringResource(R.string.preferences__read_receipts),
@@ -240,8 +242,9 @@ fun PrivacySettingsScreen(
     }
 }
 
+/** Figma Settings: title in line with its card, 16dp under the card above, 12dp above its own card. */
 @Composable
-private fun SectionTitle(title: String) {
+private fun SectionTitle(title: String, topPadding: Dp) {
     Text(
         text = title,
         style = MaterialTheme.typography.titleMedium.copy(
@@ -250,7 +253,7 @@ private fun SectionTitle(title: String) {
             fontWeight = FontWeight(600),
             fontSize = 16.sp
         ),
-        modifier = Modifier.padding(16.dp)
+        modifier = Modifier.padding(top = topPadding, bottom = 12.dp)
     )
 }
 
@@ -374,20 +377,35 @@ private fun HopsDialog(selected: Int, onSelect: (Int) -> Unit, onCancel: () -> U
                 ) {
                     BChatRadioButton(selected = isSelected, onClick = { onSelect(option) })
                     Spacer(modifier = Modifier.width(10.dp))
+                    // Figma: only "1 Hop" turns green when selected, "(Default)" stays grey.
+                    val label = hopsLabel(option)
+                    val accentEnd = label.indexOfFirst { it == '(' || it == '（' }.let { if (it < 0) label.length else it }
+                    val selectedColor = MaterialTheme.appColors.primaryButtonColor
+                    val defaultTagColor = MaterialTheme.appColors.onboardingCaptionColor
                     Text(
-                        text = hopsLabel(option),
-                        color = if (isSelected) accent else MaterialTheme.appColors.onboardingBodyColor,
+                        text = buildAnnotatedString {
+                            if (isSelected) {
+                                withStyle(SpanStyle(color = selectedColor)) { append(label.substring(0, accentEnd)) }
+                                withStyle(SpanStyle(color = defaultTagColor)) { append(label.substring(accentEnd)) }
+                            } else {
+                                append(label)
+                            }
+                        },
+                        color = MaterialTheme.appColors.onboardingBodyColor,
                         fontFamily = RobotoMono,
                         fontSize = 16.sp
                     )
                 }
             }
-            Row(modifier = Modifier.padding(top = 4.dp, bottom = 16.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(top = 4.dp, bottom = 16.dp)
+            ) {
                 Icon(
                     imageVector = Icons.Outlined.Info,
                     contentDescription = null,
-                    tint = MaterialTheme.appColors.onboardingBodyColor,
-                    modifier = Modifier.padding(top = 2.dp).size(16.dp)
+                    tint = MaterialTheme.appColors.dialogNegativeButtonText,
+                    modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
@@ -398,7 +416,7 @@ private fun HopsDialog(selected: Int, onSelect: (Int) -> Unit, onCancel: () -> U
                             else -> R.string.hops_three_description
                         }
                     ),
-                    color = MaterialTheme.appColors.onboardingBodyColor,
+                    color = MaterialTheme.appColors.dialogNegativeButtonText,
                     fontFamily = RobotoMono,
                     fontSize = 12.sp,
                     lineHeight = 17.sp
@@ -410,6 +428,7 @@ private fun HopsDialog(selected: Int, onSelect: (Int) -> Unit, onCancel: () -> U
                 fontFamily = RobotoMono,
                 textColor = MaterialTheme.appColors.editTextColor,
                 borderColor = MaterialTheme.appColors.optionBorder,
+                labelColor = MaterialTheme.appColors.editTextColor,
                 modifier = Modifier.width(162.dp).align(Alignment.CenterHorizontally)
             )
         }

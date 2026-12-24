@@ -94,7 +94,7 @@ fun ChatSettingsScreen(
                 fontSize = 16.sp
             ),
             modifier = Modifier
-                .padding(16.dp)
+                .padding(start = 6.dp, end = 6.dp, bottom = 8.dp)
         )
 
         Card(
@@ -135,8 +135,6 @@ fun ChatSettingsScreen(
             }
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
-
         Text(
             text = stringResource(R.string.message_timing),
             style = MaterialTheme.typography.titleMedium.copy(
@@ -146,7 +144,7 @@ fun ChatSettingsScreen(
                 fontSize = 16.sp
             ),
             modifier = Modifier
-                .padding(16.dp)
+                .padding(start = 6.dp, end = 6.dp, top = 26.dp, bottom = 12.dp)
         )
 
         Card(
@@ -206,8 +204,6 @@ fun ChatSettingsScreen(
             }
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
-
         Text(
             text = stringResource(R.string.archive_chat),
             style = MaterialTheme.typography.titleMedium.copy(
@@ -217,7 +213,7 @@ fun ChatSettingsScreen(
                 fontSize = 16.sp
             ),
             modifier = Modifier
-                .padding(16.dp)
+                .padding(start = 6.dp, end = 6.dp, top = 26.dp, bottom = 13.dp)
         )
 
         Card(

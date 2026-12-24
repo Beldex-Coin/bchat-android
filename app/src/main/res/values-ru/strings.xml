@@ -990,7 +990,7 @@
     <string name="beldex_address_clipboard">Ваш адрес Beldex скопирован в буфер обмена</string>
     <string name="message_requests_notification">У вас новый запрос на переписку</string>
     <string name="activity_message_requests_title">Запросы сообщений</string>
-    <string name="activity_message_request_title">Запросы сообщений</string>
+    <string name="activity_message_request_title">Запрос сообщения</string>
     <string name="message_requests_send_notice">Отправка сообщения этому пользователю автоматически примет его запрос и покажет ваш BChat ID.</string>
     <string name="accept">Принять</string>
     <string name="decline">Отклонить</string>
@@ -1404,7 +1404,7 @@ Your wallet password can be used to access your wallet within BChat and authenti
     <string name="enter_your_pin">Введите ваш PIN</string>
     <string name="enter_old_pin">Введите старый PIN</string>
     <string name="enter_new_pin">Введите новый PIN</string>
-    <string name="re_enter_your_pin">Введите PIN ещё раз</string>
+    <string name="re_enter_your_pin">Введите новый PIN ещё раз</string>
     <string name="incorrect_password_entered">Введён неверный пароль</string>
     <string name="old_new_password_same">Новый пароль не должен совпадать со старым</string>
     <string name="password_does_not_match">Пароли не совпадают</string>
@@ -1833,4 +1833,5 @@ Your wallet password can be used to access your wallet within BChat and authenti
     <string name="remove_user_from_group_title">Удалить пользователя из этой группы?</string>
     <string name="remove_user_from_group_message">Вы уверены, что хотите удалить этого пользователя из этой группы?</string>
     <string name="remove_label">Удалить</string>
+    <string name="check_your_internet_connection">Проверьте подключение к интернету</string>
 </resources>

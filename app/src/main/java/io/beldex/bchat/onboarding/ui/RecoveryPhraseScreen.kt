@@ -128,12 +128,12 @@ fun RecoveryPhraseScreen(
                             fontSize = 14.sp
                         )
                         Icon(
-                            painter = painterResource(id = R.drawable.ic_copy),
+                            painter = painterResource(id = R.drawable.ic_copy_seed),
                             contentDescription = null,
                             tint = MaterialTheme.appColors.primaryButtonColor,
                             modifier = Modifier
                                 .padding(start = 6.dp)
-                                .size(14.dp)
+                                .size(12.dp)
                         )
                     }
 

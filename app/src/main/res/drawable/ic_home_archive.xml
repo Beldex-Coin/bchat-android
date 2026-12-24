@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma home header archive icon (19.5dp), tinted in code. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="19.5dp"
+    android:height="19.5dp"
+    android:viewportWidth="19.5"
+    android:viewportHeight="19.5">
+  <path
+      android:fillColor="#FFFFFF"
+      android:pathData="M2.178,0L2.178,1.625L17.339,1.625L17.339,0L2.178,0ZM1.083,4.328L1.083,10.828L0,10.828L0,19.494L19.5,19.494L19.5,10.828L18.417,10.828L18.417,4.328L1.083,4.328ZM2.708,5.953L16.792,5.953L16.792,10.828L11.917,10.828C11.917,12.024 10.946,12.994 9.75,12.994C8.554,12.994 7.583,12.024 7.583,10.828L2.708,10.828L2.708,5.953ZM1.625,12.453L6.325,12.453C6.946,13.767 8.272,14.619 9.75,14.619C11.228,14.619 12.554,13.767 13.175,12.453L17.875,12.453L17.875,17.869L1.625,17.869L1.625,12.453Z" />
+</vector>

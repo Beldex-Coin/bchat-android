@@ -109,8 +109,7 @@ fun HopsScreen(
                         fontSize = 10.sp,
                         lineHeight = 12.sp
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    PathLine()
+                    PathLine(topGap = 6.dp)
                 }
             }
 
@@ -150,18 +149,19 @@ fun HopsScreen(
         }
     }
 
+    /** Figma: a 40dp dashed connector with a gap before the next dot (and after the dot or text above it). */
     @Composable
-    private fun PathLine() {
+    private fun PathLine(topGap: Dp = 10.dp) {
         val color = MaterialTheme.appColors.primaryButtonColor
         Box(
             modifier = Modifier
                 .width(16.dp)
-                .height(30.dp)
+                .height(topGap + 40.dp + 10.dp)
                 .drawBehind {
                     drawLine(
                         color = color,
-                        start = Offset(size.width / 2, 0f),
-                        end = Offset(size.width / 2, size.height),
+                        start = Offset(size.width / 2, topGap.toPx()),
+                        end = Offset(size.width / 2, size.height - 10.dp.toPx()),
                         strokeWidth = 2f,
                         pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 6f), 0f)
                     )

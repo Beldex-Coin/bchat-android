@@ -1,16 +1,18 @@
 package io.beldex.bchat.compose_utils
 
-import android.content.res.Configuration
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -23,12 +25,15 @@ import androidx.compose.material.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
@@ -44,7 +49,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.runtime.SideEffect
-import android.view.Gravity
+import android.view.ViewGroup
 import io.beldex.bchat.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.graphics.Brush
@@ -66,8 +71,6 @@ fun DialogContainer(
     alignBottom: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    val configuration = LocalConfiguration.current
-    val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
     Dialog(
         onDismissRequest = onDismissRequest,
         properties = DialogProperties(
@@ -76,12 +79,15 @@ fun DialogContainer(
             dismissOnClickOutside = dismissOnClickOutside
         )
     ) {
-        if (alignBottom) {
-            val window = (LocalView.current.parent as? DialogWindowProvider)?.window
-            SideEffect { window?.setGravity(Gravity.BOTTOM) }
-        }
+        DialogWindowFrame(
+            dismissOnClickOutside = dismissOnClickOutside,
+            onDismissRequest = onDismissRequest,
+            alignBottom = alignBottom
+        ) {
+        val isLandscape = LocalScreenShape.current.isLandscape
         DialogPanel(
             modifier = Modifier
+                .consumeTaps()
                 .then(
                     if (alignBottom)
                         Modifier
@@ -99,8 +105,39 @@ fun DialogContainer(
             showBorder = showBorder,
             content = content
         )
+        }
     }
 }
+
+@Composable
+fun DialogWindowFrame(
+    dismissOnClickOutside: Boolean,
+    onDismissRequest: () -> Unit,
+    alignBottom: Boolean = false,
+    content: @Composable BoxScope.() -> Unit
+) {
+    val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+    val screen = rememberScreenShape()
+    SideEffect {
+        window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        window?.decorView?.requestLayout()
+    }
+    val dismiss by rememberUpdatedState(onDismissRequest)
+    CompositionLocalProvider(LocalScreenShape provides screen) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .then(
+                    if (dismissOnClickOutside) Modifier.pointerInput(Unit) { detectTapGestures { dismiss() } }
+                    else Modifier
+                ),
+            contentAlignment = if (alignBottom) Alignment.BottomCenter else Alignment.Center,
+            content = content
+        )
+    }
+}
+
+fun Modifier.consumeTaps(): Modifier = pointerInput(Unit) { detectTapGestures { } }
 
 /**
  * Revamp_2026 popup panel: opaque radial gradient #1A1A1A -> #0B0B0B with a #444 hairline
@@ -202,7 +239,7 @@ fun DialogCancelButton(
     fontFamily: FontFamily = OpenSans,
     textColor: Color = MaterialTheme.appColors.editTextColor,
     icon: Painter? = null,
-    borderColor: Color = MaterialTheme.appColors.dialogNegativeButtonBorder,
+    borderColor: Color = MaterialTheme.appColors.optionBorder,
     labelColor: Color = MaterialTheme.appColors.dialogNegativeButtonText
 ) {
     PrimaryButton(

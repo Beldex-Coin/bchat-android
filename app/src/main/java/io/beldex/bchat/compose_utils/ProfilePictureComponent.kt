@@ -54,6 +54,11 @@ import com.beldex.libbchat.utilities.TextSecurePreferences
 const val SECRET_GROUP_TILE_FRACTION = 0.933f
 /** Where the back layer's right edge starts, as a fraction of the tile (just below the notch). */
 private const val SECRET_GROUP_LAYER_TOP_FRACTION = 0.232f
+/** Figma default avatar badge, as fractions of the 37 frame: width, left and top edges, and height / width. */
+const val SECRET_GROUP_BADGE_WIDTH_FRACTION = 0.37f
+const val SECRET_GROUP_BADGE_LEFT_FRACTION = 0.695f
+const val SECRET_GROUP_BADGE_TOP_FRACTION = 0.742f
+const val SECRET_GROUP_BADGE_ASPECT = 0.773f
 
 /** True when [publicKey] has a real profile picture, false when the initials placeholder is shown. */
 fun hasProfilePhoto(context: Context, publicKey: String): Boolean {
@@ -68,12 +73,13 @@ fun hasProfilePhoto(context: Context, publicKey: String): Boolean {
 fun SecretGroupAvatarBackLayer(tileSize: Dp, modifier: Modifier = Modifier) {
     val color = MaterialTheme.appColors.optionBorder
     Canvas(modifier = modifier.size(tileSize / SECRET_GROUP_TILE_FRACTION)) {
-        val half = 1.dp.toPx() / 2
+        val stroke = 0.5.dp.toPx()
+        val half = stroke / 2
         val right = size.width - half
         val bottom = size.height - half
         val top = tileSize.toPx() * SECRET_GROUP_LAYER_TOP_FRACTION
-        drawLine(color, Offset(right, top), Offset(right, bottom + half), 1.dp.toPx())
-        drawLine(color, Offset(0f, bottom), Offset(right + half, bottom), 1.dp.toPx())
+        drawLine(color, Offset(right, top), Offset(right, bottom + half), stroke)
+        drawLine(color, Offset(0f, bottom), Offset(right + half, bottom), stroke)
     }
 }
 
@@ -140,13 +146,17 @@ fun ProfilePictureComponent(
                                 .align(Alignment.BottomEnd)
                         )
                     } else {
+                        val badgeWidth = containerSize * SECRET_GROUP_BADGE_WIDTH_FRACTION
                         Image(
                             painter=painterResource(id=R.drawable.ic_secret_group_default_badge),
                             contentDescription=null,
                             modifier=Modifier
                                 .align(Alignment.TopStart)
-                                .offset(x = tileSize - badgeSize, y = tileSize / SECRET_GROUP_TILE_FRACTION - badgeSize)
-                                .size(badgeSize)
+                                .offset(
+                                    x = containerSize * SECRET_GROUP_BADGE_LEFT_FRACTION,
+                                    y = containerSize * SECRET_GROUP_BADGE_TOP_FRACTION
+                                )
+                                .size(width = badgeWidth, height = badgeWidth * SECRET_GROUP_BADGE_ASPECT)
                         )
                     }
                 }

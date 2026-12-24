@@ -168,6 +168,15 @@ private fun handleConfigurationMessage(message: ConfigurationMessage) {
         }
     }
 
+    val syncedGroupKeys = message.closedGroups.map { it.publicKey }.toSet()
+    for (groupPublicKey in storage.getAllClosedGroupPublicKeys()) {
+        if (syncedGroupKeys.contains(groupPublicKey)) continue
+        val groupID = doubleEncodeGroupID(groupPublicKey)
+        val group = storage.getGroup(groupID) ?: continue
+        if (!group.isActive || group.formationTimestamp >= message.sentTimestamp!!) continue
+        MessageReceiver.disableLocalGroupAndUnsubscribe(groupPublicKey, groupID, userPublicKey, false)
+    }
+
     val allV2OpenGroups = storage.getAllV2OpenGroups().map { it.value.joinURL }
     for (openGroup in message.openGroups) {
         if (allV2OpenGroups.contains(openGroup)) continue

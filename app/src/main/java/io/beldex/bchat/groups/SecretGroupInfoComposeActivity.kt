@@ -102,6 +102,7 @@ import com.beldex.libsignal.utilities.toHexString
 import dagger.hilt.android.AndroidEntryPoint
 import io.beldex.bchat.ApplicationContext
 import io.beldex.bchat.R
+import io.beldex.bchat.compose_utils.rememberScreenShape
 import io.beldex.bchat.compose_utils.BChatOutlinedTextField
 import io.beldex.bchat.compose_utils.BChatTheme
 import io.beldex.bchat.compose_utils.DialogContainer
@@ -117,6 +118,7 @@ import io.beldex.bchat.home.NotificationSettingDialog
 import io.beldex.bchat.my_account.ui.CardContainer
 import io.beldex.bchat.my_account.ui.dialogs.LockOptionsDialog
 import io.beldex.bchat.onboarding.ui.OnboardingTopBar
+import io.beldex.bchat.util.ConfigurationMessageUtilities
 import io.beldex.bchat.util.UiMode
 import io.beldex.bchat.util.UiModeUtilities
 import kotlinx.coroutines.launch
@@ -361,7 +363,11 @@ fun GroupDetailsScreen(
                     }
                     try {
                         if (isClosedGroup) {
-                            MessageSender.leave(groupPublicKey!!, true)
+                            val appContext = context.applicationContext
+                            // Publish a fresh config right away so a restored account already knows this group was left.
+                            MessageSender.leave(groupPublicKey!!, true).success {
+                                ConfigurationMessageUtilities.forceSyncConfigurationNowIfNeeded(appContext)
+                            }
                             activity.finish()
                         } else {
                             BChatToast.error(
@@ -688,57 +694,65 @@ fun GroupDetailsScreen(
     }
 
 
-    Column() {
-
-        Box(
-            modifier=Modifier
-                .padding(4.dp)
-                .size(90.dp)
-                .align(Alignment.CenterHorizontally),
-            contentAlignment=Alignment.Center
-        ) {
-            val pictureType=ProfilePictureMode.GroupPicture
-            val members=DatabaseComponent.get(context).groupDatabase()
-                .getGroupMemberAddresses(recipient.address.toGroupString(), true)
-                .sorted()
-                .take(2).toMutableList()
-            val additionalPk=members.getOrNull(1)?.serialize() ?: ""
-            val additionalDisplay=getUserDisplayName(additionalPk)
-            ProfilePictureComponent(
-                publicKey = recipient.address.toString(),
-                displayName = recipient.name.toString(),
-                additionalPublicKey = additionalPk,
-                additionalDisplayName = additionalDisplay,
-                containerSize = 70.dp,
-                pictureMode = pictureType,
-                isGroupInfo = true
-            )
-        }
-
-        Row(
-            modifier=Modifier.fillMaxWidth(),
-            verticalAlignment=Alignment.CenterVertically,
-            horizontalArrangement=Arrangement.Center
-        ) {
-            Column(
-                horizontalAlignment=Alignment.CenterHorizontally
+    val isLandscape = rememberScreenShape().isLandscape
+    val groupHeader: @Composable () -> Unit = {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Box(
+                modifier=Modifier
+                    .padding(4.dp)
+                    .size(90.dp)
+                    .align(Alignment.CenterHorizontally),
+                contentAlignment=Alignment.Center
             ) {
-                Text(
-                    text=groupName.capitalizeFirstLetter(),
-                    style=MaterialTheme.typography.titleMedium.copy(
-                        fontSize=18.sp,
-                        fontWeight=FontWeight(800),
-                        color=MaterialTheme.appColors.textColor
-                    )
+                val pictureType=ProfilePictureMode.GroupPicture
+                val members=DatabaseComponent.get(context).groupDatabase()
+                    .getGroupMemberAddresses(recipient.address.toGroupString(), true)
+                    .sorted()
+                    .take(2).toMutableList()
+                val additionalPk=members.getOrNull(1)?.serialize() ?: ""
+                val additionalDisplay=getUserDisplayName(additionalPk)
+                ProfilePictureComponent(
+                    publicKey = recipient.address.toString(),
+                    displayName = recipient.name.toString(),
+                    additionalPublicKey = additionalPk,
+                    additionalDisplayName = additionalDisplay,
+                    containerSize = 70.dp,
+                    pictureMode = pictureType,
+                    isGroupInfo = true
                 )
             }
+
+            Row(
+                modifier=Modifier.fillMaxWidth(),
+                verticalAlignment=Alignment.CenterVertically,
+                horizontalArrangement=Arrangement.Center
+            ) {
+                Column(
+                    horizontalAlignment=Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text=groupName.capitalizeFirstLetter(),
+                        style=MaterialTheme.typography.titleMedium.copy(
+                            fontSize=18.sp,
+                            fontWeight=FontWeight(800),
+                            color=MaterialTheme.appColors.textColor
+                        )
+                    )
+                }
+            }
+            Spacer(modifier=Modifier.height(8.dp))
         }
-        Spacer(modifier=Modifier.height(8.dp))
+    }
+
+    Column() {
+
+        if (!isLandscape) groupHeader()
 
         Column(modifier=Modifier.padding(12.dp)) {
 
             LazyColumn()
             {
+                if (isLandscape) item { groupHeader() }
                 item() {
                     Column(
                         modifier = Modifier

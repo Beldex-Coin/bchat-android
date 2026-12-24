@@ -34,6 +34,7 @@ import io.beldex.bchat.dependencies.DatabaseComponent
 import io.beldex.bchat.groups.EditClosedGroupActivity
 import io.beldex.bchat.groups.EditClosedGroupActivity.Companion.groupIDKey
 import io.beldex.bchat.util.BitmapUtil
+import io.beldex.bchat.util.ConfigurationMessageUtilities
 import io.beldex.bchat.R
 import io.beldex.bchat.conversation.v2.ConversationActivityV2
 import java.io.IOException
@@ -273,7 +274,10 @@ object ConversationMenuHelper {
                     }
                     try {
                         if (isClosedGroup) {
-                            MessageSender.leave(groupPublicKey!!, true)
+                            val appContext = context.applicationContext
+                            MessageSender.leave(groupPublicKey!!, true).success {
+                                ConfigurationMessageUtilities.forceSyncConfigurationNowIfNeeded(appContext)
+                            }
                             activityContext.backToHome()
                         } else {
                             BChatToast.error(context, R.string.ConversationActivity_error_leaving_group, Toast.LENGTH_LONG).show()

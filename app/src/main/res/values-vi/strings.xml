@@ -1368,7 +1368,7 @@ Your wallet password can be used to access your wallet within BChat and authenti
     <string name="enter_your_pin">Nhập PIN của bạn</string>
     <string name="enter_old_pin">Nhập PIN cũ</string>
     <string name="enter_new_pin">Nhập PIN mới</string>
-    <string name="re_enter_your_pin">Nhập lại PIN của bạn</string>
+    <string name="re_enter_your_pin">Nhập lại PIN mới</string>
     <string name="incorrect_password_entered">Mật khẩu nhập không đúng</string>
     <string name="old_new_password_same">Mật khẩu mới không được trùng với mật khẩu cũ</string>
     <string name="password_does_not_match">Mật khẩu không khớp</string>
@@ -1773,4 +1773,5 @@ Your wallet password can be used to access your wallet within BChat and authenti
     <string name="remove_user_from_group_title">Xóa người dùng khỏi nhóm này?</string>
     <string name="remove_user_from_group_message">Bạn có chắc muốn xóa người dùng này khỏi nhóm này không?</string>
     <string name="remove_label">Xóa</string>
+    <string name="check_your_internet_connection">Kiểm tra kết nối internet của bạn</string>
 </resources>

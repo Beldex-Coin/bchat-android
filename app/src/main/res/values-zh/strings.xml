@@ -1366,8 +1366,8 @@ Your wallet password can be used to access your wallet within BChat and authenti
     <string name="delete_account_from_network">Delete account from network</string>
     <string name="enter_your_pin">输入您的 PIN</string>
     <string name="enter_old_pin">输入旧 PIN</string>
-    <string name="enter_new_pin">" 输入新 PIN"</string>
-    <string name="re_enter_your_pin">重新输入您的 PIN</string>
+    <string name="enter_new_pin">输入新 PIN</string>
+    <string name="re_enter_your_pin">重新输入新 PIN</string>
     <string name="incorrect_password_entered">" 输入的密码不正确"</string>
     <string name="old_new_password_same">新密码不能与旧密码相同</string>
     <string name="password_does_not_match">密码不匹配</string>
@@ -1772,4 +1772,5 @@ Your wallet password can be used to access your wallet within BChat and authenti
     <string name="remove_user_from_group_title">从此群组中移除用户？</string>
     <string name="remove_user_from_group_message">确定要将此用户从该群组中移除吗？</string>
     <string name="remove_label">移除</string>
+    <string name="check_your_internet_connection">请检查您的网络连接</string>
 </resources>

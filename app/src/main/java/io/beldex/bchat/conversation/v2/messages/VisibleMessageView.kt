@@ -171,9 +171,12 @@ class VisibleMessageView : LinearLayout {
                         openGroup.room,
                         openGroup.server
                     )
+                    binding.moderatorIconImageView.setImageResource(R.drawable.ic_crown)
                     binding.moderatorIconImageView.isVisible = !message.isOutgoing && isModerator
                 } else if (thread.isClosedGroupRecipient) {
+                    // Figma "Admin badge": green crown on the admin's picture.
                     val admins = groupDb.getGroup(thread.address.toGroupString()).orNull()?.admins
+                    binding.moderatorIconImageView.setImageResource(R.drawable.ic_admin_badge)
                     binding.moderatorIconImageView.isVisible = admins?.any { it.serialize() == senderBChatID } == true
                 }
             }
@@ -238,6 +241,11 @@ class VisibleMessageView : LinearLayout {
             }
         }
         onDoubleTap = { binding.messageContentView.root.onContentDoubleTap?.invoke() }
+        // Figma (Secret_grp_conversation): the sender's name goes inside the bubble. Media without a
+        // bubble (stickers, images) keep the name above the content.
+        val nameInBubble = binding.senderNameTextView.isVisible && binding.messageContentView.root.background != null
+        binding.messageContentView.root.setSenderName(if (nameInBubble) binding.senderNameTextView.text else null)
+        if (nameInBubble) binding.senderNameTextView.isVisible = false
         bindTimestamp(message)
         applySelectionMode(isSelectionMode)
     }
@@ -351,10 +359,11 @@ class VisibleMessageView : LinearLayout {
         return when {
             !message.isOutgoing -> null to null
             message.isPending -> R.drawable.ic_circle_dot_dot_dot to null
+            // Figma message_recipts: grey double tick once sent, green double tick once read.
             message.isRead -> R.drawable.ic_message_seen to null
-            message.isSent -> R.drawable.ic_msg_tick_sent to null
+            message.isSent -> R.drawable.ic_message_sent to null
             message.isFailed -> R.drawable.ic_message_failed to null
-            else -> R.drawable.ic_msg_tick_sent to null
+            else -> R.drawable.ic_message_sent to null
         }
     }
 

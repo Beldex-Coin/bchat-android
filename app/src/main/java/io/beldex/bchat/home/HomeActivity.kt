@@ -401,7 +401,9 @@ class HomeActivity : PassphraseRequiredActionBarActivity(), SeedReminderViewDele
                     publicKey = publicKey,
                     displayName = profileDisplayNameState,
                     showConnectivityWarning = showConnectivityWarning,
-                    onProfileClick = { binding.drawerLayout.openDrawer(GravityCompat.END) }
+                    archiveCount = archiveCountState,
+                    onProfileClick = { binding.drawerLayout.openDrawer(GravityCompat.END) },
+                    onArchiveClick = { showArchiveChats() }
                 )
             }
         }
@@ -462,16 +464,6 @@ class HomeActivity : PassphraseRequiredActionBarActivity(), SeedReminderViewDele
                     modifier =Modifier
                         .fillMaxWidth(),
                     openMessageRequests = { showMessageRequests() }
-                )
-            }
-        }
-
-        binding.archiveChatCardView.setContent {
-            BChatTheme {
-                ArchiveChatView(
-                    count = archiveCountState,
-                    onRequestClick = { showArchiveChats() },
-                    context = this
                 )
             }
         }
@@ -592,13 +584,6 @@ class HomeActivity : PassphraseRequiredActionBarActivity(), SeedReminderViewDele
 
     private fun updateArchiveCountUI(count: Int) {
         archiveCountState = count
-        if (count != 0) {
-            binding.archiveChatCardView.visibility=View.VISIBLE
-            binding.archiveChatDivider.visibility=View.VISIBLE
-        } else {
-            binding.archiveChatCardView.visibility=View.GONE
-            binding.archiveChatDivider.visibility=View.GONE
-        }
     }
 
     private fun checkIsBnsHolder(){

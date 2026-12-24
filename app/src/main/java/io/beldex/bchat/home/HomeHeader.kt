@@ -6,6 +6,11 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -60,7 +65,9 @@ fun HomeHeader(
     publicKey: String,
     displayName: String,
     showConnectivityWarning: Boolean,
-    onProfileClick: () -> Unit
+    archiveCount: Int,
+    onProfileClick: () -> Unit,
+    onArchiveClick: () -> Unit
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
@@ -128,8 +135,48 @@ fun HomeHeader(
                 factory = { ctx -> PathStatusView(ctx) },
                 modifier = Modifier
                     .padding(start = 6.dp)
-                    .size(10.dp)
+                    .size(6.dp)
             )
+
+            Spacer(modifier = Modifier.weight(1f))
+
+            // Figma: archived chats open from the archive icon at the top right, with the count on a badge.
+            // The icon only shows while at least one chat is archived.
+            if (archiveCount > 0) Box(
+                modifier = Modifier
+                    .size(32.dp)
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = onArchiveClick
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_home_archive),
+                    contentDescription = stringResource(R.string.archive_chat),
+                    tint = MaterialTheme.appColors.dialogNegativeButtonText,
+                    modifier = Modifier.size(19.5.dp)
+                )
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .offset(x = 8.dp, y = -7.5.dp)
+                        .defaultMinSize(minWidth = 16.dp, minHeight = 16.dp)
+                        .background(MaterialTheme.appColors.cameraBadgeBackground, CircleShape)
+                        .padding(horizontal = 3.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = if (archiveCount > 99) "99+" else archiveCount.toString(),
+                        color = MaterialTheme.appColors.userDetailsConfirmBackground,
+                        fontFamily = OpenSans,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 10.sp,
+                        lineHeight = 14.sp
+                    )
+                }
+            }
         }
 
         AnimatedVisibility(visible = showConnectivityWarning) {

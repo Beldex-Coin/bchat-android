@@ -343,12 +343,18 @@ private fun hopsLabel(hops: Int): String = when (hops) {
 @Composable
 private fun HopsDialog(selected: Int, onSelect: (Int) -> Unit, onCancel: () -> Unit) {
     val options = listOf(0, 1, 3)
+    var pending by remember { mutableStateOf(selected) }
     DialogContainer(
         dismissOnBackPress = true,
         dismissOnClickOutside = true,
         onDismissRequest = onCancel
     ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 18.dp)) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 15.dp, vertical = 18.dp)
+        ) {
             Text(
                 text = stringResource(R.string.preferences__onion_routing),
                 color = MaterialTheme.appColors.editTextColor,
@@ -358,7 +364,7 @@ private fun HopsDialog(selected: Int, onSelect: (Int) -> Unit, onCancel: () -> U
             )
             Spacer(modifier = Modifier.height(16.dp))
             options.forEach { option ->
-                val isSelected = option == selected
+                val isSelected = option == pending
                 val shape = notchedCornerShape(BChatDimens.NotchMedium)
                 val accent = MaterialTheme.appColors.userDetailsConfirmBackground
                 Row(
@@ -372,10 +378,10 @@ private fun HopsDialog(selected: Int, onSelect: (Int) -> Unit, onCancel: () -> U
                             shape
                         )
                         .border(if (isSelected) 0.5.dp else 1.dp, if (isSelected) accent else MaterialTheme.appColors.optionBorder, shape)
-                        .clickable { onSelect(option) }
+                        .clickable { pending = option }
                         .padding(horizontal = 20.dp)
                 ) {
-                    BChatRadioButton(selected = isSelected, onClick = { onSelect(option) })
+                    BChatRadioButton(selected = isSelected, onClick = { pending = option })
                     Spacer(modifier = Modifier.width(10.dp))
                     // Figma: only "1 Hop" turns green when selected, "(Default)" stays grey.
                     val label = hopsLabel(option)
@@ -410,7 +416,7 @@ private fun HopsDialog(selected: Int, onSelect: (Int) -> Unit, onCancel: () -> U
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = stringResource(
-                        when (selected) {
+                        when (pending) {
                             0 -> R.string.hops_none_description
                             1 -> R.string.hops_one_description
                             else -> R.string.hops_three_description
@@ -422,15 +428,25 @@ private fun HopsDialog(selected: Int, onSelect: (Int) -> Unit, onCancel: () -> U
                     lineHeight = 17.sp
                 )
             }
-            DialogCancelButton(
-                text = stringResource(R.string.cancel),
-                onClick = onCancel,
-                fontFamily = RobotoMono,
-                textColor = MaterialTheme.appColors.editTextColor,
-                borderColor = MaterialTheme.appColors.optionBorder,
-                labelColor = MaterialTheme.appColors.editTextColor,
-                modifier = Modifier.width(162.dp).align(Alignment.CenterHorizontally)
-            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                DialogCancelButton(
+                    text = stringResource(R.string.cancel),
+                    onClick = onCancel,
+                    fontFamily = RobotoMono,
+                    textColor = MaterialTheme.appColors.editTextColor,
+                    borderColor = MaterialTheme.appColors.optionBorder,
+                    labelColor = MaterialTheme.appColors.editTextColor,
+                    modifier = Modifier.weight(1f)
+                )
+                DialogConfirmButton(
+                    text = stringResource(R.string.ok),
+                    onClick = { onSelect(pending) },
+                    modifier = Modifier.weight(1f)
+                )
+            }
         }
     }
 }

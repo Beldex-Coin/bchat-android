@@ -6,13 +6,17 @@ import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
 import android.app.Activity
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.PointF
 import android.graphics.Rect
 import android.graphics.drawable.BitmapDrawable
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.util.AttributeSet
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
+import android.view.PixelCopy
 import android.view.View
 import android.view.animation.DecelerateInterpolator
 import android.view.animation.Interpolator
@@ -41,7 +45,7 @@ import io.beldex.bchat.database.model.ReactionRecord
 import io.beldex.bchat.dependencies.DatabaseComponent.Companion.get
 import io.beldex.bchat.repository.ConversationRepository
 import io.beldex.bchat.util.AnimationCompleteListener
-import io.beldex.bchat.util.UiModeUtilities
+import io.beldex.bchat.util.GlassLayout
 import io.beldex.bchat.util.isSharedContact
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -79,6 +83,8 @@ class ConversationReactionOverlay : FrameLayout {
     private lateinit var foregroundView: ConstraintLayout
     private lateinit var emojiViews: List<EmojiImageView>
     private var contextMenu: ConversationContextMenu? = null
+    private var backdrop: Bitmap? = null
+    private val backdropLocation = IntArray(2)
     private var repositionPending = false
     private var touchDownDeadZoneSize = 0f
     private var distanceFromTouchDownPointToBottomOfScrubberDeadZone = 0f
@@ -145,13 +151,8 @@ class ConversationReactionOverlay : FrameLayout {
         this.lastSeenDownPoint = lastSeenDownPoint
         conversationItem.scaleX = LONG_PRESS_SCALE_FACTOR
         conversationItem.scaleY = LONG_PRESS_SCALE_FACTOR
-        setBackgroundColor(
-            ContextCompat.getColor(
-                context,
-                if (UiModeUtilities.isDayUiMode(context)) R.color.transparent_black_40
-                else R.color.transparent_black_70
-            )
-        )
+        setBackgroundColor(ContextCompat.getColor(context, R.color.transparent_black_40))
+        captureBackdrop(activity)
         visibility = INVISIBLE
         this.activity = activity
         updateSystemUiOnShow(activity)
@@ -216,6 +217,7 @@ class ConversationReactionOverlay : FrameLayout {
         val recipient = get(context).threadDatabase().getRecipientForThreadId(messageRecord.threadId)
         val contextMenu = ConversationContextMenu(dropdownAnchor, recipient?.let { getMenuActionItems(messageRecord) }.orEmpty())
         this.contextMenu = contextMenu
+        backdrop?.let { contextMenu.setBackdrop(it, backdropLocation[0], backdropLocation[1], BACKDROP_SCALE) }
 
         // Visual left/right edges that account for system insets and configured margin.
         val leftEdge = (systemInsets.left + scrubberHorizontalMargin).toFloat()
@@ -611,6 +613,40 @@ class ConversationReactionOverlay : FrameLayout {
     }
     val isShowing: Boolean
         get() = overlayState != OverlayState.HIDDEN
+
+    private fun captureBackdrop(activity: Activity) {
+        releaseBackdrop()
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        val decor = activity.window.decorView
+        if (decor.width <= 0 || decor.height <= 0) return
+        val bitmap = runCatching {
+            Bitmap.createBitmap(
+                (decor.width * BACKDROP_SCALE).toInt().coerceAtLeast(1),
+                (decor.height * BACKDROP_SCALE).toInt().coerceAtLeast(1),
+                Bitmap.Config.ARGB_8888
+            )
+        }.getOrNull() ?: return
+        decor.getLocationOnScreen(backdropLocation)
+        runCatching {
+            PixelCopy.request(activity.window, bitmap, { result ->
+                if (result != PixelCopy.SUCCESS || overlayState == OverlayState.HIDDEN) {
+                    bitmap.recycle()
+                    return@request
+                }
+                backdrop = bitmap
+                (backgroundView as? GlassLayout)?.setSnapshot(bitmap, backdropLocation[0], backdropLocation[1], BACKDROP_SCALE)
+                contextMenu?.setBackdrop(bitmap, backdropLocation[0], backdropLocation[1], BACKDROP_SCALE)
+            }, Handler(Looper.getMainLooper()))
+        }.onFailure { bitmap.recycle() }
+    }
+
+    private fun releaseBackdrop() {
+        val old = backdrop ?: return
+        backdrop = null
+        (backgroundView as? GlassLayout)?.setSnapshot(null)
+        contextMenu?.setBackdrop(null, 0, 0, 1f)
+        old.recycle()
+    }
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
         super.onLayout(changed, l, t, r, b)
         updateBoundsOnLayoutChanged()
@@ -887,6 +923,7 @@ class ConversationReactionOverlay : FrameLayout {
         set.addListener(object : AnimationCompleteListener() {
             override fun onAnimationEnd(animation: Animator) {
                 visibility = GONE
+                releaseBackdrop()
             }
         })
         set.interpolator = INTERPOLATOR
@@ -985,6 +1022,7 @@ class ConversationReactionOverlay : FrameLayout {
     }
     companion object {
         const val LONG_PRESS_SCALE_FACTOR = 0.95f
+        private const val BACKDROP_SCALE = 0.25f
         private val INTERPOLATOR: Interpolator = DecelerateInterpolator()
     }
 }

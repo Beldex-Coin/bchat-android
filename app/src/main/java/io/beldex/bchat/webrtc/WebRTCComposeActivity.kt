@@ -37,7 +37,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -222,7 +222,9 @@ class WebRTCComposeActivity : BaseComponentActivity() {
                 Surface(
                     modifier=Modifier
                         .background(MaterialTheme.colorScheme.background)
-                        .padding(WindowInsets.systemBars.asPaddingValues()),
+                        // safeDrawing = system bars + camera cutout: in landscape the cutout sits at a
+                        // side edge and would cover the back arrow and controls.
+                        .padding(WindowInsets.safeDrawing.asPaddingValues()),
                 ) {
                     Scaffold(
                         containerColor=Color.Transparent,
@@ -724,8 +726,8 @@ class WebRTCComposeActivity : BaseComponentActivity() {
                         }
                         if (state.showFloatingVideo()) {
                             callViewModel.floatingRenderer?.let { sfView ->
-                                isLocalSurfaceView?.setZOrderOnTop(false)
-                                isLocalSurfaceView?.setZOrderMediaOverlay(true)
+                                sfView.setZOrderOnTop(false)
+                                sfView.setZOrderMediaOverlay(true)
                                 isLocalSurfaceView=sfView
                             }
                             showVideoCameOff = false

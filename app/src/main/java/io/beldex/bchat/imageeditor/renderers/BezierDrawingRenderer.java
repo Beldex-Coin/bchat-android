@@ -109,6 +109,10 @@ public final class BezierDrawingRenderer extends InvalidateableRenderer implemen
     return false;
   }
 
+  public boolean isNear(float x, float y, float extra) {
+    return bezierLine.isNear(x, y, thickness / 2f + extra);
+  }
+
   public static final Creator<BezierDrawingRenderer> CREATOR = new Creator<BezierDrawingRenderer>() {
     @Override
     public BezierDrawingRenderer createFromParcel(Parcel in) {

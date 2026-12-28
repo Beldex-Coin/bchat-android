@@ -52,6 +52,7 @@ import androidx.compose.ui.platform.ViewCompositionStrategy
 import io.beldex.bchat.compose_utils.BChatTheme
 import io.beldex.bchat.compose_utils.CloseTile
 import io.beldex.bchat.compose_utils.DialogPanel
+import io.beldex.bchat.compose_utils.PopupBackdrop
 import io.beldex.bchat.util.UiMode
 
 @AndroidEntryPoint
@@ -187,9 +188,14 @@ class DeleteOptionsBottomSheet : BottomSheetDialogFragment() {
     override fun onStart() {
         super.onStart()
         val window = dialog?.window ?: return
-        val isLightMode = UiModeUtilities.isDayUiMode(requireContext())
-        window.setDimAmount(if (isLightMode) 0.1f else 0f)
+        // Figma popup backdrop (blurred screen + themed tint) instead of the system's black dim.
+        activity?.let { PopupBackdrop.show(it, window) }
         applyLandscapeSizing()
+    }
+
+    override fun onStop() {
+        activity?.let { PopupBackdrop.hide(it) }
+        super.onStop()
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {

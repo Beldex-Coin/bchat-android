@@ -13,6 +13,7 @@ import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.SeekBar;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -40,6 +41,7 @@ import io.beldex.bchat.components.emoji.RecentEmojiPageModel;
 import io.beldex.bchat.emoji.EmojiCategory;
 import io.beldex.bchat.emoji.EmojiSource;
 import io.beldex.bchat.imageeditor.ImageEditorView;
+import io.beldex.bchat.imageeditor.renderers.TextRenderer;
 
 /**
  * The HUD (heads-up display) that contains all of the tools for interacting with
@@ -71,7 +73,16 @@ public final class ImageEditorHud extends LinearLayout {
   private View      redoButton;
   private View      drawChip;
   private View      highlightChip;
-  private ImageView cropAspectLock;
+  private View      eraserChip;
+  private ViewGroup cropRatios;
+  private View      straighten;
+  private SeekBar   straightenSeek;
+  private TextView  straightenValue;
+  private ViewGroup brushSizes;
+  private ViewGroup textStyles;
+  private ImageView textAlign;
+  private ImageView textBackground;
+  private SeekBar   textSize;
   private View      cropRotateButton;
   private View      cropFlipButton;
   private ViewGroup colors;
@@ -81,9 +92,6 @@ public final class ImageEditorHud extends LinearLayout {
   private TextView  emojiSection;
   private int       panelBottomPadding;
   private int       appliedBottomInset = -1;
-  private int       panelTopPadding;
-
-  private static final int CROP_PANEL_TOP_PADDING_DP = 16;
   private int       emojiPanelHeight;
   private int       bottomPanelHeight;
 
@@ -103,6 +111,13 @@ public final class ImageEditorHud extends LinearLayout {
   private Mode    currentMode;
   private int     activeColor;
   private boolean highlightColors;
+  private int     brushSize = 1;
+  private int     textAlignment = TextRenderer.ALIGN_CENTER;
+  private boolean updatingControls;
+
+  // Figma crop chips, in layout order: FREE, 1:1, 4:5, 16:9, 9:16 (width / height).
+  private static final float[] CROP_RATIOS = { 0f, 1f, 4f / 5f, 16f / 9f, 9f / 16f };
+  private static final int     STRAIGHTEN_RANGE_DEGREES = 45;
 
   public ImageEditorHud(@NonNull Context context) {
     super(context);
@@ -137,7 +152,16 @@ public final class ImageEditorHud extends LinearLayout {
     redoButton       = findViewById(R.id.scribble_redo_button);
     drawChip         = findViewById(R.id.scribble_draw_chip);
     highlightChip    = findViewById(R.id.scribble_highlight_chip);
-    cropAspectLock   = findViewById(R.id.scribble_crop_aspect_lock);
+    eraserChip       = findViewById(R.id.scribble_eraser_chip);
+    cropRatios       = findViewById(R.id.scribble_crop_ratios);
+    straighten       = findViewById(R.id.scribble_straighten);
+    straightenSeek   = findViewById(R.id.scribble_straighten_seek);
+    straightenValue  = findViewById(R.id.scribble_straighten_value);
+    brushSizes       = findViewById(R.id.scribble_brush_sizes);
+    textStyles       = findViewById(R.id.scribble_text_styles);
+    textAlign        = findViewById(R.id.scribble_text_align);
+    textBackground   = findViewById(R.id.scribble_text_background);
+    textSize         = findViewById(R.id.scribble_text_size);
     cropRotateButton = findViewById(R.id.scribble_crop_rotate);
     cropFlipButton   = findViewById(R.id.scribble_crop_flip);
     colors           = findViewById(R.id.scribble_colors);
@@ -147,18 +171,12 @@ public final class ImageEditorHud extends LinearLayout {
     emojiSection     = findViewById(R.id.scribble_emoji_section);
 
     panelBottomPadding = panel.getPaddingBottom();
-    panelTopPadding    = panel.getPaddingTop();
     emojiPanelHeight   = emojiPanel.getLayoutParams().height;
     applyEmojiPanelHeight();
 
     OnLayoutChangeListener panelLayoutListener = (v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> updateBottomPanelHeight();
     panel.addOnLayoutChangeListener(panelLayoutListener);
     emojiPanel.addOnLayoutChangeListener(panelLayoutListener);
-
-    cropAspectLock.setOnClickListener(v -> {
-      eventListener.onCropAspectLock(!eventListener.isCropAspectLocked());
-      updateCropAspectLockImage(eventListener.isCropAspectLocked());
-    });
 
     initializeViews();
     initializeVisibilityMap();
@@ -167,25 +185,23 @@ public final class ImageEditorHud extends LinearLayout {
     setMode(Mode.NONE);
   }
 
-  private void updateCropAspectLockImage(boolean cropAspectLocked) {
-    cropAspectLock.setImageResource(cropAspectLocked ? R.drawable.ic_crop_lock_32 : R.drawable.ic_crop_unlock_32);
-  }
-
   private void initializeVisibilityMap() {
     setVisibleViewsWhenInMode(Mode.NONE, toolbar);
 
-    setVisibleViewsWhenInMode(Mode.DRAW, toolbar, panel, history, drawChip, highlightChip, colors);
+    setVisibleViewsWhenInMode(Mode.DRAW, toolbar, panel, history, drawChip, highlightChip, eraserChip, colors, brushSizes);
 
-    setVisibleViewsWhenInMode(Mode.HIGHLIGHT, toolbar, panel, history, drawChip, highlightChip, colors);
+    setVisibleViewsWhenInMode(Mode.HIGHLIGHT, toolbar, panel, history, drawChip, highlightChip, eraserChip, colors, brushSizes);
 
-    setVisibleViewsWhenInMode(Mode.TEXT, toolbar, panel, colors);
+    setVisibleViewsWhenInMode(Mode.ERASE, toolbar, panel, history, drawChip, highlightChip, eraserChip, colors, brushSizes);
+
+    setVisibleViewsWhenInMode(Mode.TEXT, toolbar, panel, textStyles, textAlign, textBackground, colors, textSize);
 
     // Delete now sits just under the selected text / emoji (ImageEditorFragment), not in the bottom panel.
     setVisibleViewsWhenInMode(Mode.MOVE_DELETE, toolbar);
 
     setVisibleViewsWhenInMode(Mode.EMOJI, toolbar, emojiPanel);
 
-    setVisibleViewsWhenInMode(Mode.CROP, cropTitle, cropReset, panel, cropAspectLock, cropRotateButton, cropFlipButton);
+    setVisibleViewsWhenInMode(Mode.CROP, cropTitle, cropReset, panel, cropRatios, cropRotateButton, cropFlipButton, straighten);
 
     for (Set<View> views : visibilityModeMap.values()) {
       allViews.addAll(views);
@@ -204,7 +220,77 @@ public final class ImageEditorHud extends LinearLayout {
     cropButton.setOnClickListener(v -> setMode(Mode.CROP));
     cropFlipButton.setOnClickListener(v -> eventListener.onFlipHorizontal());
     cropRotateButton.setOnClickListener(v -> eventListener.onRotate90AntiClockwise());
-    cropReset.setOnClickListener(v -> eventListener.onCropReset());
+    cropReset.setOnClickListener(v -> {
+      eventListener.onCropReset();
+      selectCropRatio(0, true);
+      setStraightenAngle(0);
+    });
+
+    for (int i = 0; i < cropRatios.getChildCount(); i++) {
+      int index = i;
+      cropRatios.getChildAt(i).setOnClickListener(v -> selectCropRatio(index, true));
+    }
+
+    straightenSeek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+      @Override
+      public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+        int degrees = progress - STRAIGHTEN_RANGE_DEGREES;
+        straightenValue.setText(getContext().getString(R.string.image_editor_degrees, degrees));
+        if (fromUser) eventListener.onStraighten(degrees);
+      }
+
+      @Override
+      public void onStartTrackingTouch(SeekBar seekBar) {
+        eventListener.onStraightenStart();
+      }
+
+      @Override
+      public void onStopTrackingTouch(SeekBar seekBar) {
+        eventListener.onStraightenEnd();
+      }
+    });
+
+    for (int i = 0; i < brushSizes.getChildCount(); i++) {
+      int index = i;
+      brushSizes.getChildAt(i).setOnClickListener(v -> selectBrushSize(index, true));
+    }
+
+    for (int i = 0; i < textStyles.getChildCount(); i++) {
+      int style = i;
+      textStyles.getChildAt(i).setOnClickListener(v -> {
+        selectTextStyle(style);
+        eventListener.onTextStyle(style);
+      });
+    }
+
+    textAlign.setOnClickListener(v -> {
+      int next = textAlignment == TextRenderer.ALIGN_CENTER ? TextRenderer.ALIGN_LEFT
+               : textAlignment == TextRenderer.ALIGN_LEFT ? TextRenderer.ALIGN_RIGHT
+               : TextRenderer.ALIGN_CENTER;
+      showTextAlignment(next);
+      eventListener.onTextAlignment(next);
+    });
+
+    textBackground.setOnClickListener(v -> {
+      boolean on = !textBackground.isSelected();
+      textBackground.setSelected(on);
+      eventListener.onTextBackground(on);
+    });
+
+    textSize.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+      @Override
+      public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+        if (fromUser && !updatingControls) eventListener.onTextSize(sizeScaleFor(progress));
+      }
+
+      @Override
+      public void onStartTrackingTouch(SeekBar seekBar) {
+      }
+
+      @Override
+      public void onStopTrackingTouch(SeekBar seekBar) {
+      }
+    });
 
     findViewById(R.id.scribble_done_button).setOnClickListener(v -> setMode(Mode.NONE));
     findViewById(R.id.scribble_cancel_button).setOnClickListener(v -> {
@@ -221,6 +307,7 @@ public final class ImageEditorHud extends LinearLayout {
     highlightButton.setOnClickListener(v -> setMode(Mode.HIGHLIGHT));
     drawChip.setOnClickListener(v -> setMode(Mode.DRAW));
     highlightChip.setOnClickListener(v -> setMode(Mode.HIGHLIGHT));
+    eraserChip.setOnClickListener(v -> setMode(Mode.ERASE));
     textButton.setOnClickListener(v -> setMode(Mode.TEXT));
     stickerButton.setOnClickListener(v -> setMode(currentMode == Mode.EMOJI ? Mode.NONE : Mode.EMOJI));
 
@@ -369,6 +456,59 @@ public final class ImageEditorHud extends LinearLayout {
     return activeColor;
   }
 
+  /** 0 small, 1 medium (default), 2 large. */
+  public int getBrushSize() {
+    return brushSize;
+  }
+
+  private void selectBrushSize(int index, boolean notify) {
+    brushSize = index;
+    for (int i = 0; i < brushSizes.getChildCount(); i++) {
+      brushSizes.getChildAt(i).setSelected(i == index);
+    }
+    if (notify) eventListener.onBrushSize(index);
+  }
+
+  private void selectCropRatio(int index, boolean notify) {
+    for (int i = 0; i < cropRatios.getChildCount(); i++) {
+      cropRatios.getChildAt(i).setSelected(i == index);
+    }
+    if (notify) eventListener.onCropAspectRatio(CROP_RATIOS[index]);
+  }
+
+  private void setStraightenAngle(int degrees) {
+    straightenSeek.setProgress(degrees + STRAIGHTEN_RANGE_DEGREES);
+    straightenValue.setText(getContext().getString(R.string.image_editor_degrees, degrees));
+  }
+
+  private void selectTextStyle(int style) {
+    for (int i = 0; i < textStyles.getChildCount(); i++) {
+      textStyles.getChildAt(i).setSelected(i == style);
+    }
+  }
+
+  private void showTextAlignment(int alignment) {
+    textAlignment = alignment;
+    textAlign.setImageResource(alignment == TextRenderer.ALIGN_LEFT ? R.drawable.ic_editor_align_left
+                             : alignment == TextRenderer.ALIGN_RIGHT ? R.drawable.ic_editor_align_right
+                             : R.drawable.ic_editor_align_center);
+  }
+
+  private static float sizeScaleFor(int progress) {
+    return TextRenderer.MIN_SIZE_SCALE + (TextRenderer.MAX_SIZE_SCALE - TextRenderer.MIN_SIZE_SCALE) * progress / 100f;
+  }
+
+  /** Shows the selected text layer's style, alignment, background and size on the text tools. */
+  public void setTextState(int style, int alignment, boolean background, float sizeScale) {
+    updatingControls = true;
+    selectTextStyle(style);
+    showTextAlignment(alignment);
+    textBackground.setSelected(background);
+    float fraction = (sizeScale - TextRenderer.MIN_SIZE_SCALE) / (TextRenderer.MAX_SIZE_SCALE - TextRenderer.MIN_SIZE_SCALE);
+    textSize.setProgress(Math.round(Math.max(0f, Math.min(1f, fraction)) * 100));
+    updatingControls = false;
+  }
+
   public void setActiveColor(int color) {
     selectColor(color, true);
   }
@@ -448,18 +588,12 @@ public final class ImageEditorHud extends LinearLayout {
     }
 
     textButton.setSelected(mode == Mode.TEXT);
-    drawButton.setSelected(mode == Mode.DRAW);
     highlightButton.setSelected(mode == Mode.HIGHLIGHT);
     stickerButton.setSelected(mode == Mode.EMOJI || mode == Mode.MOVE_DELETE);
     drawChip.setSelected(mode == Mode.DRAW);
     highlightChip.setSelected(mode == Mode.HIGHLIGHT);
-
-    int topPadding = mode == Mode.CROP
-                     ? Math.round(CROP_PANEL_TOP_PADDING_DP * getResources().getDisplayMetrics().density)
-                     : panelTopPadding;
-    if (panel.getPaddingTop() != topPadding) {
-      panel.setPadding(panel.getPaddingLeft(), topPadding, panel.getPaddingRight(), panel.getPaddingBottom());
-    }
+    eraserChip.setSelected(mode == Mode.ERASE);
+    drawButton.setSelected(mode == Mode.DRAW || mode == Mode.ERASE);
 
     switch (mode) {
       case CROP:      presentModeCrop();      break;
@@ -490,15 +624,18 @@ public final class ImageEditorHud extends LinearLayout {
   }
 
   private void presentModeCrop() {
-    updateCropAspectLockImage(eventListener.isCropAspectLocked());
+    selectCropRatio(0, false);
+    setStraightenAngle(0);
   }
 
   private void presentModeDraw() {
+    selectBrushSize(brushSize, false);
     highlightColors = false;
     selectColor(ContextCompat.getColor(getContext(), R.color.rounded_indicator), true);
   }
 
   private void presentModeHighlight() {
+    selectBrushSize(brushSize, false);
     highlightColors = true;
     selectColor(ContextCompat.getColor(getContext(), R.color.editor_swatch_yellow), true);
   }
@@ -526,7 +663,7 @@ public final class ImageEditorHud extends LinearLayout {
   }
 
   public enum Mode {
-    NONE, DRAW, HIGHLIGHT, TEXT, MOVE_DELETE, CROP, EMOJI
+    NONE, DRAW, HIGHLIGHT, ERASE, TEXT, MOVE_DELETE, CROP, EMOJI
   }
 
   public interface EventListener {
@@ -540,8 +677,15 @@ public final class ImageEditorHud extends LinearLayout {
     void onBottomPanelHeightChanged(int height);
     void onFlipHorizontal();
     void onRotate90AntiClockwise();
-    void onCropAspectLock(boolean locked);
-    boolean isCropAspectLocked();
+    void onCropAspectRatio(float ratio);
+    void onStraightenStart();
+    void onStraighten(float degrees);
+    void onStraightenEnd();
+    void onBrushSize(int sizeIndex);
+    void onTextStyle(int style);
+    void onTextAlignment(int alignment);
+    void onTextBackground(boolean background);
+    void onTextSize(float sizeScale);
     void onRequestFullScreen(boolean fullScreen);
   }
 
@@ -587,12 +731,39 @@ public final class ImageEditorHud extends LinearLayout {
     }
 
     @Override
-    public void onCropAspectLock(boolean locked) {
+    public void onCropAspectRatio(float ratio) {
     }
 
     @Override
-    public boolean isCropAspectLocked() {
-      return false;
+    public void onStraightenStart() {
+    }
+
+    @Override
+    public void onStraighten(float degrees) {
+    }
+
+    @Override
+    public void onStraightenEnd() {
+    }
+
+    @Override
+    public void onBrushSize(int sizeIndex) {
+    }
+
+    @Override
+    public void onTextStyle(int style) {
+    }
+
+    @Override
+    public void onTextAlignment(int alignment) {
+    }
+
+    @Override
+    public void onTextBackground(boolean background) {
+    }
+
+    @Override
+    public void onTextSize(float sizeScale) {
     }
 
     @Override

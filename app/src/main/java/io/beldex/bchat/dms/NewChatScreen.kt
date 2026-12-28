@@ -528,7 +528,7 @@ fun NewChatPopUp(
         }
     }
 
-    DialogContainer(onDismissRequest = {}) {
+    DialogContainer(onDismissRequest = {}, horizontalInset = 14.dp) {
 
         Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 18.dp)) {
 
@@ -547,11 +547,11 @@ fun NewChatPopUp(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(115.dp)
-                    .background(MaterialTheme.appColors.dialogBackground)
+                    .background(MaterialTheme.appColors.selectedItemBackground)
                     .border(
                         1.dp,
                         if (bchatIdErrorStatus) MaterialTheme.appColors.negativeRedButtonBorder
-                        else MaterialTheme.appColors.optionBorder
+                        else MaterialTheme.appColors.callDeviceCardBorder
                     )
                     .padding(horizontal = 14.dp, vertical = 12.dp)
             ) {

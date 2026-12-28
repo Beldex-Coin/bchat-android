@@ -191,6 +191,131 @@
                 </LinearLayout>
 
                 <LinearLayout
+                    android:id="@+id/scribble_crop_ratios"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:layout_gravity="start|center_vertical"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/scribble_ratio_free"
+                            android:layout_width="wrap_content"
+                            android:layout_height="22dp"
+                            android:background="@drawable/editor_chip_background"
+                            android:fontFamily="@font/roboto_mono"
+                            android:gravity="center"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="10dp"
+                            android:text="@string/image_editor_ratio_free"
+                            android:textColor="@color/editor_chip_text"
+                            android:textSize="10.5sp" />
+                        <TextView
+                            android:id="@+id/scribble_ratio_1_1"
+                            android:layout_width="wrap_content"
+                            android:layout_height="22dp"
+                            android:layout_marginStart="8dp"
+                            android:background="@drawable/editor_chip_background"
+                            android:fontFamily="@font/roboto_mono"
+                            android:gravity="center"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="10dp"
+                            android:text="1:1"
+                            android:textColor="@color/editor_chip_text"
+                            android:textSize="10.5sp" />
+                        <TextView
+                            android:id="@+id/scribble_ratio_4_5"
+                            android:layout_width="wrap_content"
+                            android:layout_height="22dp"
+                            android:layout_marginStart="8dp"
+                            android:background="@drawable/editor_chip_background"
+                            android:fontFamily="@font/roboto_mono"
+                            android:gravity="center"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="10dp"
+                            android:text="4:5"
+                            android:textColor="@color/editor_chip_text"
+                            android:textSize="10.5sp" />
+                        <TextView
+                            android:id="@+id/scribble_ratio_16_9"
+                            android:layout_width="wrap_content"
+                            android:layout_height="22dp"
+                            android:layout_marginStart="8dp"
+                            android:background="@drawable/editor_chip_background"
+                            android:fontFamily="@font/roboto_mono"
+                            android:gravity="center"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="10dp"
+                            android:text="16:9"
+                            android:textColor="@color/editor_chip_text"
+                            android:textSize="10.5sp" />
+                        <TextView
+                            android:id="@+id/scribble_ratio_9_16"
+                            android:layout_width="wrap_content"
+                            android:layout_height="22dp"
+                            android:layout_marginStart="8dp"
+                            android:background="@drawable/editor_chip_background"
+                            android:fontFamily="@font/roboto_mono"
+                            android:gravity="center"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="10dp"
+                            android:text="9:16"
+                            android:textColor="@color/editor_chip_text"
+                            android:textSize="10.5sp" />
+
+                </LinearLayout>
+
+                <!-- Figma text: font style chips (CLASSIC / MONO / BOLD). -->
+                <LinearLayout
+                    android:id="@+id/scribble_text_styles"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:layout_gravity="start|center_vertical"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/scribble_text_style_classic"
+                            android:layout_width="wrap_content"
+                            android:layout_height="22dp"
+                            android:background="@drawable/editor_chip_background"
+                            android:fontFamily="@font/roboto_mono"
+                            android:gravity="center"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="10dp"
+                            android:text="@string/image_editor_text_classic"
+                            android:textColor="@color/editor_chip_text"
+                            android:textSize="10.5sp" />
+                        <TextView
+                            android:id="@+id/scribble_text_style_mono"
+                            android:layout_width="wrap_content"
+                            android:layout_height="22dp"
+                            android:layout_marginStart="8dp"
+                            android:background="@drawable/editor_chip_background"
+                            android:fontFamily="@font/roboto_mono"
+                            android:gravity="center"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="10dp"
+                            android:text="@string/image_editor_text_mono"
+                            android:textColor="@color/editor_chip_text"
+                            android:textSize="10.5sp" />
+                        <TextView
+                            android:id="@+id/scribble_text_style_bold"
+                            android:layout_width="wrap_content"
+                            android:layout_height="22dp"
+                            android:layout_marginStart="8dp"
+                            android:background="@drawable/editor_chip_background"
+                            android:fontFamily="@font/roboto_mono"
+                            android:gravity="center"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="10dp"
+                            android:text="@string/image_editor_text_bold"
+                            android:textColor="@color/editor_chip_text"
+                            android:textSize="10.5sp" />
+
+                </LinearLayout>
+
+                <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="match_parent"
                     android:layout_gravity="end|center_vertical"
@@ -224,14 +349,38 @@
                         android:textColor="@color/editor_chip_text"
                         android:textSize="10.5sp" />
 
+                        <TextView
+                            android:id="@+id/scribble_eraser_chip"
+                            android:layout_width="wrap_content"
+                            android:layout_height="22dp"
+                            android:layout_marginStart="8dp"
+                            android:background="@drawable/editor_chip_background"
+                            android:fontFamily="@font/roboto_mono"
+                            android:gravity="center"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="10dp"
+                            android:text="@string/image_editor_eraser"
+                            android:textColor="@color/editor_chip_text"
+                            android:textSize="10.5sp" />
+
                     <ImageView
-                        android:id="@+id/scribble_crop_aspect_lock"
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:id="@+id/scribble_text_align"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
                         android:background="?attr/selectableItemBackgroundBorderless"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/ic_crop_lock_32"
+                        android:contentDescription="@string/image_editor_text_align"
+                        android:src="@drawable/ic_editor_align_center"
                         app:tint="@color/chat_header_title" />
+
+                    <ImageView
+                        android:id="@+id/scribble_text_background"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_marginStart="16dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/image_editor_text_background"
+                        android:src="@drawable/ic_editor_text_background"
+                        app:tint="@color/editor_tool_tint" />
 
                     <ImageView
                         android:id="@+id/scribble_crop_rotate"
@@ -257,12 +406,69 @@
 
             </FrameLayout>
 
+            <!-- Figma: STRAIGHTEN slider under the crop chips. -->
+            <LinearLayout
+                android:id="@+id/scribble_straighten"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginEnd="16dp"
+                android:orientation="vertical">
+
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/roboto_mono"
+                        android:letterSpacing="0.06"
+                        android:text="@string/image_editor_straighten"
+                        android:textColor="@color/chat_input_hint"
+                        android:textSize="10sp" />
+
+                    <TextView
+                        android:id="@+id/scribble_straighten_value"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="end"
+                        android:fontFamily="@font/roboto_mono"
+                        android:textColor="@color/chat_meta_text"
+                        android:textSize="10sp"
+                        tools:text="0°" />
+
+                </FrameLayout>
+
+                <SeekBar
+                    android:id="@+id/scribble_straighten_seek"
+                    android:layout_width="match_parent"
+                    android:layout_height="20dp"
+                    android:layout_marginTop="2dp"
+                    android:max="90"
+                    android:paddingStart="6dp"
+                    android:paddingEnd="6dp"
+                    android:progress="45"
+                    android:progressDrawable="@drawable/editor_slider_track"
+                    android:splitTrack="false"
+                    android:thumb="@drawable/editor_video_knob"
+                    android:thumbOffset="6dp" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="30dp"
+                android:layout_marginStart="13dp"
+                android:layout_marginTop="19dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
             <LinearLayout
                 android:id="@+id/scribble_colors"
                 android:layout_width="wrap_content"
                 android:layout_height="30dp"
-                android:layout_marginStart="13dp"
-                android:layout_marginTop="19dp"
                 android:orientation="horizontal">
 
                 <FrameLayout
@@ -403,6 +609,81 @@
                         android:background="@drawable/editor_swatch_edge" />
 
                 </FrameLayout>
+
+            </LinearLayout>
+
+                <!-- Figma draw: three brush sizes next to the colours. -->
+                <LinearLayout
+                    android:id="@+id/scribble_brush_sizes"
+                    android:layout_width="wrap_content"
+                    android:layout_height="30dp"
+                    android:layout_marginStart="29dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <FrameLayout
+                        android:id="@+id/scribble_brush_small"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:background="@drawable/editor_brush_size_ring">
+
+                        <View
+                            android:layout_width="6dp"
+                            android:layout_height="6dp"
+                            android:layout_gravity="center"
+                            android:background="@drawable/editor_brush_size_dot"
+                            android:duplicateParentState="true" />
+
+                    </FrameLayout>
+                    <FrameLayout
+                        android:id="@+id/scribble_brush_medium"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_marginStart="2dp"
+                        android:background="@drawable/editor_brush_size_ring">
+
+                        <View
+                            android:layout_width="10dp"
+                            android:layout_height="10dp"
+                            android:layout_gravity="center"
+                            android:background="@drawable/editor_brush_size_dot"
+                            android:duplicateParentState="true" />
+
+                    </FrameLayout>
+                    <FrameLayout
+                        android:id="@+id/scribble_brush_large"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_marginStart="2dp"
+                        android:background="@drawable/editor_brush_size_ring">
+
+                        <View
+                            android:layout_width="14dp"
+                            android:layout_height="14dp"
+                            android:layout_gravity="center"
+                            android:background="@drawable/editor_brush_size_dot"
+                            android:duplicateParentState="true" />
+
+                    </FrameLayout>
+
+                </LinearLayout>
+
+                <!-- Figma text: size slider next to the colours. -->
+                <SeekBar
+                    android:id="@+id/scribble_text_size"
+                    android:layout_width="0dp"
+                    android:layout_height="20dp"
+                    android:layout_marginStart="9dp"
+                    android:layout_marginEnd="10dp"
+                    android:layout_weight="1"
+                    android:max="100"
+                    android:paddingStart="6dp"
+                    android:paddingEnd="6dp"
+                    android:progress="50"
+                    android:progressDrawable="@drawable/editor_slider_track"
+                    android:splitTrack="false"
+                    android:thumb="@drawable/editor_video_knob"
+                    android:thumbOffset="6dp" />
 
             </LinearLayout>
 

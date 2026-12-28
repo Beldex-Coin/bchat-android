@@ -22,6 +22,7 @@ private val BackgroundBase = Color(0xFF0B0B0B)
 private val DotColor = Color(0xFFD9D9D9).copy(alpha = 0.15f)
 private val LightDotColor = Color(0xFF8D8D8D)
 
+private const val DARK_DOT_DIM = 0.45f
 /**
  * Revamp_2026 screen background (Figma frame fills): #0B0B0B base, an elliptical radial vignette
  * centred at 43.5% of the height, and a faint dot grid (1.5dp dots every 6dp). The white theme uses
@@ -65,7 +66,7 @@ fun Modifier.bchatBackground(
             val pitch = (6 * density.density).toInt().coerceAtLeast(2)
             val tile = ImageBitmap(pitch, pitch, ImageBitmapConfig.Argb8888)
             val canvas = Canvas(tile)
-            val paint = Paint().apply { color = DotColor.copy(alpha = dotAlpha); isAntiAlias = true }
+            val paint = Paint().apply { color = DotColor.copy(alpha = dotAlpha * DARK_DOT_DIM); isAntiAlias = true }
             canvas.drawCircle(Offset(pitch / 2f, pitch / 2f), 0.75f * density.density, paint)
             ShaderBrush(ImageShader(tile, TileMode.Repeated, TileMode.Repeated))
         }

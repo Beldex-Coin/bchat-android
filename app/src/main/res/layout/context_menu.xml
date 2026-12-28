@@ -1,10 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.recyclerview.widget.RecyclerView
+<io.beldex.bchat.util.GlassLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/context_menu_list"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/context_menu_glass"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
-    android:minWidth="189dp"
-    android:paddingTop="7dp"
-    android:paddingBottom="7dp"
-    android:clipToPadding="false" />
+    android:elevation="0dp"
+    app:glass_autoSource="false"
+    app:glass_blurRadius="4dp"
+    app:glass_borderColor="@color/drawer_glass_border"
+    app:glass_evenRim="true"
+    app:glass_cornerRadius="@dimen/context_menu_corner_radius"
+    app:glass_fallbackTintColor="@color/reaction_overlay_card_background"
+    app:glass_liveUpdate="false"
+    app:glass_sheen="0.06"
+    app:glass_tintCenterColor="@color/message_menu_glass_tint_center"
+    app:glass_tintColor="@color/message_menu_glass_tint">
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/context_menu_list"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:minWidth="189dp"
+        android:paddingTop="7dp"
+        android:paddingBottom="7dp"
+        android:clipToPadding="false" />
+
+</io.beldex.bchat.util.GlassLayout>

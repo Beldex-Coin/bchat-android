@@ -49,7 +49,23 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.runtime.SideEffect
+import android.os.Build
 import android.view.ViewGroup
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import android.graphics.RenderEffect
+import android.graphics.Shader
+import android.view.View
+import android.view.Window
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.Drawable
+import androidx.compose.ui.graphics.toArgb
+import io.beldex.bchat.util.UiModeUtilities
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.platform.LocalContext
+import java.util.WeakHashMap
+import androidx.compose.ui.platform.LocalDensity
 import io.beldex.bchat.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.graphics.Brush
@@ -69,6 +85,7 @@ fun DialogContainer(
     shape: Shape = RectangleShape,
     showBorder: Boolean = true,
     alignBottom: Boolean = false,
+    horizontalInset: Dp? = null,
     content: @Composable () -> Unit
 ) {
     Dialog(
@@ -95,6 +112,8 @@ fun DialogContainer(
                             .padding(start = 13.dp, end = 13.dp, bottom = 13.dp)
                     else if (wrapContentWidth)
                         Modifier.wrapContentWidth().padding(horizontal = 16.dp)
+                    else if (horizontalInset != null && !isLandscape)
+                        Modifier.fillMaxWidth().padding(horizontal = horizontalInset)
                     else
                         Modifier.fillMaxWidth(if (isLandscape) 0.6f else 0.9f)
                 )
@@ -118,15 +137,24 @@ fun DialogWindowFrame(
 ) {
     val window = (LocalView.current.parent as? DialogWindowProvider)?.window
     val screen = rememberScreenShape()
+    val blurPx = with(LocalDensity.current) { POPUP_BACKDROP_BLUR.toPx() }
+    val context = LocalContext.current
     SideEffect {
         window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        window?.setDimAmount(0f)
         window?.decorView?.requestLayout()
+    }
+    DisposableEffect(context) {
+        val screenContent = context.findActivity()?.findViewById<View>(android.R.id.content)
+        screenContent?.let { PopupBackdropBlur.acquire(it, blurPx) }
+        onDispose { screenContent?.let { PopupBackdropBlur.release(it) } }
     }
     val dismiss by rememberUpdatedState(onDismissRequest)
     CompositionLocalProvider(LocalScreenShape provides screen) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                .background(MaterialTheme.appColors.dialogScrim)
                 .then(
                     if (dismissOnClickOutside) Modifier.pointerInput(Unit) { detectTapGestures { dismiss() } }
                     else Modifier
@@ -135,6 +163,66 @@ fun DialogWindowFrame(
             content = content
         )
     }
+}
+
+private val POPUP_BACKDROP_BLUR = 20.dp
+
+object PopupBackdropBlur {
+    private val openCount = WeakHashMap<View, Int>()
+
+    fun acquire(screenContent: View, radiusPx: Float) {
+        val count = (openCount[screenContent] ?: 0) + 1
+        openCount[screenContent] = count
+        if (count == 1 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            screenContent.setRenderEffect(RenderEffect.createBlurEffect(radiusPx, radiusPx, Shader.TileMode.CLAMP))
+        }
+    }
+
+    fun release(screenContent: View) {
+        val count = (openCount[screenContent] ?: 1) - 1
+        if (count > 0) {
+            openCount[screenContent] = count
+            return
+        }
+        openCount.remove(screenContent)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) screenContent.setRenderEffect(null)
+    }
+}
+
+/**
+ * The same Figma backdrop for popups that are not built with [DialogContainer] (DialogFragments such
+ * as [io.beldex.bchat.conversation.v2.utilities.BaseDialog]): the screen behind is blurred and tinted
+ * with the theme's popup scrim instead of the system's black dim. Call [show] in onStart and [hide] in
+ * onStop.
+ */
+object PopupBackdrop {
+    private val previousForeground = WeakHashMap<View, Drawable?>()
+
+    fun show(activity: Activity, window: Window?) {
+        window?.setDimAmount(0f)
+        val screenContent = activity.findViewById<View>(android.R.id.content) ?: return
+        if (previousForeground.containsKey(screenContent)) return
+        previousForeground[screenContent] = screenContent.foreground
+        val scrim = if (UiModeUtilities.isDayUiMode(activity)) lightColors.dialogScrim else darkColors.dialogScrim
+        screenContent.foreground = ColorDrawable(scrim.toArgb())
+        PopupBackdropBlur.acquire(screenContent, POPUP_BACKDROP_BLUR.value * activity.resources.displayMetrics.density)
+    }
+
+    fun hide(activity: Activity) {
+        val screenContent = activity.findViewById<View>(android.R.id.content) ?: return
+        if (!previousForeground.containsKey(screenContent)) return
+        screenContent.foreground = previousForeground.remove(screenContent)
+        PopupBackdropBlur.release(screenContent)
+    }
+}
+
+private fun Context.findActivity(): Activity? {
+    var current: Context? = this
+    while (current is ContextWrapper) {
+        if (current is Activity) return current
+        current = current.baseContext
+    }
+    return null
 }
 
 fun Modifier.consumeTaps(): Modifier = pointerInput(Unit) { detectTapGestures { } }

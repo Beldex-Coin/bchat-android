@@ -53,6 +53,8 @@ public final class ImageEditorView extends FrameLayout {
   @NonNull
   private Paint.Cap cap = Paint.Cap.ROUND;
 
+  private boolean erasedInGesture;
+
   private EditorModel model;
 
   private GestureDetectorCompat doubleTap;
@@ -261,6 +263,9 @@ public final class ImageEditorView extends FrameLayout {
 
   @Override
   public boolean onTouchEvent(MotionEvent event) {
+    if (mode == Mode.Erase) {
+      return onEraseTouch(event);
+    }
     switch (event.getActionMasked()) {
       case MotionEvent.ACTION_DOWN: {
         Matrix        inverse  = new Matrix();
@@ -406,6 +411,46 @@ public final class ImageEditorView extends FrameLayout {
     setMode(Mode.Draw);
   }
 
+  /** ERASER tool: dragging over a pen or marker stroke removes that stroke. */
+  public void startErasing(float radius) {
+    this.thickness = radius;
+    setMode(Mode.Erase);
+  }
+
+  private boolean onEraseTouch(@NonNull MotionEvent event) {
+    switch (event.getActionMasked()) {
+      case MotionEvent.ACTION_DOWN:
+        model.pushUndoPoint();
+        erasedInGesture = false;
+        eraseAt(getPoint(event));
+        return true;
+      case MotionEvent.ACTION_MOVE:
+        for (int h = 0; h < event.getHistorySize(); h++) {
+          eraseAt(getHistoricalPoint(event, 0, h));
+        }
+        eraseAt(getPoint(event));
+        return true;
+      case MotionEvent.ACTION_UP:
+      case MotionEvent.ACTION_CANCEL:
+        if (erasedInGesture) {
+          model.postEdit(false);
+          if (drawingChangedListener != null) drawingChangedListener.onDrawingChanged();
+        }
+        erasedInGesture = false;
+        return true;
+    }
+    return true;
+  }
+
+  private void eraseAt(@NonNull PointF point) {
+    EditorElement stroke = model.findDrawingNear(point, viewMatrix, thickness * Bounds.FULL_BOUNDS.width());
+    if (stroke != null) {
+      model.delete(stroke);
+      erasedInGesture = true;
+      invalidate();
+    }
+  }
+
   public void setDrawingBrushColor(int color) {
     this.color = color;
   }
@@ -499,7 +544,8 @@ public final class ImageEditorView extends FrameLayout {
 
   public enum Mode {
     MoveAndResize,
-    Draw
+    Draw,
+    Erase
   }
 
   public interface DrawingChangedListener {

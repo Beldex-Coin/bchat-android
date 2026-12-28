@@ -6,7 +6,7 @@ import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
-import io.beldex.bchat.util.UiModeUtilities
+import io.beldex.bchat.compose_utils.PopupBackdrop
 
 /** The pre-revamp AlertDialog-based base, kept for dialogs not converted to [BaseDialog] yet. */
 open class LegacyBaseDialog : DialogFragment() {
@@ -16,9 +16,17 @@ open class LegacyBaseDialog : DialogFragment() {
         setContentView(builder)
         val result = builder.create()
         result.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-        val isLightMode = UiModeUtilities.isDayUiMode(requireContext())
-        result.window?.setDimAmount(if (isLightMode) 0.1f else 0.75f)
         return result
+    }
+
+    override fun onStart() {
+        super.onStart()
+        activity?.let { PopupBackdrop.show(it, dialog?.window) }
+    }
+
+    override fun onStop() {
+        activity?.let { PopupBackdrop.hide(it) }
+        super.onStop()
     }
 
     open fun setContentView(builder: AlertDialog.Builder) {

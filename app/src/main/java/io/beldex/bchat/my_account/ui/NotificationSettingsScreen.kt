@@ -79,7 +79,7 @@ fun NotificationSettingsScreen(
         if (ringtoneUri.toString().isEmpty()) {
             null
         } else {
-            RingtoneManager.getRingtone(context, ringtoneUri)?.getTitle(context)
+            RingtoneManager.getRingtone(context, ringtoneUri)?.getTitle(context)?.replaceFirst(" (", "\n(")
         }
     }
 

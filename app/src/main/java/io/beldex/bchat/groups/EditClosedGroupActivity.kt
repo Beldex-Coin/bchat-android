@@ -100,7 +100,7 @@ class EditClosedGroupActivity : PassphraseRequiredActionBarActivity() {
         super.onCreate(savedInstanceState, isReady)
         binding = ActivityEditClosedGroupBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        WindowInsetsUtil.applyToolbarInsets(binding.toolbar)
+        WindowInsetsUtil.applyTopInset(binding.toolbar)
         setSupportActionBar(binding.toolbar)
         supportActionBar!!.setDisplayHomeAsUpEnabled(true)
         supportActionBar!!.setHomeAsUpIndicator(R.drawable.ic_back)

@@ -9,10 +9,14 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.DialogFragment
 import io.beldex.bchat.compose_utils.BChatTheme
 import io.beldex.bchat.compose_utils.DialogPanel
+import io.beldex.bchat.compose_utils.PopupBackdrop
+import io.beldex.bchat.compose_utils.rememberScreenShape
 import io.beldex.bchat.util.UiMode
 import io.beldex.bchat.util.UiModeUtilities
 import android.R
@@ -35,8 +39,14 @@ open class BaseDialog : DialogFragment() {
         dialog?.window?.apply {
             setBackgroundDrawableResource(R.color.transparent)
             setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-            setDimAmount(if (UiModeUtilities.isDayUiMode(requireContext())) 0.1f else 0.75f)
         }
+        // Figma popup backdrop (blurred, themed tint) instead of the system's black dim.
+        activity?.let { PopupBackdrop.show(it, dialog?.window) }
+    }
+
+    override fun onStop() {
+        activity?.let { PopupBackdrop.hide(it) }
+        super.onStop()
     }
 
     override fun onCreateView(
@@ -47,10 +57,17 @@ open class BaseDialog : DialogFragment() {
         setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         setContent {
             BChatTheme(darkTheme = UiModeUtilities.getUserSelectedUiMode(requireContext()) == UiMode.NIGHT) {
+                val isLandscape = rememberScreenShape().isLandscape
                 Box(
-                    modifier = Modifier.padding(horizontal = 20.dp)
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp)
                 ) {
-                    DialogPanel(modifier = Modifier.fillMaxWidth()) { this@BaseDialog.Content() }
+                    DialogPanel(
+                        modifier = if (isLandscape) Modifier.fillMaxWidth(0.6f).widthIn(max = 440.dp)
+                        else Modifier.fillMaxWidth()
+                    ) { this@BaseDialog.Content() }
                 }
             }
         }

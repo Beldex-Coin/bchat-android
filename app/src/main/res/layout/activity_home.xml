@@ -268,8 +268,7 @@
             android:id="@+id/navigation_menu"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_gravity="end"
-            android:layout_margin="16dp"/>
+            android:layout_gravity="end"/>
         <!-- Custom Navigation Drawer End -->
 
     </androidx.drawerlayout.widget.DrawerLayout>

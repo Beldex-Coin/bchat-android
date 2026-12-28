@@ -43,6 +43,8 @@ import java.util.UUID
 import java.util.concurrent.Executor
 
 
+private const val DISPLAY_NAME_STATE = "display_name"
+
 class DisplayNameActivity : BaseComponentActivity() {
     private var displayName by mutableStateOf("")
     private var isRegistering by mutableStateOf(false)
@@ -66,6 +68,7 @@ class DisplayNameActivity : BaseComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
+        savedInstanceState?.getString(DISPLAY_NAME_STATE)?.let { displayName = it }
 
         setContent {
             BChatTheme {
@@ -87,6 +90,11 @@ class DisplayNameActivity : BaseComponentActivity() {
         if (CheckOnline.isOnline(this)) {
             loadFavouritesWithNetwork()
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(DISPLAY_NAME_STATE, displayName)
     }
 
     override fun onResume() {

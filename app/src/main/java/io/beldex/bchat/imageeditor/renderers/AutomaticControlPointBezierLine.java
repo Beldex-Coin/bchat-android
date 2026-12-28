@@ -89,6 +89,23 @@ final class AutomaticControlPointBezierLine implements Parcelable {
     recalculateControlPoints();
   }
 
+  boolean isNear(float px, float py, float radius) {
+    float radiusSquared = radius * radius;
+    for (int i = 0; i < count; i++) {
+      float ax = x[i], ay = y[i];
+      float bx = i + 1 < count ? x[i + 1] : ax;
+      float by = i + 1 < count ? y[i + 1] : ay;
+      float dx = bx - ax, dy = by - ay;
+      float lengthSquared = dx * dx + dy * dy;
+      float t = lengthSquared > 0 ? ((px - ax) * dx + (py - ay) * dy) / lengthSquared : 0;
+      t = Math.max(0, Math.min(1, t));
+      float cx = ax + t * dx - px;
+      float cy = ay + t * dy - py;
+      if (cx * cx + cy * cy <= radiusSquared) return true;
+    }
+    return false;
+  }
+
   private void resize(int newCapacity) {
     x = Arrays.copyOf(x, newCapacity);
     y = Arrays.copyOf(y, newCapacity);

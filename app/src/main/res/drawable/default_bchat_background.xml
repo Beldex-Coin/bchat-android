@@ -19,7 +19,7 @@
     </item>
     <item>
         <bitmap
-            android:alpha="0.5"
+            android:alpha="0.22"
             android:src="@drawable/bg_dot_tile"
             android:tileMode="repeat" />
     </item>

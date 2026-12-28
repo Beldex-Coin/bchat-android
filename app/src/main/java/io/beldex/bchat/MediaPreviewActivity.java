@@ -85,6 +85,7 @@ import com.beldex.libbchat.utilities.recipients.Recipient;
 import com.beldex.libbchat.utilities.recipients.RecipientModifiedListener;
 import com.beldex.libsignal.utilities.Log;
 import io.beldex.bchat.components.MediaView;
+import io.beldex.bchat.compose_utils.PopupBackdrop;
 import io.beldex.bchat.database.MediaDatabase.MediaRecord;
 import io.beldex.bchat.mediapreview.MediaPreviewViewModel;
 import io.beldex.bchat.mediapreview.MediaRailAdapter;
@@ -541,7 +542,9 @@ public class MediaPreviewActivity extends PassphraseRequiredActionBarActivity im
       }
     });
     Objects.requireNonNull(deleteMediaPermissionDialog.getWindow()).setBackgroundDrawableResource(android.R.color.transparent);
+    deleteMediaPermissionDialog.setOnDismissListener(dialog -> PopupBackdrop.INSTANCE.hide(this));
     deleteMediaPermissionDialog.show();
+    PopupBackdrop.INSTANCE.show(this, deleteMediaPermissionDialog.getWindow());
   }
 
   @SuppressLint("RestrictedApi")

@@ -159,6 +159,7 @@
             android:windowSoftInputMode="stateHidden|adjustResize" />
         <activity
             android:name=".seed.RecoveryGetSeedDetailsActivity"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
             android:exported="false"
             android:theme="@style/Theme.Bchat.DayNight.NoActionBar"
             android:windowSoftInputMode="adjustResize" />
@@ -189,6 +190,7 @@
             android:theme="@style/Theme.Bchat.DayNight.NoActionBar" />
         <activity
             android:name=".onboarding.RecoveryPhraseRestoreActivity"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
             android:exported="false"
             android:theme="@style/Theme.Bchat.DayNight.NoActionBar"
             android:windowSoftInputMode="adjustResize" />

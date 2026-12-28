@@ -567,6 +567,7 @@ class ConversationActivityV2 : BaseAppCompatActivity(), InputBarDelegate,
         if (reactionDelegate.isShowing) {
             reactionDelegate.reposition()
         }
+        binding.groupJoinedCard.post { applyGroupJoinedCardPadding() }
     }
 
     override fun onPause() {
@@ -783,6 +784,18 @@ class ConversationActivityV2 : BaseAppCompatActivity(), InputBarDelegate,
         // ---------- Scroll to bottom ----------
         binding.conversationRecyclerView.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
             if (!binding.reactionsShade.isVisible) showScrollToBottomButtonIfApplicable()
+        }
+        // The joined card changes height on rotation, so the list space kept under it follows it.
+        binding.groupJoinedCard.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
+            if (bottom - top != oldBottom - oldTop) {
+                binding.groupJoinedCard.post { applyGroupJoinedCardPadding() }
+            }
+        }
+        // On rotation the card switches between under the messages (portrait) and beside them (landscape).
+        binding.root.addOnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
+            if (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop) {
+                binding.groupJoinedCard.post { applyGroupJoinedCardPadding() }
+            }
         }
         binding.scrollToBottomButton.setOnClickListener {
 
@@ -1562,15 +1575,7 @@ class ConversationActivityV2 : BaseAppCompatActivity(), InputBarDelegate,
         }
         val card = binding.groupJoinedCard ?: return
         card.isVisible = show
-        // Keep the control notice (e.g. "X added you") visible above the card by padding the list under it.
-        card.post {
-            binding.conversationRecyclerView.setPadding(
-                binding.conversationRecyclerView.paddingLeft,
-                binding.conversationRecyclerView.paddingTop,
-                binding.conversationRecyclerView.paddingRight,
-                if (show) card.height + (14 * resources.displayMetrics.density).toInt() else 0
-            )
-        }
+        card.post { applyGroupJoinedCardPadding() }
         if (!show || recipient == null) return
         val memberCount = if (isSocial) {
             viewModel.getUserCount(openGroup!!) ?: 0
@@ -1598,6 +1603,28 @@ class ConversationActivityV2 : BaseAppCompatActivity(), InputBarDelegate,
                 )
             }
         }
+    }
+
+    private fun applyGroupJoinedCardPadding() {
+        val card = binding.groupJoinedCard ?: return
+        val list = binding.conversationRecyclerView
+        val root = binding.root
+        val gap = (14 * resources.displayMetrics.density).toInt()
+        val sideBySide = card.isVisible && root.width > root.height
+        val cardWidth = if (sideBySide) (root.width * 0.45f).toInt() else ViewGroup.LayoutParams.MATCH_PARENT
+        val params = card.layoutParams as RelativeLayout.LayoutParams
+        if (params.width != cardWidth) {
+            params.width = cardWidth
+            if (sideBySide) params.addRule(RelativeLayout.ALIGN_PARENT_END)
+            else params.removeRule(RelativeLayout.ALIGN_PARENT_END)
+            card.layoutParams = params
+        }
+        val bottom = if (card.isVisible && !sideBySide) card.height + gap else 0
+        val end = if (sideBySide) cardWidth + params.marginEnd + gap else 0
+        if (list.paddingBottom != bottom || list.paddingEnd != end) {
+            list.setPaddingRelative(list.paddingStart, list.paddingTop, end, bottom)
+        }
+        showScrollToBottomButtonIfApplicable()
     }
 
     private fun updateGroupSubtitle(recipient : Recipient) {
@@ -1808,7 +1835,7 @@ class ConversationActivityV2 : BaseAppCompatActivity(), InputBarDelegate,
     }
 
     private fun showOrHidScrollToBottomButton(show : Boolean=true) {
-        binding.scrollToBottomButton.isVisible=show && !isScrolledToBottom && adapter.itemCount > 0
+        binding.scrollToBottomButton.isVisible=show && !isScrolledToBottom && adapter.itemCount > 0 && !binding.groupJoinedCard.isVisible
     }
 
     fun isSecretGroupIsActive() : Boolean {
@@ -1867,7 +1894,8 @@ class ConversationActivityV2 : BaseAppCompatActivity(), InputBarDelegate,
     }
 
     private fun showScrollToBottomButtonIfApplicable() {
-        binding.scrollToBottomButton.isVisible=!isScrolledToBottom && adapter.itemCount > 0
+        // A new group chat holds only its creation notice under the joined card, so there is nothing to scroll to.
+        binding.scrollToBottomButton.isVisible=!isScrolledToBottom && adapter.itemCount > 0 && !binding.groupJoinedCard.isVisible
     }
 
     private fun moveToMessagePosition(position : Int, onMessageNotFound : Runnable?) {
@@ -4351,15 +4379,18 @@ class ConversationActivityV2 : BaseAppCompatActivity(), InputBarDelegate,
             isDismissingAttachmentOptions = isShowingAttachmentOptions &&
                 !binding.attachmentContainer.containsTouch(event) &&
                 attachButton?.containsTouch(event) != true
+            if (isDismissingAttachmentOptions) hideAttachmentContainer()
+        }
+        // A tap outside the attachment options only closes them: the whole gesture is kept from the
+        // controls underneath, so nothing there is activated by the same tap.
+        if (isDismissingAttachmentOptions) {
+            if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) {
+                isDismissingAttachmentOptions = false
+            }
+            return true
         }
         dispatchTouchEvents(event)
-        val handled = super.dispatchTouchEvent(event)
-        if (isDismissingAttachmentOptions &&
-            (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL)) {
-            isDismissingAttachmentOptions = false
-            if (isShowingAttachmentOptions) hideAttachmentContainer()
-        }
-        return handled
+        return super.dispatchTouchEvent(event)
     }
 
     private fun View.containsTouch(event : MotionEvent) : Boolean {

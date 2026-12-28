@@ -9,6 +9,8 @@ import android.graphics.ColorMatrixColorFilter
 import android.graphics.LinearGradient
 import android.graphics.Outline
 import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.RenderEffect
 import android.graphics.RenderNode
@@ -41,7 +43,10 @@ class GlassLayout @JvmOverloads constructor(
         set(value) { field = value; invalidate() }
 
     @ColorInt var tintColor: Int = Color.argb(150, 17, 17, 17)
-        set(value) { field = value; invalidate() }
+        set(value) { field = value; buildShaders(); invalidate() }
+
+    @ColorInt var tintCenterColor: Int = Color.TRANSPARENT
+        set(value) { field = value; buildShaders(); invalidate() }
 
     @ColorInt var fallbackTintColor: Int = Color.argb(235, 17, 17, 17)
         set(value) { field = value; invalidate() }
@@ -60,6 +65,10 @@ class GlassLayout @JvmOverloads constructor(
         set(value) { field = value; invalidate() }
 
     /** Strength of the soft white light on the top edge (0 = off). */
+
+    var evenRim: Boolean = false
+        set(value) { field = value; buildShaders(); invalidate() }
+
     var sheenAlpha: Float = 0.14f
         set(value) { field = value; buildShaders(); invalidate() }
 
@@ -79,7 +88,9 @@ class GlassLayout @JvmOverloads constructor(
         color = borderColor
     }
     private val borderRect = RectF()
+    private val clipPath = Path()
     private val sheenPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val tintPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val myLoc = IntArray(2)
     private val srcLoc = IntArray(2)
 
@@ -108,6 +119,7 @@ class GlassLayout @JvmOverloads constructor(
             cornerRadius = getDimension(R.styleable.GlassLayout_glass_cornerRadius, cornerRadius)
             blurRadius = getDimension(R.styleable.GlassLayout_glass_blurRadius, blurRadius)
             tintColor = getColor(R.styleable.GlassLayout_glass_tintColor, tintColor)
+            tintCenterColor = getColor(R.styleable.GlassLayout_glass_tintCenterColor, tintCenterColor)
             fallbackTintColor =
                 getColor(R.styleable.GlassLayout_glass_fallbackTintColor, fallbackTintColor)
             borderColor = getColor(R.styleable.GlassLayout_glass_borderColor, borderColor)
@@ -116,6 +128,7 @@ class GlassLayout @JvmOverloads constructor(
             blurSourceId = getResourceId(R.styleable.GlassLayout_glass_blurSource, NO_ID)
             saturation = getFloat(R.styleable.GlassLayout_glass_saturation, saturation)
             sheenAlpha = getFloat(R.styleable.GlassLayout_glass_sheen, sheenAlpha)
+            evenRim = getBoolean(R.styleable.GlassLayout_glass_evenRim, evenRim)
             autoDetectSource = getBoolean(R.styleable.GlassLayout_glass_autoSource, autoDetectSource)
             recycle()
         }
@@ -130,6 +143,8 @@ class GlassLayout @JvmOverloads constructor(
     private var snapshot: Bitmap? = null
     private var snapshotX = 0
     private var snapshotY = 0
+    private var snapshotScale = 1f
+    private val snapshotPaint = Paint(Paint.FILTER_BITMAP_FLAG)
 
     /**
      * Use a screenshot instead of a live view. Needed for overlays that sit ON TOP of the
@@ -137,10 +152,11 @@ class GlassLayout @JvmOverloads constructor(
      * [screenX]/[screenY] = where the bitmap's top-left sits on the screen.
      * Pass null to go back to the live blur source.
      */
-    fun setSnapshot(bitmap: Bitmap?, screenX: Int = 0, screenY: Int = 0) {
+    fun setSnapshot(bitmap: Bitmap?, screenX: Int = 0, screenY: Int = 0, scale: Float = 1f) {
         snapshot = bitmap
         snapshotX = screenX
         snapshotY = screenY
+        snapshotScale = if (scale > 0f) scale else 1f
         invalidate()
     }
 
@@ -225,6 +241,14 @@ class GlassLayout @JvmOverloads constructor(
 
     private fun buildShaders() {
         if (width <= 0 || height <= 0) return
+        tintPaint.shader = if (Color.alpha(tintCenterColor) != 0) {
+            RadialGradient(
+                width / 2f, height / 2f, maxOf(width, height) / 2f,
+                intArrayOf(tintCenterColor, tintColor, tintColor),
+                floatArrayOf(0f, 0.49f, 1f),
+                Shader.TileMode.CLAMP
+            )
+        } else null
         // Light catching the top of the glass, fading out
         sheenPaint.shader = LinearGradient(
             0f, 0f, 0f, height.toFloat(),
@@ -237,16 +261,29 @@ class GlassLayout @JvmOverloads constructor(
             Shader.TileMode.CLAMP
         )
         // Edge light: bright top-left, soft bottom-right
-        borderPaint.shader = LinearGradient(
-            0f, 0f, width.toFloat(), height.toFloat(),
-            intArrayOf(
-                scaleAlpha(borderColor, 3.0f),
-                scaleAlpha(borderColor, 0.5f),
-                scaleAlpha(borderColor, 1.6f)
-            ),
-            null,
-            Shader.TileMode.CLAMP
-        )
+        borderPaint.shader = if (evenRim) {
+            LinearGradient(
+                0f, 0f, width.toFloat(), height.toFloat(),
+                intArrayOf(
+                    scaleAlpha(borderColor, 2.2f),
+                    scaleAlpha(borderColor, 1.4f),
+                    scaleAlpha(borderColor, 1.7f)
+                ),
+                null,
+                Shader.TileMode.CLAMP
+            )
+        } else {
+            LinearGradient(
+                0f, 0f, width.toFloat(), height.toFloat(),
+                intArrayOf(
+                    scaleAlpha(borderColor, 3.0f),
+                    scaleAlpha(borderColor, 0.5f),
+                    scaleAlpha(borderColor, 1.6f)
+                ),
+                null,
+                Shader.TileMode.CLAMP
+            )
+        }
     }
 
     // ---------------- Drawing ----------------
@@ -282,7 +319,9 @@ class GlassLayout @JvmOverloads constructor(
             if (snap != null) {
                 getLocationOnScreen(myLoc)
                 rc.translate((snapshotX - myLoc[0]).toFloat(), (snapshotY - myLoc[1]).toFloat())
-                rc.drawBitmap(snap, 0f, 0f, null)
+                // A reduced-size snapshot ([snapshotScale] < 1) is drawn back at screen size; it is blurred anyway.
+                rc.scale(1f / snapshotScale, 1f / snapshotScale)
+                rc.drawBitmap(snap, 0f, 0f, snapshotPaint)
             } else if (source != null) {
                 getLocationInWindow(myLoc)
                 source.getLocationInWindow(srcLoc)
@@ -294,7 +333,11 @@ class GlassLayout @JvmOverloads constructor(
 
             if (Color.alpha(baseColor) != 0) canvas.drawColor(baseColor)
             canvas.drawRenderNode(node)
-            canvas.drawColor(tintColor)
+            if (tintPaint.shader != null) {
+                canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), tintPaint)
+            } else {
+                canvas.drawColor(tintColor)
+            }
             if (sheenAlpha > 0f) {
                 canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), sheenPaint)
             }
@@ -304,6 +347,20 @@ class GlassLayout @JvmOverloads constructor(
             Log.e("GlassLayout", "Blur failed, using fallback tint", e)
             canvas.drawColor(fallbackTintColor)
         }
+    }
+
+    /**
+     * Clips everything (glass, tint, children and rim) to the rounded shape. The outline clip alone is
+     * not applied in every window (e.g. a PopupWindow), which left the menu with square corners.
+     */
+    override fun draw(canvas: Canvas) {
+        val r = min(cornerRadius, min(width, height) / 2f)
+        clipPath.rewind()
+        clipPath.addRoundRect(0f, 0f, width.toFloat(), height.toFloat(), r, r, Path.Direction.CW)
+        val save = canvas.save()
+        canvas.clipPath(clipPath)
+        super.draw(canvas)
+        canvas.restoreToCount(save)
     }
 
     override fun dispatchDraw(canvas: Canvas) {

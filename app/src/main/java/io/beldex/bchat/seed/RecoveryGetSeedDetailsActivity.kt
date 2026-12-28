@@ -53,6 +53,8 @@ import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.Executor
 
+private const val DISPLAY_NAME_STATE = "display_name"
+
 class RecoveryGetSeedDetailsActivity :  BaseComponentActivity() {
     private var displayName by mutableStateOf("")
     private var isRegisterEnabled by mutableStateOf(true)
@@ -80,6 +82,8 @@ class RecoveryGetSeedDetailsActivity :  BaseComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
+        // Keep the typed name if the screen is recreated (rotation, theme change, process restart).
+        savedInstanceState?.getString(DISPLAY_NAME_STATE)?.let { displayName = it }
         getSeed = intent.extras?.getString("seed")
 
         setContent {
@@ -191,6 +195,11 @@ class RecoveryGetSeedDetailsActivity :  BaseComponentActivity() {
 
         val intent = Intent(this, AppLockActivity::class.java)
         push(intent)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(DISPLAY_NAME_STATE, displayName)
     }
 
     override fun onResume() {

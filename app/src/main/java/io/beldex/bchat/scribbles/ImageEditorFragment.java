@@ -1,7 +1,9 @@
 package io.beldex.bchat.scribbles;
 
 import android.content.res.Resources;
+import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.Typeface;
 import android.graphics.RectF;
 import android.net.Uri;
 import android.os.Bundle;
@@ -10,6 +12,7 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -18,6 +21,7 @@ import android.widget.TextView;
 import android.widget.FrameLayout;
 
 import io.beldex.bchat.R;
+import io.beldex.bchat.mediasend.MediaComposerInsets;
 import io.beldex.bchat.imageeditor.ColorableRenderer;
 import io.beldex.bchat.imageeditor.ImageEditorView;
 import io.beldex.bchat.imageeditor.Renderer;
@@ -32,6 +36,7 @@ import io.beldex.bchat.mms.PushMediaConstraints;
 import io.beldex.bchat.util.ParcelUtil;
 import com.beldex.libbchat.utilities.TextSecurePreferences;
 
+import androidx.core.graphics.ColorUtils;
 import androidx.core.graphics.Insets;
 
 public final class ImageEditorFragment extends Fragment implements ImageEditorHud.EventListener,
@@ -60,6 +65,16 @@ public final class ImageEditorFragment extends Fragment implements ImageEditorHu
 
   private int  imageBaseTopMargin;
   private int  rawBottomInset;
+  private int  restingInsetTop;
+  private int  restingInsetBottom;
+  private static final float[] PEN_THICKNESS    = { 0.006f, 0.01f, 0.016f };
+  private static final float[] MARKER_THICKNESS = { 0.02f, 0.03f, 0.045f };
+  private static final float[] ERASER_RADIUS    = { 0.01f, 0.02f, 0.035f };
+  private float straightenAngle;
+  private int     textStyle      = TextRenderer.STYLE_CLASSIC;
+  private int     textAlignment  = TextRenderer.ALIGN_CENTER;
+  private boolean textBackground;
+  private float   textSizeScale  = 1f;
 
   private final ViewTreeObserver.OnGlobalLayoutListener imageAreaLayoutListener = this::updateImageArea;
 
@@ -271,6 +286,10 @@ public final class ImageEditorFragment extends Fragment implements ImageEditorHu
     String        initialText = "";
     int           color       = imageEditorHud.getActiveColor();
     TextRenderer  renderer    = new TextRenderer(initialText, color);
+    renderer.setStyle(textStyle);
+    renderer.setAlignment(textAlignment);
+    renderer.setBackground(textBackground);
+    renderer.setSizeScale(textSizeScale);
     EditorElement element     = new EditorElement(renderer);
 
     imageEditorView.getModel().addElementCentered(element, 1);
@@ -352,9 +371,20 @@ public final class ImageEditorFragment extends Fragment implements ImageEditorHu
     if (!renderer.getText().contentEquals(textPreview.getText())) {
       textPreview.setText(renderer.getText());
     }
-    if (textPreview.getCurrentTextColor() != renderer.getColor()) {
-      textPreview.setTextColor(renderer.getColor());
+    // The typing copy shows the chosen style, alignment and background like the layer itself.
+    int textColor = renderer.hasBackground()
+                    ? (ColorUtils.calculateLuminance(renderer.getColor()) > 0.5 ? Color.BLACK : Color.WHITE)
+                    : renderer.getColor();
+    if (textPreview.getCurrentTextColor() != textColor) {
+      textPreview.setTextColor(textColor);
     }
+    textPreview.setBackgroundColor(renderer.hasBackground() ? renderer.getColor() : Color.TRANSPARENT);
+    textPreview.setTypeface(renderer.getStyle() == TextRenderer.STYLE_MONO ? Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+                            : renderer.getStyle() == TextRenderer.STYLE_BOLD ? Typeface.create("sans-serif-black", Typeface.NORMAL)
+                            : Typeface.DEFAULT_BOLD);
+    textPreview.setGravity(renderer.getAlignment() == TextRenderer.ALIGN_LEFT ? Gravity.START
+                           : renderer.getAlignment() == TextRenderer.ALIGN_RIGHT ? Gravity.END
+                           : Gravity.CENTER_HORIZONTAL);
     if (textScrim.getVisibility() != View.VISIBLE) textScrim.setVisibility(View.VISIBLE);
     if (textPreview.getVisibility() != View.VISIBLE) textPreview.setVisibility(View.VISIBLE);
     positionTextPreview();
@@ -409,7 +439,29 @@ public final class ImageEditorFragment extends Fragment implements ImageEditorHu
     int insetBottom = 0;
     int viewHeight  = imageEditorView.getHeight();
 
-    if (!keepsImageFixed(currentMode) && viewHeight > 0 && imageEditorHud.getHeight() > 0) {
+    if (currentMode == ImageEditorHud.Mode.NONE && viewHeight > 0 && imageEditorHud.getHeight() > 0) {
+      // Figma: the photo fits between the toolbar and the bottom composer, never behind either.
+      int[] viewInWindow = new int[2];
+      int[] viewOnScreen = new int[2];
+      imageEditorView.getLocationInWindow(viewInWindow);
+      imageEditorView.getLocationOnScreen(viewOnScreen);
+      int controlsBottom = imageEditorHud.getTopControlsBottomOnScreen() - viewInWindow[1];
+      if (controlsBottom > 0) {
+        insetTop = controlsBottom + dp(IMAGE_TOP_GAP_DP);
+      }
+      int composerTop = MediaComposerInsets.composerTopOnScreen(getActivity());
+      if (composerTop >= 0) {
+        int composerTopInView = composerTop - viewOnScreen[1];
+        if (composerTopInView > insetTop && composerTopInView < viewHeight) {
+          insetBottom = viewHeight - composerTopInView + dp(IMAGE_TOP_GAP_DP);
+        }
+      }
+      restingInsetTop    = insetTop;
+      restingInsetBottom = insetBottom;
+    } else if (keepsImageFixed(currentMode)) {
+      insetTop    = restingInsetTop;
+      insetBottom = restingInsetBottom;
+    } else if (viewHeight > 0 && imageEditorHud.getHeight() > 0) {
       int[] viewLocation = new int[2];
       int[] hudLocation  = new int[2];
       imageEditorView.getLocationInWindow(viewLocation);
@@ -485,18 +537,18 @@ public final class ImageEditorFragment extends Fragment implements ImageEditorHu
 
     switch (mode) {
       case CROP:
+        straightenAngle = 0;
         imageEditorView.getModel().startCrop();
       break;
 
       case DRAW:
-        imageEditorView.startDrawing(0.01f, Paint.Cap.ROUND);
-        break;
-
       case HIGHLIGHT:
-        imageEditorView.startDrawing(0.03f, Paint.Cap.SQUARE);
+      case ERASE:
+        applyBrush(mode, imageEditorHud.getBrushSize());
         break;
 
       case TEXT:
+        imageEditorHud.setTextState(textStyle, textAlignment, textBackground, textSizeScale);
         addText();
         break;
 
@@ -552,13 +604,74 @@ public final class ImageEditorFragment extends Fragment implements ImageEditorHu
   }
 
   @Override
-  public void onCropAspectLock(boolean locked) {
-    imageEditorView.getModel().setCropAspectLock(locked);
+  public void onCropAspectRatio(float ratio) {
+    imageEditorView.getModel().setCropAspectRatio(ratio);
   }
 
   @Override
-  public boolean isCropAspectLocked() {
-    return imageEditorView.getModel().isCropAspectLocked();
+  public void onStraightenStart() {
+    imageEditorView.getModel().pushUndoPoint();
+  }
+
+  @Override
+  public void onStraighten(float degrees) {
+    imageEditorView.getModel().rotateMainImage(degrees - straightenAngle);
+    straightenAngle = degrees;
+  }
+
+  @Override
+  public void onStraightenEnd() {
+    imageEditorView.getModel().postEdit(true);
+  }
+
+  @Override
+  public void onBrushSize(int sizeIndex) {
+    applyBrush(currentMode, sizeIndex);
+  }
+
+  private void applyBrush(@NonNull ImageEditorHud.Mode mode, int sizeIndex) {
+    switch (mode) {
+      case DRAW:      imageEditorView.startDrawing(PEN_THICKNESS[sizeIndex], Paint.Cap.ROUND);     break;
+      case HIGHLIGHT: imageEditorView.startDrawing(MARKER_THICKNESS[sizeIndex], Paint.Cap.SQUARE); break;
+      case ERASE:     imageEditorView.startErasing(ERASER_RADIUS[sizeIndex]);                      break;
+    }
+  }
+
+  private @Nullable TextRenderer selectedTextRenderer() {
+    return currentSelection != null && currentSelection.getRenderer() instanceof TextRenderer
+           ? (TextRenderer) currentSelection.getRenderer() : null;
+  }
+
+  @Override
+  public void onTextStyle(int style) {
+    textStyle = style;
+    TextRenderer renderer = selectedTextRenderer();
+    if (renderer != null) renderer.setStyle(style);
+    updateTextEntry();
+  }
+
+  @Override
+  public void onTextAlignment(int alignment) {
+    textAlignment = alignment;
+    TextRenderer renderer = selectedTextRenderer();
+    if (renderer != null) renderer.setAlignment(alignment);
+    updateTextEntry();
+  }
+
+  @Override
+  public void onTextBackground(boolean background) {
+    textBackground = background;
+    TextRenderer renderer = selectedTextRenderer();
+    if (renderer != null) renderer.setBackground(background);
+    updateTextEntry();
+  }
+
+  @Override
+  public void onTextSize(float sizeScale) {
+    textSizeScale = sizeScale;
+    TextRenderer renderer = selectedTextRenderer();
+    if (renderer != null) renderer.setSizeScale(sizeScale);
+    updateTextEntry();
   }
 
   @Override
@@ -613,6 +726,14 @@ public final class ImageEditorFragment extends Fragment implements ImageEditorHu
        int color = colorableRenderer.getColor();
        enterHudMode(ImageEditorHud.Mode.TEXT);
        imageEditorHud.setActiveColor(color);
+       if (colorableRenderer instanceof TextRenderer) {
+         TextRenderer text = (TextRenderer) colorableRenderer;
+         textStyle      = text.getStyle();
+         textAlignment  = text.getAlignment();
+         textBackground = text.hasBackground();
+         textSizeScale  = text.getSizeScale();
+         imageEditorHud.setTextState(textStyle, textAlignment, textBackground, textSizeScale);
+       }
        if (startEditing) {
          startTextEntityEditing(editorElement, false);
        }

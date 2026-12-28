@@ -102,6 +102,9 @@ import androidx.lifecycle.Observer
 import androidx.lifecycle.lifecycleScope
 import androidx.compose.runtime.DisposableEffect
 import androidx.navigation.NavHostController
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.core.tween
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -380,6 +383,8 @@ class MyAccountActivity : BaseComponentActivity() {
     }
 }
 
+private const val SETTINGS_FADE_MS = 450
+
 @Composable
 fun MyAccountNavHost(
     navController: NavHostController,
@@ -498,10 +503,15 @@ fun MyAccountNavHost(
         LoaderAnimationPopUp()
     }
 
+    // Keeps the default fade between settings pages, but quicker than its 700ms.
     NavHost(
         navController = navController,
         startDestination = startDestination,
-        modifier = modifier
+        modifier = modifier,
+        enterTransition = { fadeIn(tween(SETTINGS_FADE_MS)) },
+        exitTransition = { fadeOut(tween(SETTINGS_FADE_MS)) },
+        popEnterTransition = { fadeIn(tween(SETTINGS_FADE_MS)) },
+        popExitTransition = { fadeOut(tween(SETTINGS_FADE_MS)) }
     ) {
 //        composable(
 //            route = MyAccountScreens.MyAccountScreen.route

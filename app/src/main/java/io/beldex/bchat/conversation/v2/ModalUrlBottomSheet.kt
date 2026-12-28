@@ -29,6 +29,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import io.beldex.bchat.compose_utils.BChatTheme
 import io.beldex.bchat.compose_utils.DialogPanel
+import io.beldex.bchat.compose_utils.PopupBackdrop
 import io.beldex.bchat.compose_utils.PopupBody
 import io.beldex.bchat.compose_utils.appColors
 import io.beldex.bchat.compose_utils.boldedMessage
@@ -104,8 +105,7 @@ class ModalUrlBottomSheet(private val url: String): BottomSheetDialogFragment() 
     override fun onStart() {
         super.onStart()
         val window = dialog?.window ?: return
-        val isLightMode = UiModeUtilities.isDayUiMode(requireContext())
-        window.setDimAmount(if (isLightMode) 0.1f else 0.75f)
+        activity?.let { PopupBackdrop.show(it, window) }
 
         val isLandscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         val bottomSheet = dialog?.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
@@ -119,5 +119,10 @@ class ModalUrlBottomSheet(private val url: String): BottomSheetDialogFragment() 
                 behavior.maxHeight = (displayHeight * 0.9).toInt()
             }
         }
+    }
+
+    override fun onStop() {
+        activity?.let { PopupBackdrop.hide(it) }
+        super.onStop()
     }
 }

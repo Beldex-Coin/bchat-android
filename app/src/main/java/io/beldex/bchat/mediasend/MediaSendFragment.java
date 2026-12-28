@@ -98,6 +98,7 @@ public class MediaSendFragment extends Fragment implements ViewTreeObserver.OnGl
   private ImageButton       sendButton;
   private ComposeText composeText;
   private ViewGroup         composeContainer;
+  private View              composeRow;
   private EmojiEditText     captionText;
   private EmojiToggle       emojiToggle;
   private Stub<MediaKeyboard> emojiDrawer;
@@ -165,6 +166,7 @@ public class MediaSendFragment extends Fragment implements ViewTreeObserver.OnGl
     sendButton                = view.findViewById(R.id.mediasend_send_button);
     composeText               = view.findViewById(R.id.mediasend_compose_text);
     composeContainer          = view.findViewById(R.id.mediasend_compose_container);
+    composeRow                = view.findViewById(R.id.mediasend_compose_row);
     captionText               = view.findViewById(R.id.mediasend_caption);
     emojiToggle               = view.findViewById(R.id.mediasend_emoji_toggle);
     emojiDrawer               = new Stub<>(view.findViewById(R.id.mediasend_emoji_drawer_stub));
@@ -237,8 +239,9 @@ public class MediaSendFragment extends Fragment implements ViewTreeObserver.OnGl
 
     closeButton.setOnClickListener(v -> requireActivity().getOnBackPressedDispatcher().onBackPressed());
 
-    WindowInsetsUtil.INSTANCE.applyTopInset(closeButton);
-    WindowInsetsUtil.INSTANCE.applyTopInset(playbackControlsContainer);
+    // The status bar inset goes on the whole top row: on the 40dp close button itself it pushed the
+    // X out of view on video pages.
+    WindowInsetsUtil.INSTANCE.applyTopInset(view.findViewById(R.id.mediasend_top_controls));
     WindowInsetsUtil.INSTANCE.applyTopInset(fragmentPager);
   }
 
@@ -302,17 +305,20 @@ public class MediaSendFragment extends Fragment implements ViewTreeObserver.OnGl
 
   @Override
   public void onKeyboardShown() {
+    // The thumbnails share the composer block now, so only its caption row is hidden here.
     if (captionText.hasFocus()) {
+      // The upper caption field is never shown: move typing to the composer's caption.
+      captionText.setVisibility(View.GONE);
       mediaRail.setVisibility(View.VISIBLE);
-      composeContainer.setVisibility(View.GONE);
-      captionText.setVisibility(View.VISIBLE);
+      composeRow.setVisibility(View.VISIBLE);
+      composeText.requestFocus();
     } else if (composeText.hasFocus()) {
       mediaRail.setVisibility(View.VISIBLE);
-      composeContainer.setVisibility(View.VISIBLE);
+      composeRow.setVisibility(View.VISIBLE);
       captionText.setVisibility(View.GONE);
     } else {
       mediaRail.setVisibility(View.GONE);
-      composeContainer.setVisibility(View.VISIBLE);
+      composeRow.setVisibility(View.VISIBLE);
       captionText.setVisibility(View.GONE);
     }
   }
@@ -320,11 +326,8 @@ public class MediaSendFragment extends Fragment implements ViewTreeObserver.OnGl
   @Override
   public void onKeyboardHidden() {
     composeContainer.setVisibility(View.VISIBLE);
+    composeRow.setVisibility(View.VISIBLE);
     mediaRail.setVisibility(View.VISIBLE);
-
-    if (!Util.isEmpty(viewModel.getSelectedMedia().getValue()) && viewModel.getSelectedMedia().getValue().size() > 1) {
-      captionText.setVisibility(View.VISIBLE);
-    }
   }
 
   public void onTouchEventsNeeded(boolean needed) {
@@ -353,7 +356,8 @@ public class MediaSendFragment extends Fragment implements ViewTreeObserver.OnGl
       fragmentPagerAdapter.setMedia(media);
 
       mediaRail.setVisibility(View.VISIBLE);
-      captionText.setVisibility((media.size() > 1 || media.get(0).getCaption().isPresent()) ? View.VISIBLE : View.GONE);
+      // Figma has one caption field, inside the bordered composer; the separate per-photo field stays hidden.
+      captionText.setVisibility(View.GONE);
       mediaRailAdapter.setMedia(media);
       updateMediaCount(fragmentPager.getCurrentItem(), media.size());
 

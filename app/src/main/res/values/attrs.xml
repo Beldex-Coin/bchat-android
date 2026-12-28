@@ -429,12 +429,20 @@
         <attr name="glass_cornerRadius" format="dimension" />
         <attr name="glass_blurRadius" format="dimension" />
         <attr name="glass_tintColor" format="color" />
+        <attr name="glass_tintCenterColor" format="color" />
         <attr name="glass_fallbackTintColor" format="color" />
         <attr name="glass_borderColor" format="color" />
+        <attr name="glass_evenRim" format="boolean" />
         <attr name="glass_baseColor" format="color" />
         <attr name="glass_liveUpdate" format="boolean" />
         <attr name="glass_saturation" format="float" />
         <attr name="glass_sheen" format="float" />
         <attr name="glass_autoSource" format="boolean" />
+    </declare-styleable>
+    <declare-styleable name="GlassShadowFrame">
+        <attr name="shadow_color" format="color" />
+        <attr name="shadow_blur" format="dimension" />
+        <attr name="shadow_dy" format="dimension" />
+        <attr name="shadow_cornerRadius" format="dimension" />
     </declare-styleable>
 </resources>

@@ -11,6 +11,7 @@ import android.util.AttributeSet
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.widget.LinearLayout
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.ContextCompat
@@ -79,6 +80,9 @@ class VisibleMessageView : LinearLayout {
     private var pressCallback: Runnable? = null
     private var longPressCallback: Runnable? = null
     private var onDownTimestamp = 0L
+    private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
+    private var interceptDownX = 0f
+    private var interceptDownY = 0f
     private var onDoubleTap: (() -> Unit)? = null
     var indexInAdapter: Int = -1
     var snIsSelected = false
@@ -464,7 +468,8 @@ class VisibleMessageView : LinearLayout {
         )
         val density = resources.displayMetrics.density
         val params = binding.startSpacing.layoutParams
-        params.width = ((if (isSelectionMode) 44 else 8) * density).toInt()
+        // Figma: messages sit on a 14dp outer rail; selection mode makes room for the checkbox.
+        params.width = ((if (isSelectionMode) 44 else 14) * density).toInt()
         binding.startSpacing.layoutParams = params
     }
 
@@ -496,6 +501,35 @@ class VisibleMessageView : LinearLayout {
     // endregion
 
     // region Interaction
+    /**
+     * Cards that handle their own touches (e.g. a shared contact) would otherwise swallow a swipe that
+     * starts on them. Take over a clearly rightward drag so they reply like every other message.
+     */
+    override fun onInterceptTouchEvent(event : MotionEvent) : Boolean {
+        if (onSwipeToReply == null || snIsSelected || TextSecurePreferences.getIsReactionOverlayVisible(context)) {
+            return false
+        }
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                interceptDownX = event.rawX
+                interceptDownY = event.rawY
+            }
+            MotionEvent.ACTION_MOVE -> {
+                val moveX = event.rawX - interceptDownX
+                val moveY = abs(event.rawY - interceptDownY)
+                if (moveX > touchSlop && moveX > moveY) {
+                    dx = x - interceptDownX
+                    longPressCallback?.let { gestureHandler.removeCallbacks(it) }
+                    // Not a tap: onUp must not treat the end of this drag as a press.
+                    onDownTimestamp = 0L
+                    parent?.requestDisallowInterceptTouchEvent(true)
+                    return true
+                }
+            }
+        }
+        return false
+    }
+
     override fun onTouchEvent(event : MotionEvent) : Boolean {
         if (onPress == null && onSwipeToReply == null && onLongPress == null) {
             return false

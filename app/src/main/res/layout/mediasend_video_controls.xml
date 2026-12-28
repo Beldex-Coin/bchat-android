@@ -36,7 +36,7 @@
     </FrameLayout>
 
     <TextView
-        android:id="@id/exo_position"
+        android:id="@+id/mediasend_video_position"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="14dp"
@@ -60,7 +60,7 @@
         app:unplayed_color="@color/editor_video_track" />
 
     <TextView
-        android:id="@id/exo_duration"
+        android:id="@+id/mediasend_video_duration"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:fontFamily="@font/roboto_mono"

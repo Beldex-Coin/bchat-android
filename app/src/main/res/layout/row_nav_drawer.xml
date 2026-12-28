@@ -28,14 +28,16 @@
             android:id="@+id/navigation_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
+            android:layout_marginStart="15dp"
             android:layout_weight="1"
             android:fontFamily="@font/roboto_mono"
             android:maxLines="1"
             android:ellipsize="end"
             android:textColor="@color/drawer_text"
-            android:textSize="11sp"
+            android:textFontWeight="600"
+            android:textSize="14sp"
             android:textStyle="bold"
+            tools:targetApi="p"
             tools:text="Custom Navigation Row" />
 
     </LinearLayout>

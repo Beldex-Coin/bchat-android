@@ -1786,6 +1786,14 @@ Your wallet password can be used to access your wallet within BChat and authenti
     <string name="image_editor_reset">SIFIRLA</string>
     <string name="image_editor_pen">KALEM</string>
     <string name="image_editor_marker">MARKÖR</string>
+    <string name="image_editor_ratio_free">SERBEST</string>
+    <string name="image_editor_eraser">SİLGİ</string>
+    <string name="image_editor_straighten">DÜZELT</string>
+    <string name="image_editor_text_classic">KLASİK</string>
+    <string name="image_editor_text_mono">MONO</string>
+    <string name="image_editor_text_bold">KALIN</string>
+    <string name="image_editor_text_align">Metin hizalaması</string>
+    <string name="image_editor_text_background">Metin arka planı</string>
     <string name="image_editor_delete_layer">Sil</string>
     <string name="image_editor_text_hint">Metin ekle</string>
     <string name="image_editor_search_emoji">EMOJİ ARA</string>

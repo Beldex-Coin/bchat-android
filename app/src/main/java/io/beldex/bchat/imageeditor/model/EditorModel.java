@@ -18,6 +18,7 @@ import io.beldex.bchat.imageeditor.ColorableRenderer;
 import io.beldex.bchat.imageeditor.Renderer;
 import io.beldex.bchat.imageeditor.RendererContext;
 import io.beldex.bchat.imageeditor.UndoRedoStackListener;
+import io.beldex.bchat.imageeditor.renderers.BezierDrawingRenderer;
 
 import java.util.HashMap;
 import java.util.LinkedHashSet;
@@ -237,6 +238,71 @@ public final class EditorModel implements Parcelable, RendererContext.Ready {
 
   public boolean isCropAspectLocked() {
     return editorElementHierarchy.getCropEditorElement().getFlags().isAspectLocked();
+  }
+
+  /**
+   * Sets the crop to the largest centred area of {@code ratio} (width / height, as seen on screen) and
+   * keeps that shape while its corners are dragged. A ratio of 0 or less frees the crop shape again.
+   */
+  public void setCropAspectRatio(float ratio) {
+    if (ratio <= 0 || size.x <= 0 || size.y <= 0) {
+      setCropAspectLock(false);
+      return;
+    }
+    pushUndoPoint();
+
+    float[] rotation = new float[9];
+    editorElementHierarchy.getFlipRotate().getLocalMatrix().getValues(rotation);
+    boolean quarterTurned = Math.abs(rotation[Matrix.MSKEW_X]) > Math.abs(rotation[Matrix.MSCALE_X]);
+
+    float imageAspect = size.x / (float) size.y;
+    // Crop width / height in the image's own (unrotated) units; a quarter turn swaps what is seen.
+    float relative = quarterTurned ? 1f / (imageAspect * ratio) : ratio / imageAspect;
+    float scaleX   = relative <= 1 ? relative : 1;
+    float scaleY   = relative <= 1 ? 1 : 1 / relative;
+
+    Matrix cropMatrix = new Matrix();
+    cropMatrix.setScale(scaleX, scaleY);
+    editorElementHierarchy.getCropEditorElement().animateLocalTo(cropMatrix, invalidate);
+    setCropAspectLock(true);
+    postEdit(true);
+  }
+
+  /**
+   * Turns the photo (and everything drawn on it) by {@code degrees} around the middle of the crop, for
+   * the crop screen's STRAIGHTEN slider. Call {@link #postEdit(boolean)} with true when the drag ends so
+   * the photo is scaled to cover the crop again.
+   */
+  public void rotateMainImage(float degrees) {
+    EditorElement mainImage = editorElementHierarchy.getMainImage();
+    if (mainImage == null || degrees == 0) return;
+
+    Matrix toImageRoot = new Matrix(editorElementHierarchy.getOverlay().getLocalMatrix());
+    toImageRoot.preConcat(editorElementHierarchy.getImageCrop().getLocalMatrix());
+    toImageRoot.preConcat(editorElementHierarchy.getCropEditorElement().getLocalMatrix());
+    Matrix imageRootInverse = new Matrix();
+    editorElementHierarchy.getImageRoot().getLocalMatrix().invert(imageRootInverse);
+    toImageRoot.postConcat(imageRootInverse);
+
+    float[] centre = { 0, 0 };
+    toImageRoot.mapPoints(centre);
+
+    mainImage.getLocalMatrix().postRotate(degrees, centre[0], centre[1]);
+    invalidate.run();
+  }
+
+  /**
+   * The pen or marker stroke passing within {@code radius} (in the stroke's own units) of the touched
+   * point, for the ERASER tool; null when nothing is drawn there.
+   */
+  public @Nullable EditorElement findDrawingNear(@NonNull PointF point, @NonNull Matrix viewMatrix, float radius) {
+    final float[] src = { point.x, point.y };
+    final float[] dst = new float[2];
+    return editorElementHierarchy.getRoot().findElement(viewMatrix, new Matrix(), (element, inverseMatrix) -> {
+      if (!(element.getRenderer() instanceof BezierDrawingRenderer)) return false;
+      inverseMatrix.mapPoints(dst, src);
+      return ((BezierDrawingRenderer) element.getRenderer()).isNear(dst[0], dst[1], radius);
+    });
   }
 
   public void postEdit(boolean allowScaleToRepairCrop) {

@@ -90,7 +90,7 @@ fun LandingScreen(
                 }
 
                 val headlineParts = stringResource(R.string.landing_headline).uppercase()
-                    .split("\n").filter { it.isNotBlank() }
+                    .split("\n\n").filter { it.isNotBlank() }
                 headlineParts.forEachIndexed { index, part ->
                     Text(
                         text = part,

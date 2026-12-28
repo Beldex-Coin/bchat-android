@@ -1785,6 +1785,14 @@ Your wallet password can be used to access your wallet within BChat and authenti
     <string name="image_editor_reset">ZURÜCKSETZEN</string>
     <string name="image_editor_pen">STIFT</string>
     <string name="image_editor_marker">MARKER</string>
+    <string name="image_editor_ratio_free">FREI</string>
+    <string name="image_editor_eraser">RADIERER</string>
+    <string name="image_editor_straighten">BEGRADIGEN</string>
+    <string name="image_editor_text_classic">KLASSISCH</string>
+    <string name="image_editor_text_mono">MONO</string>
+    <string name="image_editor_text_bold">FETT</string>
+    <string name="image_editor_text_align">Textausrichtung</string>
+    <string name="image_editor_text_background">Texthintergrund</string>
     <string name="image_editor_delete_layer">Löschen</string>
     <string name="image_editor_text_hint">Text hinzufügen</string>
     <string name="image_editor_search_emoji">EMOJI SUCHEN</string>

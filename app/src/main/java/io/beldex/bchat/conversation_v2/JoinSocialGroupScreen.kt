@@ -52,7 +52,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLifecycleOwner
@@ -88,6 +87,7 @@ import io.beldex.bchat.groups.GroupManager
 import io.beldex.bchat.groups.JoinPublicChatScanQRCodeActivity
 import io.beldex.bchat.groups.OpenGroupManager
 import io.beldex.bchat.util.ConfigurationMessageUtilities
+import io.beldex.bchat.compose_utils.rememberScreenShape
 import io.beldex.bchat.util.parcelable
 import io.beldex.bchat.R
 import kotlinx.coroutines.Dispatchers
@@ -130,7 +130,7 @@ fun JoinSocialGroupScreen(
         }
     }
 
-    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val isLandscape = rememberScreenShape().isLandscape
 
     if (isLandscape) {
         Row(

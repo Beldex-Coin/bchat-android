@@ -62,6 +62,7 @@ class ComposeDialogContainer(
     override fun onStart() {
         super.onStart()
         applyWindowSize(resources.configuration)
+        dialog?.window?.setDimAmount(0f)
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {

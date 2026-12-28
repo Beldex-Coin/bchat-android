@@ -20,6 +20,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import io.beldex.bchat.BuildConfig
 import io.beldex.bchat.R
 import io.beldex.bchat.compose_utils.BChatTheme
+import io.beldex.bchat.compose_utils.PopupBackdrop
 import com.beldex.libbchat.messaging.MessagingModuleConfiguration
 import com.beldex.libbchat.messaging.contacts.Contact
 import com.beldex.libbchat.utilities.Address
@@ -27,7 +28,6 @@ import com.beldex.libbchat.utilities.SSKEnvironment
 import com.beldex.libbchat.utilities.recipients.Recipient
 import io.beldex.bchat.database.ThreadDatabase
 import io.beldex.bchat.dependencies.DatabaseComponent
-import io.beldex.bchat.util.UiModeUtilities
 import io.beldex.bchat.util.unicodeNamePattern
 import javax.inject.Inject
 import android.view.WindowManager
@@ -111,12 +111,17 @@ class UserDetailsBottomSheet : BottomSheetDialogFragment() {
     override fun onStart() {
         super.onStart()
         val window = dialog?.window ?: return
-        val isLightMode = UiModeUtilities.isDayUiMode(requireContext())
-        window.setDimAmount(if (isLightMode) 0.1f else 0.75f)
+        // Figma popup backdrop (blurred screen + themed tint) instead of the system's black dim.
+        activity?.let { PopupBackdrop.show(it, window) }
         @Suppress("DEPRECATION")
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
 
         applyLandscapeSizing()
+    }
+
+    override fun onStop() {
+        activity?.let { PopupBackdrop.hide(it) }
+        super.onStop()
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {

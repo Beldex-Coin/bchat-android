@@ -1765,6 +1765,14 @@ Your wallet password can be used to access your wallet within BChat and authenti
     <string name="image_editor_reset">초기화</string>
     <string name="image_editor_pen">펜</string>
     <string name="image_editor_marker">마커</string>
+    <string name="image_editor_ratio_free">자유</string>
+    <string name="image_editor_eraser">지우개</string>
+    <string name="image_editor_straighten">수평 맞추기</string>
+    <string name="image_editor_text_classic">클래식</string>
+    <string name="image_editor_text_mono">모노</string>
+    <string name="image_editor_text_bold">굵게</string>
+    <string name="image_editor_text_align">텍스트 정렬</string>
+    <string name="image_editor_text_background">텍스트 배경</string>
     <string name="image_editor_delete_layer">삭제</string>
     <string name="image_editor_text_hint">텍스트 추가</string>
     <string name="image_editor_search_emoji">이모지 검색</string>

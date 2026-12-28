@@ -16,8 +16,7 @@ public final class DynamicLanguageContextWrapper {
 
     Locale.setDefault(locale);
 
-    Configuration configuration =
-            new Configuration(context.getResources().getConfiguration());
+    Configuration configuration = new Configuration();
 
       configuration.setLocales(new LocaleList(locale));
       configuration.setLayoutDirection(locale);

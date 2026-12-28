@@ -1765,6 +1765,14 @@ Your wallet password can be used to access your wallet within BChat and authenti
     <string name="image_editor_reset">リセット</string>
     <string name="image_editor_pen">ペン</string>
     <string name="image_editor_marker">マーカー</string>
+    <string name="image_editor_ratio_free">フリー</string>
+    <string name="image_editor_eraser">消しゴム</string>
+    <string name="image_editor_straighten">傾き補正</string>
+    <string name="image_editor_text_classic">クラシック</string>
+    <string name="image_editor_text_mono">モノ</string>
+    <string name="image_editor_text_bold">太字</string>
+    <string name="image_editor_text_align">テキストの配置</string>
+    <string name="image_editor_text_background">テキストの背景</string>
     <string name="image_editor_delete_layer">削除</string>
     <string name="image_editor_text_hint">テキストを追加</string>
     <string name="image_editor_search_emoji">絵文字を検索</string>

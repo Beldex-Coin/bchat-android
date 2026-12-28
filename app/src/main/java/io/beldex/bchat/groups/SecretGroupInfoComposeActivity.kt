@@ -78,7 +78,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.safeContent
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.toArgb
@@ -167,7 +167,9 @@ class SecretGroupInfoComposeActivity : BaseComponentActivity() {
                 ) {
                     Scaffold(
                         modifier = Modifier.bchatBackground(MaterialTheme.appColors.backgroundColor),
-                        contentWindowInsets = WindowInsets.safeContent,
+                        // safeDrawing (bars + cutout) only: safeContent also adds the gesture-navigation
+                        // edge zones, which put a wide extra gap on both sides in portrait.
+                        contentWindowInsets = WindowInsets.safeDrawing,
                         containerColor = Color.Transparent
                     ) { innerPadding ->
                         Box(

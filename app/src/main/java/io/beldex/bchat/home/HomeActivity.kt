@@ -10,12 +10,8 @@ import android.content.IntentSender
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.content.res.Configuration.ORIENTATION_LANDSCAPE
-import android.graphics.RenderEffect
-import android.graphics.RenderEffect.createBlurEffect
-import android.graphics.Shader
 import android.net.ConnectivityManager
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -382,10 +378,11 @@ class HomeActivity : PassphraseRequiredActionBarActivity(), SeedReminderViewDele
         }
         binding.navigationMenu.drawerProfileCard.background = NotchedDrawable(
             13 * resources.displayMetrics.density,
-            0f,
+            resources.displayMetrics.density,
             ContextCompat.getColor(this, R.color.drawer_profile_background),
-            ContextCompat.getColor(this, R.color.drawer_profile_border),
-            cutBottomLeft = false
+            ContextCompat.getColor(this, R.color.drawer_glass_border),
+            cutBottomLeft = false,
+            glassEdge = true
         )
         binding.navigationMenu.drawerProfileIcon.root.setOnClickListener {
             openSettings()
@@ -525,22 +522,11 @@ class HomeActivity : PassphraseRequiredActionBarActivity(), SeedReminderViewDele
 
         binding.navigationMenu.menuContainer.setBlurSource(binding.drawerLayout.getChildAt(0))
 
-        binding.drawerLayout.addDrawerListener(object : DrawerLayout.SimpleDrawerListener() { override fun onDrawerSlide(drawerView: View, slideOffset: Float) {
-            setDrawerContentBlur(slideOffset)
-        }
-            override fun onDrawerClosed(drawerView: View) {
-                setDrawerContentBlur(0f)
-            }
-        })
         binding.navigationMenu.version.text = resources.getString(R.string.version_name).format(BuildConfig.VERSION_NAME)
 
         val statusBarHeight = resources.getDimensionPixelSize(resources.getIdentifier("status_bar_height", "dimen", "android"))
-        binding.navigationMenu.menuContainer.apply {
-            val lp = layoutParams as? DrawerLayout.LayoutParams
-            lp?.let {
-                it.topMargin += statusBarHeight
-                layoutParams = it
-            }
+        binding.navigationMenu.root.apply {
+            setPadding(paddingLeft, paddingTop + statusBarHeight, paddingRight, paddingBottom)
         }
 
         networkChangedReceiver = NetworkChangeReceiver(::networkChange)
@@ -646,16 +632,6 @@ class HomeActivity : PassphraseRequiredActionBarActivity(), SeedReminderViewDele
         binding.navigationMenu.drawerProfileIcon.root.update(TextSecurePreferences.getProfileName(this))
     }
 
-    private fun setDrawerContentBlur(progress: Float) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
-        val contentView = binding.drawerLayout.getChildAt(0) ?: return
-        val radius = 30f * progress.coerceIn(0f, 1f)
-        contentView.setRenderEffect(
-            if (radius > 0.5f)
-                RenderEffect.createBlurEffect(radius, radius, Shader.TileMode.CLAMP)
-            else null
-        )
-    }
     //New Line
     /*private fun launchSuccessLottieDialog() {
         val button = Button(this)
@@ -1432,18 +1408,20 @@ class HomeActivity : PassphraseRequiredActionBarActivity(), SeedReminderViewDele
     }
 
     private fun updateDrawerWidth() {
-        binding.navigationMenu.menuContainer.post {
-            val params = binding.navigationMenu.menuContainer.layoutParams as DrawerLayout.LayoutParams
+        val drawer = binding.navigationMenu.root
+        drawer.post {
+            val params = drawer.layoutParams as DrawerLayout.LayoutParams
             val isLandscape = resources.configuration.orientation == ORIENTATION_LANDSCAPE
             val density = resources.displayMetrics.density
             val screenWidth = resources.displayMetrics.widthPixels
+            // Figma: the glass panel is 289 of the 390dp screen; the frame adds its shadow padding.
             val drawerWidthFactor = when {
                 isLandscape -> 0.4f
                 screenWidth >= 600 * density -> 0.25f
-                else -> 0.7f
+                else -> 0.74f
             }
-            params.width = (screenWidth * drawerWidthFactor).toInt()
-            binding.navigationMenu.menuContainer.layoutParams = params
+            params.width = (screenWidth * drawerWidthFactor).toInt() + drawer.paddingLeft + drawer.paddingRight
+            drawer.layoutParams = params
         }
     }
 

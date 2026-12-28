@@ -38,14 +38,23 @@
 
     </LinearLayout>
 
-    <View
+    <io.beldex.bchat.util.GlassLayout
         android:id="@+id/conversation_reaction_scrubber_background"
         android:layout_width="@dimen/reaction_scrubber_width"
         android:layout_height="?attr/actionBarSize"
         android:layout_marginBottom="40dp"
         android:alpha="0"
-        android:background="@drawable/conversation_reaction_overlay_background"
         android:elevation="4dp"
+        app:glass_autoSource="false"
+        app:glass_blurRadius="4dp"
+        app:glass_borderColor="@color/drawer_glass_border"
+        app:glass_evenRim="true"
+        app:glass_cornerRadius="30dp"
+        app:glass_fallbackTintColor="@color/reaction_overlay_card_background"
+        app:glass_liveUpdate="true"
+        app:glass_sheen="0.06"
+        app:glass_tintCenterColor="@color/message_menu_glass_tint_center"
+        app:glass_tintColor="@color/message_menu_glass_tint"
         tools:alpha="1" />
 
     <androidx.constraintlayout.widget.ConstraintLayout

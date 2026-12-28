@@ -5,10 +5,12 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
+    <!-- Figma: the video starts under the 48dp top bar; its bottom follows the composer (set in code). -->
     <io.beldex.bchat.video.VideoPlayer
         android:id="@+id/mediasend_video_player"
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_height="match_parent"
+        android:layout_marginTop="48dp" />
 
     <FrameLayout
         android:id="@+id/mediasend_video_play"
@@ -25,7 +27,6 @@
         android:layout_width="match_parent"
         android:layout_height="64dp"
         android:layout_gravity="bottom"
-        android:layout_marginBottom="224dp"
         app:controller_layout_id="@layout/mediasend_video_controls"
         app:show_timeout="0" />
 

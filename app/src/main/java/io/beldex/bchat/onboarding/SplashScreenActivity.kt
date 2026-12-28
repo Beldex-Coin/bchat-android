@@ -19,6 +19,7 @@ class SplashScreenActivity : BaseAppCompatActivity() {
         if (nextPage) {
             startActivity(Intent(this, PasswordActivity::class.java).apply {
                 putExtra("action", PinCodeAction.VerifyPinCode.action)
+                addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             })
             finish()
         } else {

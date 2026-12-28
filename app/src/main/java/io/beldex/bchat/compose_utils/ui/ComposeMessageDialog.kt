@@ -211,6 +211,7 @@ class ComposeMessageDialogFragment : DialogFragment() {
         dialog?.window?.apply {
             setBackgroundDrawableResource(R.color.transparent)
             setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            setDimAmount(0f)
         }
     }
 

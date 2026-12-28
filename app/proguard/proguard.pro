@@ -1,4 +1,3 @@
--dontoptimize
 -keepattributes SourceFile,LineNumberTable
 -keep class org.whispersystems.** { *; }
 -keep class io.beldex.bchat.** { *; }

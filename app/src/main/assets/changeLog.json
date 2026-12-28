@@ -682,6 +682,14 @@
           "description":"Minor bug fixes"
         }
       ]
+    },
+    {
+      "title": "3.0.4",
+      "descriptions": [
+        {
+          "description":"Minor bug fixes"
+        }
+      ]
     }
   ]
 }
